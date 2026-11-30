@@ -1538,14 +1538,15 @@
      the global ring shows, and the whole 40px cell is the target. The live
      column carries its direction (arrow up / down) in foreground; the rest
      keep the muted up-down, which darkens one step on hover. [💡 rec] */
-  .qbr th.sortable { padding: 0; }
-  .qbr .thsort { display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box; width: 100%; height: 40px; margin: 0; padding: 0 12px;
+  .qbr th.sortable, .t--lreqs th.sortable { padding: 0; }
+  .qbr .thsort, .t--lreqs .thsort { display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box; width: 100%; height: 40px; margin: 0; padding: 0 12px;
     border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
   .qbr .qbr__rk .thsort { justify-content: center; }
-  .qbr .thsort svg { flex: none; color: var(--brand-border-300); transition: color .12s; }
-  .qbr .thsort:hover { color: var(--foreground); }
-  .qbr .thsort:hover svg { color: var(--muted-foreground); }
-  .qbr th.act .thsort, .qbr th.act .thsort svg { color: var(--foreground); }
+  .qbr .thsort svg, .t--lreqs .thsort svg { flex: none; color: var(--brand-border-300); transition: color .12s; }
+  .qbr .thsort:hover, .t--lreqs .thsort:hover { color: var(--foreground); }
+  .qbr .thsort:hover svg, .t--lreqs .thsort:hover svg { color: var(--muted-foreground); }
+  .qbr th.act .thsort, .qbr th.act .thsort svg,
+  .t--lreqs th.act .thsort, .t--lreqs th.act .thsort svg { color: var(--foreground); }
   .qbr__st .d { width: 8px; height: 8px; border-radius: 9999px; flex: none; }
   /* the name state carries an eye / eye-off glyph [Tanya, 22 Oct: "add eye
      icons near 'Name hidden' / 'Name shown'"]. An <i>, not a span: .nm-cell
@@ -10280,7 +10281,7 @@ const S = {
      filter, the upload flow's current item and last file, the two composers,
      the profile list being added to, and the Connect message text. */
   /* the lender's Requests list, 19 Oct: view, search, three filters, page */
-  lview: "decide", lq: "", lrProp: new Set(), lrFin: new Set(), lrSt: new Set(), lpg: 1, lpsz: 10,
+  lview: "decide", lq: "", lrProp: new Set(), lrFin: new Set(), lrSt: new Set(), lpg: 1, lpsz: 10, lrSort: "recv", lrRev: false,
   lrSel: false, lpicked: new Set(), lsetupX: false,
   bview: "active", lmax: 1, bqsort: "rate", qsort: "rank", qrev: false, bQ: null, bsel: null, bwd: null, bact: "all", bactFor: null,
   /* the deal id whose done tasks are expanded, not a boolean: moving to
@@ -21098,7 +21099,7 @@ function lpvBody(d, o = {}) {
        rule every other section on this page already follows. */
     o.lender
       ? lpvSect("Documents", dc.have ? lpvDocs(d)
-          : `<div class="card__ct"><p class="lrnone">No documents shared on this request</p></div>`,
+          : `<div class="card__ct"><p class="lrnone">No documents shared on this deal</p></div>`,
         dc.have ? `${dc.have} ${dc.have === 1 ? "document" : "documents"}<button class="btn btn--outline btn--sm lrdlall" type="button" data-inert="Download all is a zip of every file on the request.">${DLIC}Download all</button>` : "")
       : dc.have ? lpvSect("Documents", lpvDocs(d),
       `${dc.have} ${dc.have === 1 ? "document" : "documents"}`) : "",
@@ -24672,14 +24673,15 @@ const lNet = () => NETWORK.find(x => x.id === LPROF.net);
    Gulf and Foundry sit outside her parameters - a hotel, and balance-sheet
    debt - and are sel: a broker's pick is emailed to the lender at once
    (send_loan_request_match_notification_job.rb:61), and that it skips the
-   parameter match is our reading [~]. */
+   parameter match is our reading [~]. The passed ones' reasons are
+   sample answers to the required box, written by us [~]. */
 const LREQS = [
   { id: "riverside",  ref: "deal", by: "bruno",          on: "17 Oct", st: "new",        read: false, saved: false, sel: true },
   { id: "foundry",    ref: "deal", by: "bruno",          on: "18 Oct", st: "new",        read: false, saved: false, sel: true },
   { id: "northside",  ref: "deal", by: "bruno",          on: "14 Oct", st: "new",        read: true,  saved: true,  sel: false },
   { id: "midtown",    ref: "deal", by: "bruno",          on: "6 Oct",  st: "interested", read: true,  saved: true,  sel: false, intOn: "7 Oct" },
-  { id: "gulf",       ref: "deal", by: "bruno",          on: "2 Oct",  st: "passed",     read: true,  saved: false, sel: true, passOn: "3 Oct", why: "Property type" },
-  { id: "oldtown",    ref: "deal", by: "bruno",          on: "12 Sep", st: "passed",     read: true,  saved: false, sel: false, passOn: "15 Sep", why: "Sponsor" },
+  { id: "gulf",       ref: "deal", by: "bruno",          on: "2 Oct",  st: "passed",     read: true,  saved: false, sel: true, passOn: "3 Oct", why: "We don't lend on hospitality." },
+  { id: "oldtown",    ref: "deal", by: "bruno",          on: "12 Sep", st: "passed",     read: true,  saved: false, sel: false, passOn: "15 Sep", why: "The sponsor has no track record at this size." },
   { id: "lakeview",   ref: "loan", by: "jordan-ellis",   on: "15 Oct", st: "new",        read: true,  saved: false, sel: false },
   { id: "round-rock", ref: "loan", by: "jordan-ellis",   on: "20 Aug", st: "interested", read: true,  saved: false, sel: false, intOn: "21 Aug" },
   { id: "peachtree",  by: "maya-okafor",    on: "19 Oct", st: "new",        read: false, saved: false, sel: false,
@@ -24697,7 +24699,7 @@ const LREQS = [
   { id: "savannah",   by: "elena-vasquez",  on: "29 Sep", st: "interested", read: true,  saved: false, sel: false, intOn: "1 Oct",
     name: "Savannah garden apartments refinance", property: "Multifamily", amt: 8.6, city: "Savannah", state: "GA", txType: "Refinance", financing: "Agency (Fannie Mae)" ,
     summary: "Rate-and-term refinance of a 120-unit garden asset, stabilised since 2022, owned by the sponsor for nine years." },
-  { id: "westlake",   by: "jordan-ellis",   on: "24 Sep", st: "passed",     read: true,  saved: false, sel: false, passOn: "24 Sep", why: "Outside size",
+  { id: "westlake",   by: "jordan-ellis",   on: "24 Sep", st: "passed",     read: true,  saved: false, sel: false, passOn: "24 Sep", why: "We are not lending on retail this year.",
     name: "Westlake retail center refinance", property: "Retail-multi tenant", amt: 2.9, city: "Austin", state: "TX", txType: "Refinance", financing: "Permanent | fixed-rate" ,
     summary: "Refinance of a 24,000 sf neighbourhood retail centre anchored by a pharmacy, 92% leased." }
 ];
@@ -24783,27 +24785,59 @@ function visibleLReqs() {
     if (S.lrSel && !r.sel) return false;
     for (const f of LRQF) { const set = f.set(); if (set.size && !set.has(f.of(r))) return false; }
     return true;
-  }).sort((a, b) => dayNum(b.on) - dayNum(a.on));
+  }).sort((a, b) => ((lrKey(b) - lrKey(a)) * (S.lrRev ? -1 : 1)) || dayNum(b.on) - dayNum(a.on));
 }
+/* Loan amount and Received sort, 30 Nov [T, Lender Figma 6 Nov, on the
+   Loan amount header: "Lender should be able to sort by loan amount"]. The
+   product's lender table already sorts it (tableState.test.js,
+   attributes.loanAmountCents). The headers take this file's sortable anatomy
+   and the quote table's reversible header (qth, .thsort): a first click sorts
+   largest / newest first, a second click on the live column reverses it, and
+   the tooltip names what the next click gives [Tanya, 30 Nov: "check sorting
+   in header on prototype, make it work correctly"; the 25 Oct quotes ask,
+   "why I can sort only down and not up", settled the same way]. The header
+   is a button, so Tab reaches it and Enter sorts; the live column shows its
+   direction (arrow down / up) in foreground, the rest the muted up-down.
+   Largest first, because a lender sizing a pipeline reads from the top [~].
+   Received, newest first, stays the default; ties fall back to it. A sort
+   returns to page 1, as a size change does. */
+const LR_SORTS = { amt: ["Largest loan first", "Smallest loan first"], recv: ["Newest first", "Oldest first"] };
+const lrKey = r => S.lrSort === "amt" ? lreq(r).amt : dayNum(r.on);
+const lrth = (k, label) => { const on = S.lrSort === k, up = on && S.lrRev;
+  const tip = LR_SORTS[k][on && !S.lrRev ? 1 : 0];
+  const ico = !on ? '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>'
+    : up ? '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>' : '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>';
+  return `<th class="sortable${on ? " act" : ""}" aria-sort="${on ? (up ? "ascending" : "descending") : "none"}"><button type="button" class="thsort" data-lrsort="${k}" data-tip="${tip}">${label}${I(ico, 14)}</button></th>`; };
 const LPG_SIZES = [10, 20, 50];
 
 /* Lending parameters, 02.1. Labels are the live form's, sentence case, one
    name in rail, title and button [sheet 02.1]: the live page says Update
    Settings and its button Save Account Settings. Option values are the
    repo's (lending_parameter/constants.rb at 9f3427fc), sentence case by this
-   file's rule since 17 Sep. */
+   file's rule since 17 Sep. "Mortgage broker" left the list on 30 Nov with
+   the lender-type radios: the form now asks the lender to confirm they are
+   not a broker, so offering it as an institution type contradicts the
+   checkbox [~]. The repo's list still has it. */
 const LP_INST = ["Agency (Fannie Mae)", "Agency (Freddie Mac)", "Bank", "CMBS", "Credit union",
   "Debt fund", "Equity fund", "Family office", "FHA/HUD", "Life insurance company", "Mortgage bank",
-  "Mortgage broker", "Non-bank / investment fund", "Private lender", "REIT"];
-const LP_TYPES = ["Direct lender | investor", "Mortgage broker"];
+  "Non-bank / investment fund", "Private lender", "REIT"];
+/* no lender-type radios since 30 Nov: one required checkbox, worded as Tony
+   wrote it [T, Lender Figma 6 Nov, on "Direct lender or mortgage broker":
+   "This is in our current form but since we have made a clearer path, take
+   these two option and put a required field with a check box that reads
+   'Confirm that you are a direct lender and not a broker.'"]. A broker cannot
+   save the form, so brokers sign up as brokers [~]. The live record keeps
+   "Direct Lender | Investor" / "Mortgage Broker" (constants.rb); what
+   happens to lenders saved as Mortgage Broker is Tony's call [~]. */
+const LP_DIRECT = "Confirm that you are a direct lender and not a broker.";
 const LP_RECOURSE = ["Full recourse", "Partial recourse", "Non-recourse"];
 /* what the saved record holds. The NETWORK record carries inst, lo/hi in $M,
-   st, prop, fin and pitch; lender type and recourse are not in it, so the two
-   values below are sample data [~]. A fresh lender has none of it. */
+   st, prop, fin and pitch; the direct-lender confirmation and recourse are not
+   in it, so the two values below are sample data [~]. A fresh lender has none of it. */
 function lpSaved() {
-  if (S.lFresh) return { inst: [], ltype: "", min: "", max: "", rec: [], st: [], prop: [], fin: [], pitch: "" };
+  if (S.lFresh) return { inst: [], direct: false, min: "", max: "", rec: [], st: [], prop: [], fin: [], pitch: "" };
   const n = lNet();
-  return { inst: S.lpInst || [n.inst], ltype: S.lpType || "Direct lender | investor", min: String(n.lo * 1e6), max: String(n.hi * 1e6),
+  return { inst: S.lpInst || [n.inst], direct: S.lpDirect ?? true, min: String(n.lo * 1e6), max: String(n.hi * 1e6),
     rec: S.lpRec || ["Partial recourse", "Non-recourse"], st: n.st.slice(), prop: n.prop.slice(), fin: n.fin.slice(), pitch: n.pitch || "" };
 }
 /* the form edits a draft; leaving with a dirty draft asks first [sheet 02.1,
@@ -24811,17 +24845,17 @@ function lpSaved() {
 function lpd() {
   if (!S.lpd) {
     const v = lpSaved();
-    S.lpd = { inst: new Set(v.inst), ltype: v.ltype, min: v.min, max: v.max, rec: new Set(v.rec),
+    S.lpd = { inst: new Set(v.inst), direct: v.direct, min: v.min, max: v.max, rec: new Set(v.rec),
       st: new Set(v.st.map(a => (US_STATES.find(x => x[0] === a) || [a, a])[1])), prop: new Set(v.prop), fin: new Set(v.fin), pitch: v.pitch };
   }
   return S.lpd;
 }
-const lpFlat = d => JSON.stringify([[...d.inst].sort(), d.ltype, d.min, d.max, [...d.rec].sort(),
+const lpFlat = d => JSON.stringify([[...d.inst].sort(), d.direct, d.min, d.max, [...d.rec].sort(),
   [...d.st].map(n => STATE_ABBR[n] || n).sort(), [...d.prop].sort(), [...d.fin].sort(), d.pitch.trim()]);
 function lpDirty() {
   if (!S.lpd) return false;
   const v = lpSaved();
-  return lpFlat(S.lpd) !== JSON.stringify([[...v.inst].sort(), v.ltype, v.min, v.max, [...v.rec].sort(),
+  return lpFlat(S.lpd) !== JSON.stringify([[...v.inst].sort(), v.direct, v.min, v.max, [...v.rec].sort(),
     v.st.slice().sort(), v.prop.slice().sort(), v.fin.slice().sort(), v.pitch.trim()]);
 }
 MSX.lpinst = { key: "lpinst", title: "Type of institution", ph: "Search institution types…", trigPh: "Choose institution types…",
@@ -24835,7 +24869,7 @@ MSX.lpfin = { key: "lpfin", title: "Types of financing provided", ph: "Search fi
 function lpErrors(d) {
   const m = {};
   if (!d.inst.size) m.inst = "Pick at least one.";
-  if (!d.ltype) m.ltype = "Pick one.";
+  if (!d.direct) m.direct = "Confirm you are a direct lender to save.";
   if (!d.min) m.min = "Enter a minimum.";
   if (!d.max) m.max = "Enter a maximum.";
   if (d.min && d.max && Number(d.min) > Number(d.max)) m.max = "Maximum is lower than minimum.";
@@ -24891,10 +24925,9 @@ function renderLParams() {
                 an override to stay level with the input. Under it they have
                 the card's width and sit as Recourse does. */""}
           ${ms("inst", MSX.lpinst, "Type of institution")}
-          <div class="fld${m.ltype ? " err" : ""}"><label id="lpl_ltype">Direct lender or mortgage broker <span class="req">*</span></label>
-            <div class="rgrp" role="radiogroup" aria-labelledby="lpl_ltype">${LP_TYPES.map(v =>
-              `<label class="rad"><input type="radio" name="lp_ltype" data-lpf="ltype" value="${esc(v)}"${d.ltype === v ? " checked" : ""}><span class="dot" aria-hidden="true"></span>${esc(v)}</label>`).join("")}</div>
-            ${fe("ltype")}</div>
+          <div class="fld${m.direct ? " err" : ""}"><div class="cgrp cgrp--row">
+            <label class="chkrow"><span class="chk"><input type="checkbox" id="lp_direct" data-lpdirect aria-required="true"${m.direct ? ' aria-invalid="true" aria-describedby="lp_direct_e"' : ""}${d.direct ? " checked" : ""}><span class="bx">${CHKTICK}</span></span><span>${LP_DIRECT} <span class="req">*</span></span></label></div>
+            ${m.direct ? `<div class="errmsg" id="lp_direct_e">${m.direct}</div>` : ""}</div>
         </div>
       </div>
       <div class="card">
@@ -25196,8 +25229,6 @@ function lSubmitterCard(r, d) {
       <div class="lrsub__act"><button class="btn btn--outline btn--sm" type="button" disabled data-tip="Messages is coming soon">Message</button></div>
     </div>`;
 }
-/* the six reasons, the sheet's own list in sentence case [03.2, 04.3] */
-const LPASS = ["Outside size", "Geography", "Property type", "Financing type", "Sponsor", "Other"];
 /* The pager walks the list the lender came from, with its filters, frozen on
    arrival: deciding a request takes it out of Needs decision, and a live
    list would renumber under the reader [lender triage research, 04.1].
@@ -25212,42 +25243,44 @@ function lSeq(r) {
     : pick("all", lreqsNow().slice().sort(byDate));
   return S.lrSeq;
 }
-/* Pass with Other: the note, optional. One dialog for the request page and
-   the list's row menu, keyed by S.lrOther; on the list it names the request,
-   because the row it came from is behind the scrim [03.2, 04.3]. */
-function lOtherDlg() {
-  const r = S.lrOther && LREQS.find(x => x.id === S.lrOther);
-  if (!r) return "";
-  /* S.lrOtherAdd: the same note, reached from Add a reason on a request
-     already passed, so it adds rather than passes */
-  const add = S.lrOtherAdd;
+/* Pass asks why, every time, since 27 Nov [T, Figma 6 Nov, on the reason
+   menu: "Remove the list and REQUIRE a response from the lender"; on the
+   note's label: "required"; on its field: "Help us understand why this is
+   not a fit so that we better screen deals in the future"]. That retired the
+   split button, its six-reason menu and Add a reason (22-29 Oct research):
+   every Pass opens this dialog, and it does not pass until the box has text.
+   It is the old Rails Decline Deal modal's shape (FeedbackModal.jsx, free
+   text), now required. One dialog for the request page, a row (list or
+   Home) and the bulk bar, keyed by S.lrOther: a request id, or "bulk" for
+   the selection, which shares one answer. Off the request page it names
+   what it passes, because the row is behind the scrim. A pass is still
+   reversible, so the 5 s Undo stays after it. [💡 rec] */
+function lPassDlg() {
+  const bulk = S.lrOther === "bulk", r = !bulk && S.lrOther && LREQS.find(x => x.id === S.lrOther);
+  if (!bulk && !r) return "";
+  const k = S.lpicked.size, err = S.lrOtherErr;
   return `
     <div class="mov mov--ask" role="dialog" aria-modal="true" aria-labelledby="lrotq">
       <div class="mdl mdl--ask">
-        <div class="mdl__hd"><div><h2 id="lrotq">${add ? "Add a reason" : S.route === "lreq" ? "Pass on this deal" : "Pass on " + esc(lreq(r).name)}</h2></div></div>
-        <div class="mdl__bd"><div class="fld"><label for="lrot_t">Note <span class="opt">(optional)</span></label>
-          <textarea class="inp" id="lrot_t" rows="3" placeholder="What would have made it a fit"></textarea></div></div>
-        <div class="mdl__ft"><button class="btn btn--outline" type="button" data-lrotx>Cancel</button><button class="btn" type="button" data-lrotgo>${add ? "Add reason" : "Pass"}</button></div>
+        <div class="mdl__hd"><div><h2 id="lrotq">${bulk ? "Pass on " + k + " deals" : S.route === "lreq" ? "Pass on this deal" : "Pass on " + esc(lreq(r).name)}</h2></div></div>
+        <div class="mdl__bd"><div class="fld${err ? " err" : ""}"><label for="lrot_t">Reason <span class="req">*</span></label>
+          <textarea class="inp" id="lrot_t" rows="3" aria-required="true" placeholder="Help us understand why this is not a fit so that we better screen deals in the future"${err ? ' aria-invalid="true" aria-describedby="lrot_e"' : ""}>${esc(S.lrOtherTxt || "")}</textarea>
+          ${err ? `<div class="errmsg" id="lrot_e">Tell us why this isn't a fit.</div>` : ""}</div></div>
+        <div class="mdl__ft"><button class="btn btn--outline" type="button" data-lrotx>Cancel</button><button class="btn" type="button" data-lrotgo>Pass</button></div>
       </div>
     </div>`;
 }
-/* Cancel and Escape: focus goes back to the control that opened the note -
-   the caret on the request page or the row, or Add a reason */
-function lOtherClose() {
-  const id = S.lrOther, add = S.lrOtherAdd;
-  S.lrOther = null; S.lrOtherAdd = false; render();
-  const back = document.querySelector(add ? '[data-kebab="lradd"]' : `[data-kebab="lrpass"], [data-kebab="lrp:${id}"]`);
-  if (back) back.focus();
+/* opened by every Pass; focus lands in the box */
+function lPassAsk(id) {
+  S.cardMenu = null; S.lrOther = id; S.lrOtherErr = false; S.lrOtherTxt = ""; render();
+  const f = document.getElementById("lrot_t"); if (f) f.focus();
 }
-/* a reason added after a reason-less pass [lender pass research, 22 Oct]:
-   the request stays passed, only the reason changes; Undo takes it back */
-function lAddWhy(r, why, whyNote) {
-  const was = { why: r.why, whyNote: r.whyNote };
-  Object.assign(r, { why, whyNote: whyNote || "" });
-  S.cardMenu = null; S.lrOther = null; S.lrOtherAdd = false;
-  S.undo = { msg: why === "Other" ? (whyNote ? "Your note was added." : "Reason added: Other.") : "Reason added: " + why + ".",
-    fn: () => { Object.assign(r, was); } };
-  render();
+/* Cancel and Escape: focus goes back to the Pass that opened it */
+function lOtherClose() {
+  const id = S.lrOther;
+  S.lrOther = null; S.lrOtherErr = false; S.lrOtherTxt = ""; render();
+  const back = document.querySelector(id === "bulk" ? "[data-lrbulk]" : `[data-lrpass], [data-lrrp="${id}"]`);
+  if (back) back.focus();
 }
 const CHEVD = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
 const CHKSM = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg>`;
@@ -25260,19 +25293,12 @@ function renderLReq() {
     : `<button class="btn btn--outline btn--sm btn--ico" type="button" disabled aria-label="${lbl}">${path}</button>`;
   const L = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
   const R = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
-  const open = S.cardMenu === "lrpass";
-  /* Pass is split [research 03.2/04.3]: the face passes with no reason, the
-     caret passes with one, so a reason never costs a second step and never
-     blocks. Other opens the note. Interested is the filled button, last, as
-     the modal footer orders things; it stays offered on a passed request,
-     because changing your mind is a decision too. Once Interested, the bar
-     offers only Withdraw interest, behind a confirm [sheet 04.2]. */
-  const passBtn = `<div class="splitbtn">
-      <button class="btn btn--outline" type="button" data-lrpass="">Pass</button>
-      <button class="btn btn--outline splitbtn__car" type="button" data-kebab="lrpass" aria-haspopup="menu" aria-expanded="${open}" aria-label="Pass with a reason">${CHEVD}</button>
-      ${open ? `<div class="cardmenu" role="menu" aria-label="Pass with a reason" draggable="false"><div class="cardmenu__lbl">Pass with a reason</div>${LPASS.map(v =>
-        `<button type="button" role="menuitem" data-lrpass="${v}">${v === "Other" ? "Other…" : v}</button>`).join("")}</div>` : ""}
-    </div>`;
+  /* Pass opens the reason dialog, lPassDlg (split button until 27 Nov).
+     Interested is the filled button, last, as the modal footer orders
+     things; it stays offered on a passed request, because changing your
+     mind is a decision too. Once Interested, the bar offers only Withdraw
+     interest, behind a confirm [sheet 04.2]. */
+  const passBtn = `<button class="btn btn--outline" type="button" data-lrpass aria-haspopup="dialog">Pass</button>`;
   /* after Interested, Change status moves the deal on (23 Nov); Withdraw
      interest stays while it is still at Interested */
   const acts = r.st === "interested"
@@ -25306,13 +25332,11 @@ function renderLReq() {
     : r.st === "passed"
     ? `<div class="alert lrnote" role="status"><span></span>
         <div class="alert__title">You passed on this deal${r.passOn ? " on " + esc(r.passOn) : ""}.</div>
-        <div class="alert__desc">${r.why === "Other" && r.whyNote ? "Your note: “" + esc(r.whyNote) + "”"
-          : r.why ? "Reason: " + esc(r.why) + "." + (r.whyNote ? " “" + esc(r.whyNote) + "”" : "") : "No reason given."}</div>
-        ${r.why ? "" : `<div class="alert__act">${lAddWhyBtn()}</div>`}
+        ${r.why ? `<div class="alert__desc">Your reason: “${esc(r.why)}”</div>` : ""}
       </div>` : "";
   const meta = `<div class="lrmeta"><span class="badge ${stt}">${stl}</span><span>Received ${esc(r.on)}</span>${r.sel
     ? `<span class="badge tone-blue" data-tip="${esc(sub.nm)} picked you for this deal">Picked by ${esc(sub.nm)}</span>` : ""}</div>`;
-  const other = lOtherDlg();
+  const other = lPassDlg();
   const wd = S.lrWd === r.id ? `
     <div class="mov mov--ask" role="alertdialog" aria-modal="true" aria-labelledby="lrwdq" aria-describedby="lrwdb">
       <div class="mdl mdl--ask">
@@ -25326,15 +25350,15 @@ function renderLReq() {
 /* one decision, three callers (the bar, its reason menu, the Other note).
    The request leaves Needs decision; the next one in the frozen list opens,
    with the Undo toast on it; after the last, the list [research 04.3]. */
-function lPass(r, why, whyNote) {
+function lPass(r, why) {
   const seq = lSeq(r), i = seq.ids.indexOf(r.id), nextId = seq.ids[i + 1] || seq.ids[i - 1];
-  const was = { st: r.st, why: r.why, whyNote: r.whyNote, passOn: r.passOn };
-  Object.assign(r, { st: "passed", why: why || "", whyNote: whyNote || "", passOn: "19 Oct" });
+  const was = { st: r.st, why: r.why, passOn: r.passOn };
+  Object.assign(r, { st: "passed", why, passOn: "19 Oct" });
   if (seq.label === "New") seq.ids.splice(i, 1);
   S.cardMenu = null; S.lrOther = null;
   /* undoNext: route() clears S.undo on every arrival, and this toast has to
      ride across the navigation onto the next request */
-  S.undoNext = { msg: "Passed on " + lreq(r).name + "." + (why && why !== "Other" ? " Reason: " + why + "." : ""), fn: () => {
+  S.undoNext = { msg: "Passed on " + lreq(r).name + ".", fn: () => {
     Object.assign(r, was);
     if (seq.label === "New" && !seq.ids.includes(r.id)) seq.ids.splice(i, 0, r.id);
     location.hash = "#/requests/" + r.id; } };
@@ -25346,46 +25370,28 @@ function lPass(r, why, whyNote) {
    (01.4: "Pass / Interested inline on each row (03.2)"). r is lreq().
    Interested is filled, as on the request page, since 22 Oct: of the
    sweep's accept / decline pairs, five of seven fill the accept and only
-   7shifts draws two equal outlines [lender home research] [~]. */
-const lReasons = (attr, id, other) => LPASS.filter(v => other || v !== "Other").map(v =>
-  `<button type="button" role="menuitem" ${attr}="${id}" data-why="${v}">${v === "Other" ? "Other…" : v}</button>`).join("");
-const lMenu = (lbl, items) => `<div class="cardmenu" role="menu" aria-label="${lbl}" draggable="false"><div class="cardmenu__lbl">Pass with a reason</div>${items}</div>`;
-/* Add a reason, on a request passed with none. A menu button, not a split:
-   there is no default here, so the whole control opens the six reasons
-   [lender pass research, 29 Oct] */
-function lAddWhyBtn() {
-  const open = S.cardMenu === "lradd";
-  return `<button class="btn btn--link" type="button" data-kebab="lradd" aria-haspopup="menu" aria-expanded="${open}">Add a reason</button>${open
-    ? `<div class="cardmenu cardmenu--start" role="menu" aria-label="Add a reason" draggable="false">${LPASS.map(v =>
-      `<button type="button" role="menuitem" data-lradd="${v}">${v === "Other" ? "Other…" : v}</button>`).join("")}</div>` : ""}`;
-}
+   7shifts draws two equal outlines [lender home research] [~]. Pass opens
+   the reason dialog, lPassDlg, since 27 Nov. */
 function lRowActs(r) {
   /* a deal past Interested carries Change status on its row since 23 Nov;
      Passed still carries nothing, its way back is the deal page [~] */
   if (LSTAGES.includes(r.st)) return `<div class="lracts__in">${lStageBtn(r, true)}</div>`;
   if (r.st !== "new") return "";
-  const mid = "lrp:" + r.id, open = S.cardMenu === mid;
   return `<div class="lracts__in">
-        <div class="splitbtn">
-          <button class="btn btn--outline btn--sm" type="button" data-lrrp="${r.id}" data-why="" aria-label="Pass on ${esc(r.name)}">Pass</button>
-          <button class="btn btn--outline btn--sm splitbtn__car" type="button" data-kebab="${mid}" aria-haspopup="menu" aria-expanded="${open}" aria-label="Pass on ${esc(r.name)} with a reason">${CHEVD}</button>
-          ${open ? lMenu("Pass on " + esc(r.name) + " with a reason", lReasons("data-lrrp", r.id, true)) : ""}
-        </div>
+        <button class="btn btn--outline btn--sm" type="button" data-lrrp="${r.id}" aria-haspopup="dialog" aria-label="Pass on ${esc(r.name)}">Pass</button>
         <button class="btn btn--sm" type="button" data-lrri="${r.id}" aria-label="Interested in ${esc(r.name)}">Interested</button>
       </div>`;
 }
 /* the list's two decisions, 03.2. Unlike the request page, nothing opens
    next: the lender is already looking at the next row. The row leaves Needs
-   decision at once and the toast holds the way back for 5 s; one toast, one
-   Undo, however many rows a bulk pass took [research 03.2]. No confirm and
-   no blocking OK - a pass is reversible, so it is the file's undo rule. */
-function lListPass(rs, why, whyNote) {
-  const was = rs.map(r => ({ r, st: r.st, why: r.why, whyNote: r.whyNote, passOn: r.passOn }));
-  rs.forEach(r => Object.assign(r, { st: "passed", why: why || "", whyNote: whyNote || "", passOn: "19 Oct" }));
+   decision once the reason is in, and the toast holds the way back for 5 s;
+   one toast, one Undo, however many rows a bulk pass took [research 03.2]. */
+function lListPass(rs, why) {
+  const was = rs.map(r => ({ r, st: r.st, why: r.why, passOn: r.passOn }));
+  rs.forEach(r => Object.assign(r, { st: "passed", why, passOn: "19 Oct" }));
   S.cardMenu = null; S.lrOther = null; S.lpicked.clear();
-  S.undo = { msg: (rs.length === 1 ? "Passed on " + lreq(rs[0]).name + "." : "Passed on " + rs.length + " deals.")
-      + (why && why !== "Other" ? " Reason: " + why + "." : ""),
-    fn: () => { was.forEach(w => Object.assign(w.r, { st: w.st, why: w.why, whyNote: w.whyNote, passOn: w.passOn })); } };
+  S.undo = { msg: rs.length === 1 ? "Passed on " + lreq(rs[0]).name + "." : "Passed on " + rs.length + " deals.",
+    fn: () => { was.forEach(w => Object.assign(w.r, { st: w.st, why: w.why, passOn: w.passOn })); } };
   render();
 }
 /* Interested from the row says who was told, as the request page does; the
@@ -25415,9 +25421,12 @@ function lListInt(r) {
    subtitle counts the unread ones, the dot's meaning in words and the
    nearest true answer to "what is new" [~], in Tony's words since 23 Nov
    [T, Figma 6 Nov: "Welcome back, Lena. You have 4 new financing requests
-   to review."]. The card is "New requests awaiting your response" since the
+   to review."]. The card is "New deals awaiting your response" since the
    same day [T, Figma 6 Nov: "Change 'needs your decision' by 'New request
-   awaiting your response'"], plural because it holds up to five. Block 2,
+   awaiting your response'"], plural because it holds up to five, and
+   "deals" by his comment 5 on the same frame ("Change 'request' to
+   'deals'"). Its empty state says the same: "No new deals waiting for your
+   response". Block 2,
    Interested, with the submitter. Block 3, the matching summary: the saved
    parameters in one line and Edit. The decisions run the page's full
    width because they carry the actions; Interested and the summary are
@@ -25587,7 +25596,7 @@ function renderLHome() {
         ? ` You have ${unread} new deal${unread === 1 ? "" : "s"} to review.` : ""}</p></div></div>
     ${stale ? lStaleAlert() : ""}${setup ? lSetupCard() : ""}${decide}
     <div class="lhome__pair">${interested}${match}</div>
-  </div>${lOtherDlg()}`;
+  </div>${lPassDlg()}`;
 }
 /* 03.1 Requests, 03.4 Saved, 03.5 empty states. The borrower's My deals
    list (renderLoans) is the frame: views on a .seg with counts, the
@@ -25674,17 +25683,13 @@ function renderLRequests() {
   const pickOn = S.lview === "decide";
   [...S.lpicked].forEach(id => { if (!pickOn || !shown.some(r => r.id === id)) S.lpicked.delete(id); });
   const allPicked = shown.length && shown.every(r => S.lpicked.has(r.id));
-  const reasons = lReasons, menu = lMenu;
-  const k = S.lpicked.size, bulkOpen = S.cardMenu === "lrbulk";
+  /* Pass N asks once for all of them: one reason for the selection [💡 rec] */
+  const k = S.lpicked.size;
   const selbar = k ? `
     <div class="selbar lrselbar">
       <b>${k}</b> selected
       <div class="r">
-        <div class="splitbtn">
-          <button class="btn btn--sm" type="button" data-lrbulk="">Pass ${k}</button>
-          <button class="btn btn--sm splitbtn__car" type="button" data-kebab="lrbulk" aria-haspopup="menu" aria-expanded="${bulkOpen}" aria-label="Pass ${k} with a reason">${CHEVD}</button>
-          ${bulkOpen ? menu("Pass " + k + " with a reason", reasons("data-lrbulk", "", false)) : ""}
-        </div>
+        <button class="btn btn--sm" type="button" data-lrbulk aria-haspopup="dialog">Pass ${k}</button>
         <button class="btn btn--ghost btn--sm" type="button" id="lrclrsel">Clear</button>
       </div>
     </div>` : "";
@@ -25708,7 +25713,7 @@ function renderLRequests() {
 
   const body = shown.map(r0 => {
     const r = lreq(r0), b = lBroker(r0), [stl, stt] = LRST[r.st];
-    const open = S.cardMenu === "lrp:" + r.id, picked = S.lpicked.has(r.id);
+    const open = S.cardMenu === "lrmv:" + r.id, picked = S.lpicked.has(r.id);
     const acts = lRowActs(r);
     return `<tr class="${[r.read ? "" : "unread", picked ? "sel" : "", open ? "menu-open" : ""].filter(Boolean).join(" ")}" data-go="#/requests/${r.id}">
       ${pickOn ? `<td class="pick-cell"><span class="chk"><input type="checkbox" data-lpick="${r.id}" aria-label="Select ${esc(r.name)}" ${picked ? "checked" : ""}><span class="bx">${CHKTICK}</span></span></td>` : ""}
@@ -25731,8 +25736,8 @@ function renderLRequests() {
      lenders"), so it prints on the bookmark glyph's axis, not the name's. */
   const table = `${selbar}<div class="tblwrap"><table class="t t--lreqs"><thead><tr>
       ${pickOn ? `<th class="lpickth"><span class="chk"><input type="checkbox" id="lpickall" aria-label="Select all on this page" ${allPicked ? "checked" : ""}><span class="bx">${CHKTICK}</span></span></th>` : ""}
-      <th colspan="2">Deal</th><th>Loan amount</th><th>Transaction</th>
-      <th>Financing</th><th>Submitted by</th><th>Received</th><th>Status</th><th class="lracts"><span class="vh">Actions</span></th></tr></thead><tbody>${body}</tbody></table></div>`;
+      <th colspan="2">Deal</th>${lrth("amt", "Loan amount")}<th>Transaction</th>
+      <th>Financing</th><th>Submitted by</th>${lrth("recv", "Received")}<th>Status</th><th class="lracts"><span class="vh">Actions</span></th></tr></thead><tbody>${body}</tbody></table></div>`;
 
   /* 03.5: one action per empty state [sheet]. All caught up is the sheet's
      own line; the three other views say what lands there and carry none,
@@ -25749,7 +25754,7 @@ function renderLRequests() {
     ? `<div class="empty"><b>No deals match these filters</b><p>Clear them to see all ${n(S.lview)}.</p>
         <div class="acts"><button class="btn btn--outline btn--sm" type="button" id="lrclrf2">Clear filters</button></div></div>`
     : ev ? `<div class="empty"><b>${ev[0]}</b>${ev[1] ? `<p>${ev[1]}</p>` : ""}</div>` : lEmpty();
-  return head + `<div class="card"><div class="card__ct"><div class="bviews">${views}</div>${bar}${shown.length ? table + pager : empty}</div></div>${lOtherDlg()}`;
+  return head + `<div class="card"><div class="card__ct"><div class="bviews">${views}</div>${bar}${shown.length ? table + pager : empty}</div></div>${lPassDlg()}`;
 }
 
 /* ---------- Home — screen 01.4, the post-login landing ----------
@@ -34182,9 +34187,7 @@ document.addEventListener("click", e => {
   if (t.id === "lrclrsel") { S.lpicked.clear(); render(); return; }
   const lrrp = t.closest("[data-lrrp]");
   if (lrrp) {
-    const r = LREQS.find(x => x.id === lrrp.dataset.lrrp), why = lrrp.dataset.why;
-    if (why === "Other") { S.cardMenu = null; S.lrOther = r.id; S.lrOtherAdd = false; render(); const f = document.getElementById("lrot_t"); if (f) f.focus(); return; }
-    lListPass([r], why); return;
+    lPassAsk(lrrp.dataset.lrrp); return;
   }
   const lrri = t.closest("[data-lrri]");
   if (lrri) { lListInt(LREQS.find(x => x.id === lrri.dataset.lrri)); return; }
@@ -34200,7 +34203,7 @@ document.addEventListener("click", e => {
     render(); return;
   }
   const lrbk = t.closest("[data-lrbulk]");
-  if (lrbk) { lListPass([...S.lpicked].map(id => LREQS.find(x => x.id === id)), lrbk.dataset.why || ""); return; }
+  if (lrbk) { lPassAsk("bulk"); return; }
   const lrs = t.closest("[data-lrsave]");
   if (lrs) {
     const r = LREQS.find(x => x.id === lrs.dataset.lrsave), was = r.saved, nm = lreq(r).name;
@@ -34210,25 +34213,17 @@ document.addEventListener("click", e => {
   }
 
   /* ---- Request detail, lender, 19 Oct [04.1-04.3] ---- */
-  const lrp = t.closest("[data-lrpass]");
-  if (lrp) {
-    const r = LREQS.find(x => x.id === S.lrId), why = lrp.dataset.lrpass;
-    if (why === "Other") { S.cardMenu = null; S.lrOther = r.id; S.lrOtherAdd = false; render(); const f = document.getElementById("lrot_t"); if (f) f.focus(); return; }
-    lPass(r, why); return;
-  }
-  const lrad = t.closest("[data-lradd]");
-  if (lrad) {
-    const r = LREQS.find(x => x.id === S.lrId), why = lrad.dataset.lradd;
-    if (why === "Other") { S.cardMenu = null; S.lrOther = r.id; S.lrOtherAdd = true; render(); const f = document.getElementById("lrot_t"); if (f) f.focus(); return; }
-    lAddWhy(r, why); return;
-  }
+  if (t.closest("[data-lrpass]")) { lPassAsk(S.lrId); return; }
   if (t.closest("[data-lrotx]")) { lOtherClose(); return; }
   if (t.closest("[data-lrotgo]")) {
-    const r = LREQS.find(x => x.id === S.lrOther), f = document.getElementById("lrot_t"), v = f ? f.value.trim() : "";
-    if (S.lrOtherAdd) { lAddWhy(r, "Other", v); return; }
+    const f = document.getElementById("lrot_t"), v = f ? f.value.trim() : "";
+    /* required: an empty box keeps the dialog open, says why, and refocuses */
+    if (!v) { S.lrOtherErr = true; S.lrOtherTxt = ""; render(); const g = document.getElementById("lrot_t"); if (g) g.focus(); return; }
     /* the request page moves on to the next request; the list and Home
        stay where they are (milestone F, 20 Oct) */
-    S.route === "lreq" ? lPass(r, "Other", v) : lListPass([r], "Other", v); return;
+    if (S.lrOther === "bulk") { lListPass([...S.lpicked].map(id => LREQS.find(x => x.id === id)), v); return; }
+    const r = LREQS.find(x => x.id === S.lrOther);
+    S.route === "lreq" ? lPass(r, v) : lListPass([r], v); return;
   }
   if (t.closest("[data-lrint]")) {
     const r = LREQS.find(x => x.id === S.lrId), was = { st: r.st, intOn: r.intOn };
@@ -34261,8 +34256,8 @@ document.addEventListener("click", e => {
   if (lnf) { LPROF.freq = lnf.value; render(); return; }
 
   /* ---- Lending parameters, 19 Oct [lender tracker 02.1] ---- */
-  const lpr = t.matches && t.matches('input[data-lpf="ltype"]') ? t : null;
-  if (lpr) { lpd().ltype = lpr.value; render(); return; }
+  const lpr = t.matches && t.matches("input[data-lpdirect]") ? t : null;
+  if (lpr) { lpd().direct = lpr.checked; render(); return; }
   const lpck = t.matches && t.matches("input[data-lpchk]") ? t : null;
   if (lpck) { const set = lpd()[lpck.dataset.lpchk]; if (lpck.checked) set.add(lpck.value); else set.delete(lpck.value); render(); return; }
   if (t.closest("[data-lpstay]")) { S.lpLeave = null; render(); return; }
@@ -34295,7 +34290,7 @@ document.addEventListener("click", e => {
     const n = lNet();
     n.inst = [...d.inst][0]; n.lo = Number(d.min) / 1e6; n.hi = Number(d.max) / 1e6;
     n.st = [...d.st].map(x => STATE_ABBR[x] || x); n.prop = [...d.prop]; n.fin = [...d.fin]; n.pitch = d.pitch.trim();
-    S.lpType = d.ltype; S.lpRec = [...d.rec];
+    S.lpDirect = d.direct; S.lpRec = [...d.rec];
     /* type_of_institution is an array in the repo (lending_parameter.rb,
        isMulti in LendingParameterFields.jsx), but the network record's inst
        is one string the broker views print; the full pick is held here so a
@@ -35004,6 +34999,16 @@ document.addEventListener("click", e => {
      should find each as they left it. */
   const lsrt = t.closest("[data-lsort]");
   if (lsrt) { S.lSort = lsrt.dataset.lsort; render(); return; }
+  const lrsrt = t.closest("[data-lrsort]");
+  if (lrsrt) {
+    /* a second click on the live column reverses it; focus goes back to the
+       header just used, since the render replaced it */
+    const v = lrsrt.dataset.lrsort;
+    S.lrRev = S.lrSort === v && !S.lrRev; S.lrSort = v; S.lpg = 1; render();
+    const b = document.querySelector(`.t--lreqs [data-lrsort="${v}"]`);
+    if (b) b.focus({ preventScroll: true });
+    return;
+  }
   const qsrt = t.closest("[data-qsort]");
   if (qsrt) {
     const v = qsrt.dataset.qsort;
@@ -36010,9 +36015,9 @@ function hardReset() {
   Object.assign(LPROF, JSON.parse(JSON.stringify(LPROF0))); S.lFresh = false;
   LREQS.splice(0, LREQS.length, ...JSON.parse(JSON.stringify(LREQS0)));
   S.lrId = null; S.lrSeq = null; S.lrFrom = null; S.lrQ = null; S.lrWd = null; S.lrOther = null;
-  S.lview = "decide"; S.lq = ""; S.lrProp.clear(); S.lrFin.clear(); S.lrSt.clear(); S.lpg = 1; S.lpsz = 10;
+  S.lview = "decide"; S.lq = ""; S.lrProp.clear(); S.lrFin.clear(); S.lrSt.clear(); S.lpg = 1; S.lpsz = 10; S.lrSort = "recv"; S.lrRev = false;
   S.lrSel = false; S.lpicked.clear(); S.lsetupX = false;
-  S.lpd = null; S.lpTried = false; S.lpLeave = null; S.lpType = null; S.lpRec = null; S.lpInst = null;
+  S.lpd = null; S.lpTried = false; S.lpLeave = null; S.lpDirect = null; S.lpRec = null; S.lpInst = null;
   BLOANS.splice(0, BLOANS.length, ...JSON.parse(JSON.stringify(BLOANS0)));
   S.ldraft = null; S.lstep = 1; S.ltried = false; S.lfSlot = null; S.bdel = null; S.bconsent = false;
   S.bkLoc.clear(); S.bkType.clear(); S.bkGeo.clear(); S.bkFin.clear();
