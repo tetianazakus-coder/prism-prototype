@@ -25209,6 +25209,12 @@ const LREQS = [
   { id: "savannah",   by: "elena-vasquez",  on: "29 Sep", st: "interested", read: true,  saved: false, sel: false, intOn: "1 Oct",
     name: "Savannah garden apartments refinance", property: "Multifamily", amt: 8.6, city: "Savannah", state: "GA", txType: "Refinance", financing: ["Agency (Fannie Mae)", "Agency (Freddie Mac)", "FHA/HUD"],
     summary: "Rate-and-term refinance of a 120-unit garden asset, stabilised since 2022, owned by the sponsor for nine years." },
+  /* a fourth Interested deal, 1 Dec [Tanya, on Home's Interested card with
+     three rows: "shouw 4 items here"]. The card lists every Interested deal
+     and has no cap, so the fourth row is a fourth deal, not a longer slice. */
+  { id: "tempe",      by: "anjali-mehta",   on: "8 Oct",  st: "interested", read: true,  saved: false, sel: false, intOn: "9 Oct",
+    name: "Tempe self-storage acquisition", property: "Self-storage", amt: 5.4, city: "Tempe", state: "AZ", txType: "Purchase", financing: ["Balance sheet debt", "CMBS"],
+    summary: "Acquisition of a 62,000 sf climate-controlled self-storage facility, 89% occupied, with a second phase entitled." },
   { id: "westlake",   by: "jordan-ellis",   on: "24 Sep", st: "passed",     read: true,  saved: false, sel: false, passOn: "24 Sep", why: "We are not lending on retail this year.",
     name: "Westlake retail center refinance", property: "Retail-multi tenant", amt: 2.9, city: "Austin", state: "TX", txType: "Refinance", financing: ["Permanent | fixed-rate", "CMBS", "Balance sheet debt"],
     summary: "Refinance of a 24,000 sf neighbourhood retail centre anchored by a pharmacy, 92% leased." },
@@ -26148,6 +26154,7 @@ function lListInt(r) {
    documents since 2 Nov. It opened Lending parameters and scrolled to a card
    under Save until the card moved the same day. [~] */
 const LHOME_N = 5;
+const LHOME_YES = 4;   // Home's Interested card, see renderLHome
 /* the unread dot's tooltip, on Home and the list: what the dot means and
    what clears it, in the lexicon's word [lexicon, Unread] [~] */
 const UDOT_TIP = "Unread. You haven't opened this deal yet.";
@@ -26295,7 +26302,11 @@ function renderLHome() {
           : `<div class="acts"><a class="btn btn--outline btn--sm" href="#/parameters">Set lending parameters</a></div>`}</div>`}</div>
     </div>`;
 
-  const yesCt = yes.length ? yes.map(r0 => {
+  /* four rows at most, newest Interested first, 1 Dec [Tanya: "shouw 4 items
+     here"]. The card had no cap, so it grew a row with every Interested and
+     pushed past its neighbour; "View all" in the header carries the rest.
+     Four is also the height Lending parameters beside it has [~]. */
+  const yesCt = yes.length ? yes.slice(0, LHOME_YES).map(r0 => {
       const r = lreq(r0), b = lBroker(r0);
       return `<a class="feed" href="#/requests/${r.id}"><span class="lpav feed__av">${esc(b.nm.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase())}</span>
         <span class="feed__tx"><span class="s"><b>${esc(r.name)}</b></span><span class="when">${esc(b.nm)} · ${esc(b.co)}${r.intOn ? " · " + esc(r.intOn) : ""}</span></span></a>`;
