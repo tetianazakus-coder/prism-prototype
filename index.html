@@ -375,6 +375,19 @@
   .t--lreqs tbody tr { --lrbg: var(--card); }
   .t--lreqs tbody tr.sel { --lrbg: var(--muted); }
   .t--lreqs tbody tr:hover { --lrbg: color-mix(in srgb, var(--muted) 45%, var(--card)); }
+  /* the Execution type column holds one width, 30 Nov: fitChips measures the
+     cell and then shrinks a long type to fit beside its +N, and in an auto
+     table that shrink let the column narrow again under it, so the +N still
+     wrapped at 1280 and 900. A fixed column keeps the measurement true; Deal
+     takes the slack. 240 fits "Agency (Freddie Mac)" with its +N.
+     A type longer than 176 ellipsizes (full text in its title), so it fits
+     beside a +N without fitChips' last resort: that sizes the room from
+     clientWidth, which counts the 24px of padding, and the +N still wrapped
+     under Ybor's "Bridge / short-term debt (<3 yrs)". Fixing it there moved
+     the Lenders directory's 1280 layout (9 wrapped cells to 23), so the cap
+     stays here. 176 = 240 - 24 padding - 7 gap - 33 for a two-digit +N; the
+     rule sits after td.chips-cell[data-total] .pill, which it overrides. [~] */
+  .t--lreqs th.lrfinth, .t--lreqs td.chips-cell { width: 240px; min-width: 240px; max-width: 240px; }
   .t.t--lreqs th.lracts, .t.t--lreqs td.lracts { position: sticky; right: 0; width: 0; min-width: 0; padding: 0; }
   /* centred by stretching to the cell and align-items, never a transform: a
      transformed ancestor becomes the containing block of position:fixed,
@@ -402,9 +415,49 @@
      with min-width 100% fills the cell the other rows size, and the firm
      ellipsizes behind the mark, whole in the title. */
   .t--lreqs .lrpickln { display: block; width: 0; min-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  /* Where the list's spare width goes, 1 Dec [Tanya, on "Picked you ·
+     Sandbox Capital Ad..." clipped while a wide gap stood between the deal
+     name and its amount: "should we make 'Submitted by' column wider? in
+     case we can descrease gap here"]. Auto table layout shares spare width
+     by content, so Deal and Loan amount took the most (358 and 149 of 1288
+     at 1600, for a 273px name and a 50px value) and Submitted by, whose
+     second line is kept out of the sum by .lrpickln above, took 216 and
+     clipped it. With the amount right-aligned (.num--r) every spare pixel
+     in those two columns stands between the name and the number.
+     So: Deal and Loan amount shrink to their content (width: 1%, the
+     bookmark cell's idiom), and the spare goes to the columns after them.
+     Submitted by gets a floor of 252 = the longest picked line in the
+     sample, 227, plus the cell's 24 [~]; a longer company still ends in an
+     ellipsis with its title. The floor holds only where the table has room:
+     from 1600 with the rail open and 1424 with it collapsed, the widths the
+     tight band below ends at. Inside the band the table already fills or
+     scrolls, and a floor there would add sideways scroll. [💡 rec] */
+  .tblwrap .t.t--lreqs td.nm-cell, .t--lreqs th.num--r, .t--lreqs td.num--r { width: 1%; }
+  @media (min-width: 1600px) { .t--lreqs td[data-l="Submitted by"] { min-width: 252px; } }
+  @media (min-width: 1424px) { .app.rail-min .t--lreqs td[data-l="Submitted by"] { min-width: 252px; } }
   .lrsel-chip { gap: 7px; padding: 0 10px 0 12px; }
   .lrsel-chip .ct { color: var(--muted-foreground); }
   .lrsel-chip.on .ct { color: inherit; }
+  /* The lender Deals status tabs, 30 Nov: the underline strip, .sumtabs'
+     numbers (40 tall, 14px, 24 between, label-width underline), on buttons
+     because they switch the list in place. This is the one in-place strip in
+     the file that is not a pill [Tanya, 30 Nov: "Underline tabs"]: eight
+     statuses as pills measure wider than the card at 900, and the sweep's
+     seven- and eight-status strips are all underline. The pill rule at
+     .bwtabs stands for every other .seg. It scrolls sideways if it ever
+     outgrows the card, with the hairline as an inset shadow so the scroll
+     does not clip it. */
+  /* the hairline runs edge to edge of the card, like the table under it
+     [Tanya, 30 Nov: "remove side gaps in underline tabs"]: the strip bleeds
+     out of .card__ct's 18 and puts the 18 back as padding, so All keeps its x
+     over the search field (the .bpadd recipe). */
+  .lvtabs { overflow-x: auto; box-shadow: inset 0 -1px 0 var(--border); margin-inline: -18px; padding-inline: 18px; }
+  .lvtabs .seg { background: none; padding: 0; gap: 24px; border-radius: 0; }
+  .lvtabs .seg button { height: 40px; padding: 0; font-size: 14px; border-radius: 0;
+    white-space: nowrap; border-bottom: 2px solid transparent; }
+  .lvtabs .seg button:hover:not(.on) { color: var(--foreground); }
+  .lvtabs .seg button.on { background: none; font-weight: 600; border-bottom-color: var(--primary); }
+  .lvtabs .seg button.on:not(:focus-visible) { box-shadow: none; }
   /* the Lenders directory's bar as drawn there, not an inset box [Tanya, 2 Nov:
      "reuse pattern for bulk action bar same as in lenders"]: it bleeds to the
      card's side edges as the table under it does and sits flush on the header,
@@ -472,6 +525,13 @@
      the .fin .fkv rule itself (150 label track, 8 / 12 gaps, 14/20, both
      at 400). Change takes the value's size. */
   .lmatch .fkv .btn--link { font-size: inherit; line-height: inherit; }
+  .fld .hint .btn--link { font-size: inherit; line-height: inherit; }  /* "Show all N" under the pitch card's flyers, D8 */
+  .lpfly { margin-bottom: 0; }
+  .lpfly .hint { margin-top: 8px; }
+  /* the zone's own 12 below collapses into the rows' 12 above; with no rows it
+     would hang under the card's last field, so the error carries it instead */
+  .lpfly .dz { margin-bottom: 0; }
+  .lpfly .errmsg { margin-top: 12px; }
   /* the card's lead line, Tony's 6 Nov sentence (see renderLHome): the
      rows' own 14/20 in the muted ink the .fkv labels use, 12 above the rows,
      a step more than their 8 so it reads as a caption, not a row [~] */
@@ -502,12 +562,28 @@
   .lpgn__sel { width: 70px; }
   .lpgn__nav { display: flex; gap: 8px; }
   @media (max-width: 639px) { #lpg_lbl { display: none; } .lpgn__r { gap: 24px; } }
-  .lpgn .btn--ico, .lrbar .btn--ico { width: 32px; padding: 0; }
+  .lpgn .btn--ico { width: 32px; padding: 0; }
   /* the request page, 04.1. The bar is sticky under nothing: the rail stays,
      so it is not the preview's navy .lpvbar, which stands in for a whole
-     page that has no shell [research 04.1]. */
-  .lrbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px;
-    margin: -8px 0 16px; padding: 8px 0 12px; background: var(--background); border-bottom: 1px solid var(--border); }
+     page that has no shell [research 04.1].
+     Since 30 Nov the sticky bar is the page title row, the broker deal page's
+     .head (title left, decisions right), with the crumb in the row above it
+     that scrolls away (the pager went the same day). No rule under it at
+     rest, like the broker's deal page header (#/deal/harborview) [Tanya, 30
+     Nov: "do we need this divider on bottom?", "here we don't have any
+     dividers"]. The rule comes in only once the page scrolls under the row,
+     where it keeps the stuck header from reading as cut off: a scroll-driven
+     animation over the first 8px of the document's scroll. A browser without
+     animation-timeline shows no rule at all, which is the broker's look. */
+  .lrhead { position: sticky; top: 0; z-index: 20; align-items: flex-start;
+    margin: 0 0 16px; padding: 8px 0 14px; background: var(--background); border-bottom: 1px solid transparent; }
+  @supports (animation-timeline: scroll()) {
+    .lrhead { animation: lrstuck linear both; animation-timeline: scroll(root); animation-range: 0 8px; }
+  }
+  @keyframes lrstuck { to { border-bottom-color: var(--border); } }
+  .lrhead h1 { margin-bottom: 4px; }
+  .lrhead__tx { min-width: 0; }
+  .lrcrumb { margin-bottom: 4px; }  /* + the title row's 8 = Lending parameters' 12 */
   /* Sticky needs the document to be its scroller. Two ancestors are scroll
      containers that never scroll vertically: .scroll (overflow-x: auto, so y
      computes to auto) and .app (overflow: hidden, for the rounded corners).
@@ -517,35 +593,94 @@
      go, so a window narrower than 1180 scrolls the document sideways here
      rather than the frame. The other in-app sticky rules (.profnav, .lside,
      .lprail) sit under the same two ancestors and are not touched. [~] */
-  .app:has(.lrbar) { overflow: clip; }
-  .scroll:has(.lrbar) { overflow: visible; }
-  .lrbar__pos { display: flex; align-items: center; gap: 8px; margin: 0 auto; font-size: 14px;
-    color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
-  .lrbar__acts { display: flex; align-items: center; gap: 8px; }
-  .lrbar .btn svg { flex: none; }
+  .app:has(.lrhead) { overflow: clip; }
+  .scroll:has(.lrhead) { overflow: visible; }
+  .lrhead .btn svg { flex: none; }
   .splitbtn { display: inline-flex; }
   .splitbtn > .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
   .splitbtn > .splitbtn__car { width: 36px; padding: 0; margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
   .lrnote { margin-bottom: 16px; }
   /* Change status on a deal past Interested (23 Nov): the menu's rows at the
-     Pass menu's 13px, the radio indicator column of Prism's Radio item */
+     Pass menu's 13px; the tone dot and the tick are .cardmenu's own (30 Nov) */
   .cardmenu--st [role="menuitemradio"] { gap: 8px; padding: 6px 8px; font-size: 13px; }
   .cardmenu--st [role="menuitemradio"]:focus-visible { background: var(--accent); }
-  .lrst__ind { display: grid; place-items: center; width: 14px; height: 14px; flex: none; }
-  .lrst__ind i { width: 8px; height: 8px; border-radius: 9999px; background: currentColor; }
   .lrq { display: grid; gap: 8px; max-width: 560px; }
   .lrq textarea.inp { height: auto; min-height: 72px; padding: 8px 12px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.5; }
   .lrq__ft { display: flex; gap: 8px; }
   .mdl--ask textarea.inp { height: auto; min-height: 72px; padding: 8px 12px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.5; }
-  .lrmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px;
-    font-size: 14px; color: var(--muted-foreground); }
-  .lrnone { margin: 0; font-size: 14px; color: var(--muted-foreground); }
+  .lrmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px;
+    font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+  .lrmeta b { color: var(--foreground); font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* the deal page's cards, 30 Nov: the broker's Deal summary card, then
+     Documents and Contact side by side. A section that opens a card loses the
+     sheet's inner rule, which would sit 1px under the card's own border. */
+  .lrcard > .lpvsec:first-child { border-top: 0; }
+  .lrcard .sumgrid { border-top: 0; }
+  /* 20 on both sides of the rule under the grid, the title-to-map gap above
+     it (4 under the header + 16 over the rail) [Tanya, 30 Nov: "make a top
+     and bottom padding here same as gap here"]. Under the grid it was 16;
+     over the first caption it was 27 (14 + the duo's 4 + the caption's 9). */
+  .lrcard .sumgrid > .l { padding-bottom: 20px; }
+  @media (min-width: 901px) { .lrcard .sumgrid > .r { padding-bottom: 20px; } }
+  .lrcard .sumgrid + .lpvsec > .card__ct { padding-top: 6px; }
+  /* the gaps between the blocks under it are the broker's Details tab's
+     [Tanya, 30 Nov: "make same padding as here for this section"]. There the
+     blocks share one .card__ct, so a block ends 22 above the next caption (the
+     section's 12 + the caption's 10) and 24 above Sources. Here each pair is
+     its own .lpvsec with 14 a side, which made it 53 and 40. The padding
+     between the untitled sections goes, and the caption takes the broker's 10
+     (9 outside .app--deal; the 7 above became 6 to hold the 20). */
+  .lrcard .sec__hd { padding-top: 10px; }
+  .lrcard .lpvsec--plain:has(+ .lpvsec--plain) > .card__ct { padding-bottom: 0; }
+  .lrcard .lpvsec--plain + .lpvsec--plain > .card__ct { padding-top: 12px; }
+  .lrcard .lpvsec--plain + .lpvsec--plain > .card__ct:has(> .duo) { padding-top: 0; }
+  .lrcard .lpvsec--plain + .lpvsec--plain .duo { padding-top: 0; }
+  .lrcard .lpvsec--plain + .lpvsec--plain > .card__ct:has(> .sw) { padding-top: 24px; }
+  .lrduo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .lrduo > .lpvsheet { margin-bottom: 0; }
+  @media (max-width: 1100px) { .lrduo { grid-template-columns: 1fr; } }
+  /* where .sumgrid stacks (900), the rail keeps its 320: full width, the map
+     placeholder was the 470px band this layout took away */
+  @media (max-width: 900px) { .lrcard .sumgrid > .r { max-width: 320px; } }
+  /* the Documents card is stretched to Contact's height beside it, so its
+     empty state centres in what is left under the header */
+  .lrduo > .lrcard { display: flex; flex-direction: column; }
+  .lrduo > .lrcard > .lpvsec { flex: 1; display: flex; flex-direction: column; }
+  .lrempty { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  /* both headers hold a 32px button (Download all, Message) or none: 50 tall
+     either way, so the two titles share a line */
+  .lrduo .card__hd { min-height: 50px; }
   .lrdlall { margin-left: 12px; }
-  .lrsub__who b { display: block; font-size: 14px; font-weight: 600; }
-  .lrsub__who span { display: block; font-size: 14px; color: var(--muted-foreground); }
-  .lrsub .crows { margin-top: 8px; max-width: 480px; }
-  .lrsub__also { margin: 16px 0 8px; font-size: 14px; font-weight: 500; }
-  .lrsub__act { margin-top: 16px; }
+  /* "PDF · 5.0 MB" is muted here [Tanya, 30 Nov: "go"]. .doclist paints an
+     uploaded row's note in the body colour because there it is the file's
+     name; on this page the name is the label and the note is only its type
+     and size, so it is the quieter of the two. */
+  .lrcard .doclist .docrow:not(.docrow--pend):not(.docrow--none) .docrow__note { color: var(--muted-foreground); }
+  /* 24 from the longest name to the details [Tanya, 30 Nov: "should we add
+     more space to the doc name?", "do recommended"]. The name column is the
+     longest name plus 7, and the row's gap is 10, so it measured 17 and that
+     name ran into its own type: "ExecSummary_v3.pdf PDF". 7 more makes 24. */
+  .lrcard .doclist .docrow__note { margin-left: 7px; }
+  /* a long name [Tanya, 30 Nov: "what if doc name will be longer?", "go"].
+     The Documents tab caps the name column at 240 because its rows also
+     carry a filename and controls; this row has neither, so a name was cut
+     at 240 beside 160px of nothing. Here the column runs to 400, and it is
+     the name that gives way in a narrow card: type and size stay whole. A
+     cut name carries its full text in a data-tip, set by fitDocCols. */
+  .lrcard .card__ct.doclist .docrow { --nmcol: calc(min(var(--nmmax, 160px), 400px) + 6px); }
+  .lrcard .card__ct.doclist .docrow:not(.docrow--pend) > .docrow__nm { flex: 0 1 var(--nmcol); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lrcard .card__ct.doclist .docrow > .docrow__note { flex: 1 0 auto; white-space: nowrap; }
+  .lrsub .crows { margin-top: 8px; }
+  /* the copy buttons are the borrower advisor card's own (.cp, 26 with a 13
+     glyph, beside the value: .bbroker) [Tanya, 30 Nov: "reuse same icon size
+     as here"]. The Documents rows' 32 button with a 15 glyph was tried here
+     the same day and read heavier than the same rows on the borrower card. */
+  /* muted 13 since 1 Dec: a 14 medium heading over a person's bold name
+     read as two headings [~] */
+  .lrsub__also { margin: 16px 0 8px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--muted-foreground); }
+  /* another contact on the deal is the broker's block again (.bid, .crows);
+     16 between two of them, the gap the heading leaves above the first */
+  .lrsub__p + .lrsub__p { margin-top: 16px; }
   .lpgn .btn--ico svg { display: block; }
   .bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(276px, 1fr)); gap: 16px; align-items: stretch; }
   /* the facet rows carry the gap, so the card's own gap is 0 and the About
@@ -858,6 +993,10 @@
      its place in the card. The 6-a-side tried on 2 Oct shrank the edges too. */
   .bbroker .crow + .crow { padding-top: 4px; }
   .bbroker .crows { margin-top: 8px; }
+  /* the copy button follows its value, as Borrower Figma 279:4224 draws it
+     [Tanya, 30 Nov: "same here"]; it stood at the card's right edge. The
+     lender drawer's .crow keeps the edge. */
+  .bbroker .crow .cp { margin-left: 0; }
   /* full width, as .plancard .btn and .pack .btn already do for a card's one
      action - a 36px button floating left in a 340px card reads as unfinished */
   .bbroker__msg { width: 100%; margin-top: 14px; }
@@ -2647,6 +2786,7 @@
      already records; this closes it for every tone at once. */
   .badge.tone-green  { background: color-mix(in srgb, var(--color-success) 12%, #fff); color: #2f6b23; border-color: color-mix(in srgb, var(--color-success) 35%, #fff); }
   .badge.tone-blue   { background: color-mix(in srgb, var(--color-congress-blue) 8%, #fff); color: var(--color-congress-blue); border-color: color-mix(in srgb, var(--color-congress-blue) 25%, #fff); }
+  .badge.tone-violet { background: color-mix(in srgb, #7c3aed 8%, #fff); color: #6d28d9; border-color: color-mix(in srgb, #7c3aed 28%, #fff); }  /* Under App, lender (LRST) */
   .badge.tone-gold   { background: color-mix(in srgb, var(--brand-gold) 12%, #fff); color: var(--color-brand-gold-text); border-color: color-mix(in srgb, var(--brand-gold) 38%, #fff); }
   .badge.tone-muted  { background: var(--muted); color: var(--muted-foreground); border-color: var(--brand-border-300); }
   .badge.tone-red    { background: color-mix(in srgb, var(--destructive) 8%, #fff); color: var(--destructive); border-color: color-mix(in srgb, var(--destructive) 28%, #fff); }
@@ -3064,9 +3204,78 @@
     .app.rail-min .tblwrap .t th:first-child, .app.rail-min .tblwrap .t td:first-child { padding-left: 14px; }
     .app.rail-min .tblwrap { overflow-x: auto; }
   }
+  /* Header and cell on one axis in the lender Deals list, 1 Dec [Tanya, on
+     Loan amount and Received printing right of their values and Deal left of
+     the bookmark: "make proper visulal alignment for columns"]. Measured at
+     1280: both sortable headers 12px right of their cells, the bookmark glyph
+     7.5px right of "Deal". Two causes, both in the rules above.
+     1. A sortable header is a button that pads itself (.thsort, 12px) inside
+        a th with no padding. The tight band above sets 8px on every th, and
+        it outranks `.t--lreqs th.sortable { padding: 0 }`, so the header was
+        inset 8 + 12 while its cells were inset 8. Here the th is zeroed
+        again and the button takes the band's 8. Scoped to this table: the
+        broker's Deals and the borrower's Loans sort from a th that pads
+        itself, and zeroing those moved their headers 8px left.
+     2. The bookmark button is 30px around a 15px glyph, so the glyph sits
+        7.5px inside its cell. `.t td.bmkcell` allows for that with 4.5px
+        (12 - 7.5), but any rule that sets a cell's left padding by position
+        beats it: the card's 18px first column (the views with no select
+        column) and the band's 8px and 14px. Each is restated here less the
+        same 7.5. [~] */
+  .card__ct .tblwrap .t.t--lreqs td.bmkcell:first-child { padding-left: 10.5px; }
+  @media (min-width: 1181px) and (max-width: 1599px) {
+    .app:not(.rail-min) .tblwrap .t.t--lreqs th.sortable { padding: 0; }
+    .app:not(.rail-min) .tblwrap .t.t--lreqs .thsort { padding: 0 8px; }
+    .app:not(.rail-min) .tblwrap .t.t--lreqs td.bmkcell { padding-left: .5px; padding-right: 0; }
+    .app:not(.rail-min) .tblwrap .t.t--lreqs td.bmkcell:first-child { padding-left: 6.5px; }
+  }
+  @media (min-width: 1181px) and (max-width: 1423px) {
+    .app.rail-min .tblwrap .t.t--lreqs th.sortable { padding: 0; }
+    .app.rail-min .tblwrap .t.t--lreqs .thsort { padding: 0 8px; }
+    .app.rail-min .tblwrap .t.t--lreqs td.bmkcell { padding-left: .5px; padding-right: 0; }
+    .app.rail-min .tblwrap .t.t--lreqs td.bmkcell:first-child { padding-left: 6.5px; }
+  }
   .t tbody tr:last-child td { border-bottom: 0; }
+  /* ...except above a pager, 30 Nov [Tanya: "add divider"]: the range and
+     page buttons are a footer, not more rows, and the Lender Figma draws the
+     rule there; without it the last row ran into "1–10 of 12 deals" */
+  .tblwrap:has(+ .lpgn) .t tbody tr:last-child td { border-bottom: 1px solid var(--border); }
   .t tbody tr:hover { background: color-mix(in srgb, var(--muted) 45%, transparent); }
   .t tbody tr.sel { background: var(--muted); }
+  /* WHICH SIDE A COLUMN SITS ON, 1 Dec [Tanya: "should loan ammount be right
+     aligned? what's the best practice?", "reserch for best ui ux practices
+     regarding text alignment", "do recommended"; then, pointing at the
+     rule's own "exact amount: right" row over a left-aligned Loan amount,
+     "?", and "do recommended" again; table-alignment-research.md]. One rule
+     per kind of value, and the header always sits on its column's side.
+       text, dates, statuses, selects, pills ......... left
+       a single amount ($12.5M), a figure that is
+         summed or compared (Ownership 70%) .......... right: .num--r on the
+         th and the td (Sponsors' older th.num / td.num does the same)
+       a range ($1.0M - $10.0M), an amount with
+         words ($4.1M Refinance) ..................... left, .num
+       an amount that is the row's name and link
+         (Leads, first column) ....................... left
+       row actions ................................... the right edge
+       Rank (Quotes) ................................. centred, the one
+         exception [Tanya, 19 Oct]
+     "Numbers right" is a place-value rule, and it holds here: money() prints
+     every amount in millions, $0.85M and never $850K, so one unit on every
+     row and the decimal points and the M line up from the right ($12.5M
+     over $5.8M). From the left they do not. The first version of this rule
+     kept amounts left on the claim that they mix units; they do not, and it
+     was withdrawn the same day. A value with two decimals ($6.75M) sits one
+     digit off its neighbours: money() prints what the deal holds [~].
+     A right-aligned sortable header keeps Prism's order, label then arrow,
+     so the arrow ends on the values' edge and the label sits one glyph in:
+     Table/HeaderCell Align=Right draws it that way and is a library
+     component the Lender file cannot reorder. Arrow-before-label was built
+     first and withdrawn the same hour to match it [~]. Not below 768px,
+     where rows stack into label-and-value lines. [💡 rec] */
+  @media (min-width: 768px) {
+    .t th.num--r, .t td.num--r { text-align: right; }
+    .t th.num--r .thsort { justify-content: flex-end; }
+  }
   .num { font-variant-numeric: tabular-nums; }
   .nm-cell b { display: block; font-weight: 600; }
   .nm-cell span { display: block; font-size: 13px; color: var(--muted-foreground); }
@@ -3206,6 +3415,7 @@
   .d-green { background: var(--color-success); }
   .d-blue  { background: var(--color-congress-blue); }
   .d-gold  { background: var(--brand-gold); }
+  .d-violet { background: #7c3aed; }  /* Under App, lender (LRST) */
   .d-muted { background: var(--muted-foreground); }
   .d-red   { background: var(--destructive); }
   .sub { display: block; font-size: 12.5px; color: var(--muted-foreground); margin-top: 3px; }
@@ -3995,6 +4205,12 @@
      its own max-width instead of ellipsing inside it. fitChips sets an exact
      px cap on a lone pill that has to share its row with a +N marker. */
   td.chips-cell[data-total] .pill { max-width: 100%; }
+  /* the lender Deals list's cap: see .t--lreqs th.lrfinth. !important
+     because fitChips' last resort still writes an inline max-width (room from
+     clientWidth, wider than the cap), and its spill test reads the first
+     pill's top from before it hid the second, so it fires even when the type
+     and +N already share a line. The cap is the narrower of the two. */
+  .t--lreqs td.chips-cell[data-total] .pill { max-width: 176px !important; }
   /* the hidden attribute does not survive a class that sets display. .pill and
      .more are both inline-block at (0,1,0), the UA's [hidden] { display: none }
      is (0,1,0) too and loses on source order - so fitChips was setting .hidden
@@ -5053,6 +5269,7 @@
     .head p { font-size: 13px; }
     .head__acts .btn { flex: 1 1 auto; }
     .card__ct { padding: 12px; }
+    .lvtabs { margin-inline: -12px; padding-inline: 12px; }
     /* the bleed has to track the padding it cancels */
     .card__ct .tblwrap { margin-left: -12px; margin-right: -12px; }
     .bpadd { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; }
@@ -5938,7 +6155,7 @@
        phone, so the step's buttons stay pinned to the foot of the screen, as on the website form
        (Tanya, 16 Nov: "fix recomended") */
     .app:has(.pd__acts) { overflow: clip; }
-    .scroll:has(.pd__acts) { overflow: visible; } /* the shell traps sticky; same fix as .lrbar */
+    .scroll:has(.pd__acts) { overflow: visible; } /* the shell traps sticky; same fix as .lrhead */
     .pd__acts { position: sticky; bottom: 0; z-index: 2; margin: 4px -16px 0; padding: 12px 16px; background: var(--card); box-shadow: 0 -1px 0 var(--border); }
   }
   /* Screen 2, the trial start — #/auth/trial. New classes rather than .msg or
@@ -6907,7 +7124,10 @@
      /loans and /deals. Home is the only header that disagreed. */
   .home__hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .home__hd h1 { margin: 0; font-size: 22px; font-weight: 600; }
-  :where(.app--borrower) .home__hd h1 { font-size: 24px; line-height: 32px; }  /* ramp:b */
+  /* the lender's Home takes the greeting since 1 Dec, at the borrower's
+     sizes: Prism Heading/2xl and Body/sm, the styles the Lender Figma file
+     draws its titles in [~] */
+  :where(.app--borrower, .app--lender) .home__hd h1 { font-size: 24px; line-height: 32px; }  /* ramp:b */
   .home__hd--solo { align-items: center; }
   /* co-sponsor dashboard deal card: the lead and broker line under the name.
      The card used to override .card__hd to align-items: flex-start, which
@@ -6989,7 +7209,7 @@
   .cosuse__nm b { font-weight: 500; }
   .cosuse__nm span { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
   .home__hd .when { font-size: 13px; color: var(--muted-foreground); margin-top: 3px; }
-  :where(.app--borrower) .home__hd .when { font-size: 14px; line-height: 20px; }  /* ramp:b */
+  :where(.app--borrower, .app--lender) .home__hd .when { font-size: 14px; line-height: 20px; }  /* ramp:b */
   .home__grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
   .home__col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   /* needs attention — a washed panel after all (Anna, 7 Sep, comp
@@ -8366,6 +8586,11 @@
      View full page bottom-right, Twenty pins Open the same way [mobbin 7 Sep] */
   .ldr__ft { display: flex; align-items: center; justify-content: flex-end; gap: 10px;
     padding: 12px 18px; border-top: 1px solid var(--border); }
+  /* in a page header it stands in a row of 36px buttons (Pass, Interested),
+     so it is 36 with the 16 glyph: Prism Button, icon size [Tanya, 30 Nov:
+     "can you make it same size as others?"]. It was the list row's 30. */
+  .head__acts .bmkbtn { width: 36px; height: 36px; }
+  .head__acts .bmkbtn .bmk { width: 16px; height: 16px; }
   .ldr__hd .bmkbtn { width: 26px; height: 26px; }
   .ldr__hd .bmkbtn .bmk { width: 14px; height: 14px; }
   /* 20, not 16, from the Figma quick-view frame 921:4124 - the drawer body's
@@ -10282,7 +10507,7 @@ const S = {
      the profile list being added to, and the Connect message text. */
   /* the lender's Requests list, 19 Oct: view, search, three filters, page */
   lview: "decide", lq: "", lrProp: new Set(), lrFin: new Set(), lrSt: new Set(), lpg: 1, lpsz: 10, lrSort: "recv", lrRev: false,
-  lrSel: false, lpicked: new Set(), lsetupX: false,
+  lrSel: false, lrSaved: false, lpicked: new Set(), lsetupX: false,
   bview: "active", lmax: 1, bqsort: "rate", qsort: "rank", qrev: false, bQ: null, bsel: null, bwd: null, bact: "all", bactFor: null,
   /* the deal id whose done tasks are expanded, not a boolean: moving to
      another deal collapses the group with no second key to clear, which is the
@@ -10315,7 +10540,7 @@ const S = {
      keeps that one invitation visible on a first-session Home, which is the
      only reason the row exists. */
   authInv: null, authLogin: false, authNext: null, bvNext: null, bInvFrom: null,
-  auth: { first: "", last: "", email: "", pass: "", pass2: "", company: "", phone: "" },
+  auth: { first: "", last: "", email: "", pass: "", pass2: "", company: "", phone: "", website: "" },
   view: "list",
   q: "", sort: "updated", propFilter: new Set(), finFilter: new Set(), locFilter: new Set(), amtFilter: new Set(), open: null, msExpand: new Set(),
   status: {},            /* dealId -> status, so a change persists */
@@ -11786,12 +12011,28 @@ const BPROF0 = JSON.parse(JSON.stringify(BPROF));
    lender edits are one record [💡 rec]. The email is ours [~]. lFresh is the
    first session: no parameters saved, so nothing can match yet [sheet 01.3,
    "without parameters a lender gets zero matches"]. */
+/* what Upload photo stands in on the lender Profile, as BPROF_PHOTO does for the borrower */
+const LPROF_PHOTO = "brokers/lena-lender.jpg";
 const LPROF = { first: "Lena", last: "Lender", email: "lena@sandboxdebt.com", company: "Sandbox Debt Fund", net: 1,
   photo: "brokers/lena-lender.jpg", mobile: "", office: "",
   /* 05.1's remaining fields, 19 Oct. Job title is the network record's role
      (Principal); the state is the first of the record's lending states,
      because the record holds no office address [~]. City is left empty. */
   title: "Principal", state: "TX", city: "",
+  /* Tony's comment on Account › Profile (Lender Figma 173:556, 6 Nov): "We
+     need to capture website, required. Perhaps in the lending parameters set
+     up". The product already requires it when a lender registers
+     (profile.rb, enforce_lender_website). Asked at sign-up and kept here,
+     not in the set-up: the set-up has "Skip for now", so a star there would
+     not mean captured [💡 rec]. The domain is ours [~]. */
+  website: "sandboxdebt.com",
+  /* Tony's next comment on the same card (6 Nov): "I would like to capture
+     LinkedIn profile. Optional.", and to Chris: "We need to format this
+     correctly. LinkedIn is sensitive to how the address is posted". Held as
+     the one form his own link takes, https://www.linkedin.com/in/<handle>/
+     (liUrl), whatever was typed. Empty in the sample: a made-up handle could
+     be somebody's real profile [~]. */
+  linkedin: "",
   /* 05.3, from the live lender settings (NotificationTab.jsx): one switch,
      loan_notification, and a frequency whose column default is weekly
      (schema.rb:833). See lAccNotify. */
@@ -13661,7 +13902,7 @@ function listView(rows) {
   const head = `
     <tr>
       <th class="sortable ${S.sort === "name" ? "act" : ""}" data-sort="name">Deal <span class="srt">⇅</span></th>
-      ${S.cols.amt ? `<th class="sortable ${S.sort === "amount" ? "act" : ""}" data-sort="amount">Amount <span class="srt">⇅</span></th>` : ""}
+      ${S.cols.amt ? `<th class="sortable num--r ${S.sort === "amount" ? "act" : ""}" data-sort="amount">Amount <span class="srt">⇅</span></th>` : ""}
       ${S.cols.loc ? `<th>State</th>` : ""}
       ${S.cols.fin ? `<th>Execution type</th>` : ""}
       ${S.cols.matches ? `<th class="sortable ${S.sort === "matches" ? "act" : ""}" data-sort="matches">Matches <span class="srt">⇅</span></th>` : ""}
@@ -13674,7 +13915,7 @@ function listView(rows) {
     const menuOpen = S.cardMenu === d.id;
     return `<tr data-row="${d.id}">
       <td class="nm-cell"><a href="#/deal/${d.id}"><b>${esc(d.name)}</b><span>${esc(d.property)}</span></a>${archBadge(d)}${roBadge(d)}</td>
-      ${S.cols.amt ? `<td class="num" data-l="Amount" style="font-weight:600">${money(d.amt)}</td>` : ""}
+      ${S.cols.amt ? `<td class="num num--r" data-l="Amount" style="font-weight:600">${money(d.amt)}</td>` : ""}
       ${S.cols.loc ? `<td data-l="State">${esc(STATE_NAME[d.state] || d.state)}</td>` : ""}
       ${S.cols.fin ? `<td data-l="Execution">${d.financing ? esc(d.financing) : `<span class="unset" title="Execution type is optional and was left blank on this request">Not specified</span>`}</td>` : ""}
       ${S.cols.matches ? `<td data-l="Matches"><a class="cnt-link" href="#/deal/${d.id}/matches">${n}</a><span class="sub">${na} ${na === 1 ? "account" : "accounts"}${sv ? " · " + sv + " saved" : ""}</span></td>` : ""}
@@ -14794,7 +15035,7 @@ function quotesBody(d) {
       <td class="num qbr__rk">${live ? "#" + q.rank : ""}</td>
       <td class="nm-cell" style="white-space:normal"><b>${esc(brQCo(q))}</b><span>${esc(brQSrc(q))} · <i class="qbr__vis">${q.showCo ? QEYE + "Name shown" : QEYEOFF + "Name hidden"}</i></span></td>
       <td class="num" data-l="Rate">${brQv(q.rate)}</td>
-      <td class="num" data-l="Amount">${q.amt ? money(q.amt) : brQv("")}</td>
+      <td class="num num--r" data-l="Amount">${q.amt ? money(q.amt) : brQv("")}</td>
       <td data-l="Term">${brQv(q.term)}</td>
       <td data-l="Amortization">${brQv(q.amort)}</td>
       <td data-l="Interest-only">${brQv(q.io)}</td>
@@ -14818,7 +15059,7 @@ function quotesBody(d) {
           ro ? "" : `<label class="swt qbr__hide"><input type="checkbox" role="switch" data-qhide="${d.id}"${d.qHideCo ? " checked" : ""}><span class="trk"></span><span class="lbl">Hide all lender names</span></label>`}
         <span class="qbr__acts">${qview}${relAll}${add("")}</span>
       </div>
-      <div class="tscroll"><table class="t qbr"><thead><tr>${qth("rank", "Rank", "qbr__rk", "width:72px")}<th>Lender</th>${qth("rate", "Rate")}${qth("amount", "Amount")}${qth("term", "Term")}${qth("amort", "Amortization")}${qth("io", "Interest-only")}<th>Status</th><th style="width:150px"></th></tr></thead>
+      <div class="tscroll"><table class="t qbr"><thead><tr>${qth("rank", "Rank", "qbr__rk", "width:72px")}<th>Lender</th>${qth("rate", "Rate")}${qth("amount", "Amount", "num--r")}${qth("term", "Term")}${qth("amort", "Amortization")}${qth("io", "Interest-only")}<th>Status</th><th style="width:150px"></th></tr></thead>
         <tbody>${brQSorted(d).map(row).join("")}</tbody></table></div>
     </div>`;
 }
@@ -18878,7 +19119,7 @@ function histCard(rows, withWho, title, empty, act) {
     <div class="card__hd"><h2>${esc(title)}</h2>
       ${act ? `<span class="r">${act}</span>` : ""}</div>
     <div class="tscroll"><table class="t">
-      <thead><tr><th>Deal</th><th>Amount</th>${withWho ? "<th>Banker</th>" : ""}<th>Outcome</th><th>When</th></tr></thead>
+      <thead><tr><th>Deal</th><th class="num--r">Amount</th>${withWho ? "<th>Banker</th>" : ""}<th>Outcome</th><th>When</th></tr></thead>
       <tbody>${rows.map(r => {
         const o = r.live ? null : LOUT[r.out];
         const dt = r.live ? (DISPOSITION.find(x => x.v === r.disp) || {}) : null;
@@ -18887,7 +19128,7 @@ function histCard(rows, withWho, title, empty, act) {
             <span class="nml"><b>${r.live && r.id ? `<a href="#/deal/${r.id}/saved">${esc(r.deal)}</a>` : esc(r.deal)}</b></span>
             <span>${esc(r.prop || "—")}${r.prospect ? " · saved as an institution, no contact on file" : ""}</span>
           </td>
-          <td class="num" data-l="Amount" style="white-space:nowrap">${r.amt ? money(r.amt) : NIL}</td>
+          <td class="num num--r" data-l="Amount" style="white-space:nowrap">${r.amt ? money(r.amt) : NIL}</td>
           ${withWho ? `<td data-l="Banker">${r.who ? esc(r.who) : `<span class="lbl">Nobody on file</span>`}</td>` : ""}
           <td data-l="Outcome"><span class="badge tone-${(o || dt).tone || "muted"}"${o && !o.enum ? ` data-tip="This outcome has no enum in the product. Both LenderPrism vocabularies stop at Quoted, so a closed engagement has nowhere to land today."` : ""}>${esc((o || dt).label)}</span></td>
           <td data-l="When" style="white-space:nowrap">${r.on ? esc(r.on) : NIL}</td>
@@ -20151,7 +20392,11 @@ const PROP_UTILS = [{ k: "elec", label: "Electric" }, { k: "water", label: "Wate
    one that has changed, and a mark carries that further down the page than a
    four-letter word does. */
 function secEditBtn(key) {
-  if (S.lpv) return "";
+  /* nor on the lender's own deal page, 1 Dec [Drive doc "Lender Demo
+     Prototype", Fixes before recording: "Hide ✎ Edit on the lender deal page
+     ... The lender can't edit the broker's request"]. lpvBody draws the
+     broker's sections there with S.lpv off, so the four pencils came along. */
+  if (S.lpv || S.role === "lender") return "";
   return `<button type="button" class="sec__edit${S.secEdit === key ? " sec__edit--on" : ""}" data-secedit="${key}">${S.secEdit === key ? "✓ Done" : "✎ Edit"}</button>`;
 }
 function secHd(title, key) {
@@ -20171,8 +20416,9 @@ function secAdd(title, key, label) {
   /* nothing to add, and nothing to say about it: an empty section is simply
      absent from the lender's page. "+ Add sponsor" is an instruction to the
      broker, and the preview is the one surface where it would read as a hole
-     in the deal rather than as a control. */
-  if (S.lpv) return "";
+     in the deal rather than as a control. The same on the lender's own deal
+     page since 1 Dec, as secEditBtn. */
+  if (S.lpv || S.role === "lender") return "";
   return `<section class="sec"><div class="sec__hd sec__hd--fix"><span class="sec__cap">${title}</span></div>
     <button class="btn btn--outline btn--sm" type="button" data-secadd="${key}">${label}</button></section>`;
 }
@@ -20221,11 +20467,11 @@ function termsSect(d) {
         <textarea class="inp" id="tm_nt" data-se="terms.notes" placeholder="Debt, equity or both, and what matters most on pricing">${esc(d.terms.notes || "")}</textarea></div>
     </div>`);
   return fixSectE("Terms requested", "terms", `<dl class="fkv">
-      <dt>Executions to explore</dt><dd>${many(d.terms.executions) || "\u2014"}${brTag(d, "terms.executions")}</dd>
-      <dt>Loan program</dt><dd>${many(d.terms.program) || "\u2014"}${d.terms.io ? " &middot; " + esc(d.terms.io) + " interest-only" : ""}${brTag(d, "terms.program") || brTag(d, "terms.io")}</dd>
-      <dt>Prepayment</dt><dd>${many(d.terms.prepay) || "\u2014"}${brTag(d, "terms.prepay")}</dd>
-      <dt>Hold period</dt><dd>${many(d.terms.hold) || "\u2014"}${brTag(d, "terms.hold")}</dd>
-      <dt>Comments</dt><dd>${d.terms.notes ? esc(d.terms.notes) : "\u2014"}${brTag(d, "terms.notes")}</dd>
+      <dt>Executions to explore</dt><dd>${many(d.terms.executions) || NIL}${brTag(d, "terms.executions")}</dd>
+      <dt>Loan program</dt><dd>${many(d.terms.program) || NIL}${d.terms.io ? " &middot; " + esc(d.terms.io) + " interest-only" : ""}${brTag(d, "terms.program") || brTag(d, "terms.io")}</dd>
+      <dt>Prepayment</dt><dd>${many(d.terms.prepay) || NIL}${brTag(d, "terms.prepay")}</dd>
+      <dt>Hold period</dt><dd>${many(d.terms.hold) || NIL}${brTag(d, "terms.hold")}</dd>
+      <dt>Comments</dt><dd>${d.terms.notes ? esc(d.terms.notes) : NIL}${brTag(d, "terms.notes")}</dd>
     </dl>`);
 }
 
@@ -20240,10 +20486,10 @@ function planSect(d) {
       <div class="fld"><label>Exit strategy</label>${seSel("plan.exit", PLAN_EXITS, d.plan.exit, "Exit strategy")}</div>
     </div>`);
   return fixSectE("Business plan", "plan", `<dl class="fkv">
-      <dt>Strategy</dt><dd>${esc(d.plan.strategy) || "\u2014"}</dd>
-      <dt>Timeline</dt><dd>${esc(d.plan.timeline) || "\u2014"}</dd>
-      <dt>Stabilized NOI</dt><dd class="num">${d.plan.noi ? usd(d.plan.noi) : "\u2014"}</dd>
-      <dt>Exit strategy</dt><dd>${esc(d.plan.exit) || "\u2014"}</dd>
+      <dt>Strategy</dt><dd>${esc(d.plan.strategy) || NIL}</dd>
+      <dt>Timeline</dt><dd>${esc(d.plan.timeline) || NIL}</dd>
+      <dt>Stabilized NOI</dt><dd class="num">${d.plan.noi ? usd(d.plan.noi) : NIL}</dd>
+      <dt>Exit strategy</dt><dd>${esc(d.plan.exit) || NIL}</dd>
     </dl>`);
 }
 
@@ -20312,16 +20558,16 @@ function sponsorSect(d) {
       <div class="fld"><label for="sp_sy">Syndication</label><input class="inp" id="sp_sy" type="text" value="${esc(sp.synd || "")}" data-se="sponsor.synd" placeholder="Is the equity being syndicated"></div>
     </div>`);
   return fixSectE("Sponsor", "sponsor", `<dl class="fkv">
-      <dt>Sponsor entity</dt><dd>${esc(sp.name) || "\u2014"}${brTag(d, "sponsor.name")}</dd>
-      <dt>Lead principal</dt><dd>${esc(sp.lead) || "\u2014"}${brTag(d, "sponsor.lead")}</dd>
-      <dt>Track record</dt><dd>${esc(sp.track) || "\u2014"}</dd>
-      <dt>Combined liquidity</dt><dd class="num">${sp.liquidity ? money(sp.liquidity) : "\u2014"}${brTag(d, "sponsor.liquidity")}</dd>
-      <dt>Combined net worth</dt><dd class="num">${sp.worth ? money(sp.worth) : "\u2014"}${brTag(d, "sponsor.worth")}</dd>
-      <dt>Years experience</dt><dd class="num">${sp.years ?? "\u2014"}</dd>
-      <dt>Guarantors</dt><dd>${sp.guarantors ? esc(sp.guarantors) : "\u2014"}</dd>
-      <dt>Credit issues</dt><dd>${sp.credit ? esc(sp.credit) : "\u2014"}${brTag(d, "sponsor.credit")}</dd>
-      <dt>Agency experience</dt><dd>${sp.agency ? esc(sp.agency) : "\u2014"}</dd>
-      <dt>Syndication</dt><dd>${sp.synd ? esc(sp.synd) : "\u2014"}${brTag(d, "sponsor.synd")}</dd>
+      <dt>Sponsor entity</dt><dd>${esc(sp.name) || NIL}${brTag(d, "sponsor.name")}</dd>
+      <dt>Lead principal</dt><dd>${esc(sp.lead) || NIL}${brTag(d, "sponsor.lead")}</dd>
+      <dt>Track record</dt><dd>${esc(sp.track) || NIL}</dd>
+      <dt>Combined liquidity</dt><dd class="num">${sp.liquidity ? money(sp.liquidity) : NIL}${brTag(d, "sponsor.liquidity")}</dd>
+      <dt>Combined net worth</dt><dd class="num">${sp.worth ? money(sp.worth) : NIL}${brTag(d, "sponsor.worth")}</dd>
+      <dt>Years experience</dt><dd class="num">${sp.years ?? NIL}</dd>
+      <dt>Guarantors</dt><dd>${sp.guarantors ? esc(sp.guarantors) : NIL}</dd>
+      <dt>Credit issues</dt><dd>${sp.credit ? esc(sp.credit) : NIL}${brTag(d, "sponsor.credit")}</dd>
+      <dt>Agency experience</dt><dd>${sp.agency ? esc(sp.agency) : NIL}</dd>
+      <dt>Syndication</dt><dd>${sp.synd ? esc(sp.synd) : NIL}${brTag(d, "sponsor.synd")}</dd>
     </dl>`);
 }
 
@@ -20345,9 +20591,9 @@ function mgmtSect(d) {
   const scale = [m.props ? m.props + (m.props === 1 ? " property" : " properties") : "",
                  m.units ? Number(m.units).toLocaleString("en-US") + " units" : ""].filter(Boolean).join(" \u00b7 ");
   return fixSectE("Property management", "mgmt", `<dl class="fkv">
-      <dt>Management</dt><dd>${m.kind ? esc(m.kind) : "\u2014"}</dd>
-      <dt>Company</dt><dd>${m.co ? esc(m.co) : "\u2014"}</dd>
-      <dt>In this market</dt><dd>${scale || "\u2014"}</dd>
+      <dt>Management</dt><dd>${m.kind ? esc(m.kind) : NIL}</dd>
+      <dt>Company</dt><dd>${m.co ? esc(m.co) : NIL}</dd>
+      <dt>In this market</dt><dd>${scale || NIL}</dd>
     </dl>`);
 }
 
@@ -20418,23 +20664,23 @@ function propSect(d) {
              answers close it, since 19 Oct: the Borrower Figma file's
              Property details [Tanya, 15 Oct]. Current loan matures shows on a
              refinance only. [💡 rec] */""}
-        <dt>Year built</dt><dd class="num">${d.built || "—"}${brTag(d, "built")}</dd>
-        <dt>Year renovated</dt><dd class="num">${d.renovated || "—"}</dd>
+        <dt>Year built</dt><dd class="num">${d.built || NIL}${brTag(d, "built")}</dd>
+        <dt>Year renovated</dt><dd class="num">${d.renovated || NIL}</dd>
         ${d.maturity ? `<dt>Current loan matures</dt><dd>${esc(d.maturity)}</dd>` : ""}
-        <dt>Deferred maintenance</dt><dd>${p.maint ? esc(p.maint) : "—"}</dd>
-        <dt>Environmental</dt><dd>${p.env ? esc(p.env) : "—"}${brTag(d, "pdet.env")}</dd>
-        <dt>Land use restriction</dt><dd>${esc(p.lura) || "—"}${brTag(d, "pdet.lura")}</dd>
-        <dt>Units under 300 sq ft</dt><dd>${esc(p.small) || "—"}</dd>
-        <dt>Ground lease</dt><dd>${esc(p.ground) || "—"}${brTag(d, "pdet.ground")}</dd>
-        <dt>Tax parcels</dt><dd>${p.parcels ? esc(p.parcels) : "—"}</dd>
+        <dt>Deferred maintenance</dt><dd>${p.maint ? esc(p.maint) : NIL}</dd>
+        <dt>Environmental</dt><dd>${p.env ? esc(p.env) : NIL}${brTag(d, "pdet.env")}</dd>
+        <dt>Land use restriction</dt><dd>${esc(p.lura) || NIL}${brTag(d, "pdet.lura")}</dd>
+        <dt>Units under 300 sq ft</dt><dd>${esc(p.small) || NIL}</dd>
+        <dt>Ground lease</dt><dd>${esc(p.ground) || NIL}${brTag(d, "pdet.ground")}</dd>
+        <dt>Tax parcels</dt><dd>${p.parcels ? esc(p.parcels) : NIL}</dd>
       </dl></div>
       <div class="duocol"><dl class="fkv">
-        <dt>Crime</dt><dd>${esc(p.crime) || "—"}</dd>
-        <dt>Tenant concentrations</dt><dd>${p.tenants && p.tenants.length ? p.tenants.map(x => esc(x)).join(" &middot; ") : "—"}${brTag(d, "pdet.tenants")}</dd>
-        <dt>Utilities</dt><dd>${utils || "—"}</dd>
-        <dt>Legal issues</dt><dd>${p.legal ? esc(p.legal) : "—"}</dd>
-        <dt>Demand drivers</dt><dd>${p.drivers ? esc(p.drivers) : "—"}</dd>
-        <dt>Parcel notes</dt><dd>${p.parcelNote ? esc(p.parcelNote) : "—"}</dd>
+        <dt>Crime</dt><dd>${esc(p.crime) || NIL}</dd>
+        <dt>Tenant concentrations</dt><dd>${p.tenants && p.tenants.length ? p.tenants.map(x => esc(x)).join(" &middot; ") : NIL}${brTag(d, "pdet.tenants")}</dd>
+        <dt>Utilities</dt><dd>${utils || NIL}</dd>
+        <dt>Legal issues</dt><dd>${p.legal ? esc(p.legal) : NIL}</dd>
+        <dt>Demand drivers</dt><dd>${p.drivers ? esc(p.drivers) : NIL}</dd>
+        <dt>Parcel notes</dt><dd>${p.parcelNote ? esc(p.parcelNote) : NIL}</dd>
       </dl></div>
     </div>`);
 }
@@ -20465,7 +20711,7 @@ function swSect(d) {
   const swCol = (key, readLabel, editLabel, id, ph) => S.secEdit === "sw:" + key
     ? `<div class="sedit"><div class="fld__hd"><label class="sw__k" for="${id}">${editLabel}</label>${secEditBtn("sw:" + key)}</div>
         <textarea class="inp" id="${id}" data-se="sw.${key}" placeholder="${ph}">${esc(d.sw[key] || "")}</textarea></div>`
-    : `<div><div class="sw__k">${readLabel}${secEditBtn("sw:" + key)}</div><p class="sw__v">${d.sw[key] ? esc(d.sw[key]) : "\u2014"}</p></div>`;
+    : `<div><div class="sw__k">${readLabel}${secEditBtn("sw:" + key)}</div><p class="sw__v">${d.sw[key] ? esc(d.sw[key]) : NIL}</p></div>`;
   return `<section class="sec sec--nohd"><div class="sw">
       ${swCol("strengths", "Strengths", "Strengths", "sw_s", "What makes this credit work")}
       ${swCol("weaknesses", "Weaknesses &amp; mitigating factors", "Weaknesses / mitigating factors", "sw_w", "What a lender will push on, and the answer")}
@@ -20840,17 +21086,22 @@ const propFact = (d, lender) => {
   return [d.units ? d.units + "-unit " + p : d.sf ? Number(d.sf).toLocaleString("en-US") + " sf " + p : d.property || "",
     lender && d.built ? "built " + d.built : "", d.occupancy != null ? d.occupancy + "% occupied" : ""].filter(Boolean).join(" \u00b7 ");
 };
+/* An empty value here, and in the Terms, Business plan, Sponsor, Property
+   management, Property details and Strengths rows above, is NIL: the muted
+   dash every other absent value in the file already is [Tanya, 5 Oct, .nil;
+   30 Nov: "go"]. These rows predate the class and printed a bare dash in the
+   body colour, as strong as a real value beside it. */
 function dealFacts(d, lender) {
   const base = d.price || d.propValue;
   const ltv = d.ltv || (d.amt && base ? Math.round(d.amt / base * 100) : null);
   return `  <div class="facts">
     <div class="fact"><div class="k">Loan amount</div><div class="v num">${money(d.amt)}${brTag(d, "amt")}</div></div>
-    <div class="fact"><div class="k">Leverage</div><div class="v num">${ltv ? ltv + "% LTV" : "\u2014"}</div></div>
-    <div class="fact"><div class="k">Net operating income</div><div class="v num">${d.noi ? usd(d.noi) : "\u2014"}</div></div>
-    <div class="fact"><div class="k">Close by</div><div class="v">${d.closeBy ? esc(d.closeBy) : "\u2014"}</div></div>
+    <div class="fact"><div class="k">Leverage</div><div class="v num">${ltv ? ltv + "% LTV" : NIL}</div></div>
+    <div class="fact"><div class="k">Net operating income</div><div class="v num">${d.noi ? usd(d.noi) : NIL}</div></div>
+    <div class="fact"><div class="k">Close by</div><div class="v">${d.closeBy ? esc(d.closeBy) : NIL}</div></div>
     <div class="fact"><div class="k">Location</div><div class="v">${esc(locFull(d))}${brTag(d, "@loc")}</div></div>
     <div class="fact"><div class="k">Transaction</div><div class="v">${esc(txFact(d))}${brTag(d, "@tx")}</div></div>
-    <div class="fact"><div class="k">Property</div><div class="v">${esc(propFact(d, lender)) || "\u2014"}${brTag(d, "property") || brTag(d, "@size")}</div></div>
+    <div class="fact"><div class="k">Property</div><div class="v">${esc(propFact(d, lender)) || NIL}${brTag(d, "property") || brTag(d, "@size")}</div></div>
     <div class="fact"><div class="k">Execution type</div><div class="v">${esc(d.financing || "Not specified")}</div></div>
     ${/* no Source row here (Anna, 8 Sep, same day it went in). This
          grid holds facts about the asset and the loan — what is being
@@ -20981,7 +21232,7 @@ const fileMeta = (name, seed) => {
    stop of every line. Its green was --color-success besides, which is a fact
    about the broker having finished rather than about the deal, and a read-only
    page has no completion state to report. */
-function lpvDocs(d) {
+function lpvDocs(d, lender) {
   /* An icon button, the file's own .rowkebab idiom with a data-tip caption
      [Tanya, 21 Sep]. The word was the widest thing on the row and it repeated
      down every line saying what the arrow says once; a list of files whose
@@ -20989,8 +21240,13 @@ function lpvDocs(d) {
      The aria-label names the document rather than the action, because three
      buttons all reading "Download" are indistinguishable to a screen reader —
      the one place the word still has to appear in full. */
+  /* on the lender's deal page a row opens with the file glyph, as every
+     other document row in the product does (.docrow__ic: the broker's
+     Documents tab, the borrower's wizard) [Tanya, 30 Nov: "align layout with
+     this", "go"]. The broker's Lender preview keeps its rows as they were. */
   const row = (label, file, seed) => `<div class="docrow">
-          <span class="docrow__nm">${esc(label)}</span>
+          ${lender ? `<span class="docrow__ic">${DOCIC}</span>` : ""}
+          <span class="docrow__nm"${lender ? ` data-full="${esc(label)}"` : ""}>${esc(label)}</span>
           <span class="docrow__note">${fileMeta(file, seed)}</span>
           <button class="rowkebab" type="button" data-tip="Download" aria-label="Download ${esc(label)}" data-inert="Download is wired to the existing upload endpoint.">${DLIC}</button>
         </div>`;
@@ -21056,7 +21312,7 @@ function lpvBody(d, o = {}) {
      whole — was built and taken straight back out on 21 Sep (Tanya); the
      reason is not recorded here, so this note records only that it was tried
      and rejected, not why. Keep the grouping below unless that changes. */
-  const cards = [
+  const parts = [
     d.summary ? lpvSect("Overview",
       `<div class="card__ct"><p class="prose">${esc(d.summary)}</p>${dealFacts(d, true)}</div>`) : "",
     /* the four untitled ones — each is named by the captions inside it, so the
@@ -21071,10 +21327,13 @@ function lpvBody(d, o = {}) {
        deal, so a broker checking the preview against the tab they filled in
        should not have to re-find their place.
 
-       One section of the tab is still missing here rather than reordered:
-       Property details sits between Sponsor and Sources & uses on the Details
-       tab and is absent from this list, because whether a lender sees the §5
-       disclosures before expressing interest is [T]'s call and is open. */
+       Property details is in the package since 1 Dec [Tanya, on the Details
+       tab's section: "is this section imcluded in delails?", then "it should
+       be ilcluded"], between Sponsor and Sources & uses, where the Details
+       tab has it. Until then it was left out, waiting on which disclosures
+       reach a lender before Interested; Tony's answer to question 190 is
+       that lenders see what the broker submits [T, 15 Oct], and this section
+       is the broker's. A deal with no property details draws nothing. */
     d.terms || d.plan ? lpvSect("",
       `<div class="card__ct"><div class="duo">
         <div class="duocol">${termsSect(d)}</div>
@@ -21085,6 +21344,7 @@ function lpvBody(d, o = {}) {
         <div class="duocol">${sponsorSect(d)}</div>
         <div class="duocol">${mgmtSect(d)}</div>
       </div></div>`) : "",
+    d.pdet ? lpvSect("", `<div class="card__ct">${propSect(d)}</div>`) : "",
     d.su ? lpvSect("", `<div class="card__ct">${suBlock(d)}</div>`) : "",
     /* the pair's own labels carry it: Strengths and Weaknesses & mitigating
        factors are inside the block, so swSect's uppercase caption stays
@@ -21098,9 +21358,14 @@ function lpvBody(d, o = {}) {
        And the card goes altogether when there is nothing in it, which is the
        rule every other section on this page already follows. */
     o.lender
-      ? lpvSect("Documents", dc.have ? lpvDocs(d)
-          : `<div class="card__ct"><p class="lrnone">No documents shared on this deal</p></div>`,
-        dc.have ? `${dc.have} ${dc.have === 1 ? "document" : "documents"}<button class="btn btn--outline btn--sm lrdlall" type="button" data-inert="Download all is a zip of every file on the request.">${DLIC}Download all</button>` : "")
+      ? lpvSect("Documents", dc.have ? lpvDocs(d, true)
+          /* Prism Empty/Page, Size=sm, no actions [Tanya, 30 Nov: "use empty
+             state from library"]: the lender cannot fill this card, so it
+             states the fact and says what would change it */
+          : `<div class="empty empty--sm lrempty"><b>No documents shared yet</b><p>Files the broker adds to this deal will appear here.</p></div>`,
+        /* no "N documents" beside the button on the lender's page [Tanya,
+           30 Nov: "remove this"]: the rows under it are the count */
+        dc.have ? `<button class="btn btn--outline btn--sm lrdlall" type="button" data-inert="Download all is a zip of every file on the request.">${DLIC}Download all</button>` : "")
       : dc.have ? lpvSect("Documents", lpvDocs(d),
       `${dc.have} ${dc.have === 1 ? "document" : "documents"}`) : "",
     /* only where a photo holds the cover. Without one the map IS the cover, and
@@ -21109,9 +21374,53 @@ function lpvBody(d, o = {}) {
        Sep]. The Deal summary card had already answered this: its Location tab
        is conditional on hasPhotos for the same reason, "it appears only when a
        photo has displaced it". The rule came across; the condition did not. */
-    hasPhotos(d) ? lpvSect("Location", `<div class="card__ct">${mapBox(d, "mapbox--wide")}</div>`) : "",
-    lpvSect("Contact", o.contact)
-  ].join("");
+    /* and only where there is an address to map, 1 Dec: Fort Worth got a
+       photo with no address on its record, and the section drew the
+       schematic placeholder the width of the page [~] */
+    hasPhotos(d) && d.addr ? lpvSect("Location", `<div class="card__ct">${mapBox(d, "mapbox--wide")}</div>`) : "",
+    lpvSect("Contact", o.contact, o.contactNote)
+  ];
+  /* No tabs and no section links on this page [Tanya, 1 Dec: "should we
+     reuse tabls as in broker?"]. A lender reads the package once and
+     decides, so it stays one sheet [~]. An "On this page" row of links under
+     the summary was built that day and removed the same day [Tanya: "remove
+     this"]. */
+
+  /* The lender's own deal page, 30 Nov [Tanya, on the Broker file's Deal
+     details 198:2502: "think what you can reuse for lenders layout"; "go,
+     build it"]. The same sections, laid out as the broker's deal page lays
+     them out: one Deal summary card that opens on the Overview tab's grid
+     (renderDeal's .sumgrid, the photo or the map in a 320 rail beside the
+     summary and the facts), the four untitled sections under it at full
+     width as the Details tab has them, and Documents and Contact as two
+     cards side by side under that. The 260px cover band is gone from this
+     page: without a photo it was a map placeholder the width of the page,
+     and it pushed the deal's name three headers down. The page title is
+     renderLReq's. The broker's Lender preview keeps the one-sheet layout
+     below; it is its own decision [Broker Figma 2376:3586]. */
+  if (o.lender) {
+    const rail = hasPhotos(d)
+      ? `<button type="button" class="railph" data-lbopen aria-label="View ${d.photos.length === 1 ? "the photo" : "all " + d.photos.length + " photos"}">
+          <img src="${d.photos[0].url}" alt="${esc(d.photos[0].name)}">
+          ${d.photos.length > 1 ? `<span class="omcount">${d.photos.length} photos</span>` : ""}
+        </button>` : mapBox(d);
+    return `<div class="lpvsheet lrcard">
+        <div class="card__hd"><h2>Deal summary</h2></div>
+        <div class="sumgrid">
+          <div class="r">${rail}</div>
+          <div class="l">${d.summary ? `<div class="ovblk"><p class="prose" style="margin:0">${esc(d.summary)}</p></div>` : ""}${dealFacts(d, true)}</div>
+        </div>
+        ${/* by position in parts: 1-5 are the sheet's sections (Property
+            details is the third since 1 Dec), 7 Location, 6 Documents and
+            8 Contact. A section added to parts moves every number here. */ ""}
+        ${parts.slice(1, 6).join("")}${parts[7]}
+      </div>
+      <div class="lrduo">
+        <div class="lpvsheet lrcard">${parts[6]}</div>
+        <div class="lpvsheet lrcard">${parts[8]}</div>
+      </div>`;
+  }
+  const cards = parts.join("");
 
   return `<div class="lpvhero">
         ${cover}
@@ -21273,6 +21582,8 @@ window.addEventListener("resize", fitMsPop);
 
 function lbPhotos() {
   if (S.route === "form") return S.draft && S.draft.photos ? S.draft.photos : [];
+  /* the lender's deal page reads the package it drew, not the broker's open deal */
+  if (S.route === "lreq") { const r = LREQS.find(x => x.id === S.lrId); return r ? (lPkg(r).photos || []) : []; }
   const d = S.dealId && dealById(S.dealId);
   return d && d.photos ? d.photos : [];
 }
@@ -22010,7 +22321,32 @@ function pdInput(el) {
   }
   f[k] = el.value;
 }
+/* The website step, #/auth/website [Tony, 30 Nov, reply on Lender Figma
+   173:556: "We are collecting website currently. At one point, it was not a
+   required field. So, anyone who comes back in should be required to
+   complete it."; Tanya: "go"]. A lender from before the rule signs in, and
+   this one-field card stands between the log-in and the app until a website
+   is given. Not a line in Get set up on Home: that list can be ignored, and
+   he said required. Same card, field, test and wording as sign-up's Website,
+   so the two cannot drift (lWebErr). "Log out" is the only other way off it.
+   Opening the address directly plays a lender from before the rule: it
+   empties LPROF.website, so the gate in the log-in click is reachable too.
+   The product exempts these lenders today (enforce_lender_website is set only
+   on a new registration); Chris's side [~]. */
+function lWebStep() {
+  const m = S.authErr || {};
+  return authShell(`
+    <h1>Add your company website</h1>
+    <p class="auth__sub">LenderPrism now asks every lender for one. Brokers see it on your profile, next to ${esc(LPROF.company || "your company")}.</p>
+    ${authFld("website", "Website", 1, "e.g. sandboxdebt.com")}
+    <button type="button" class="btn btn--full" id="authWeb">Continue</button>`,
+    `<div class="auth__foot">Not now? <a href="#/auth/login/lender">Log out</a></div>`,
+    /* the log-in's panel: this lender has an account, the sign-up pitch is not for them */
+    AUTH_PANELS.generic);
+}
+
 function renderAuth() {
+  if (S.authMode === "website") return lWebStep();
   if (S.authMode === "postdeal") return renderPostDeal();
   if (S.authMode === "trial") return renderTrialStart();
   if (S.authMode === "verify") return renderBVerify();
@@ -22061,7 +22397,9 @@ function renderAuth() {
          password*, company*" [lender tracker 01.2]. The criteria stay out of
          sign-up and come after it (01.3), which is the sheet's split and
          conflict 1 in lender-flows-start-order. */
-      : S.authRole === "lender" ? authFld("company", "Company", 1, "e.g. Sandbox Debt Fund") : ""}
+      /* the sixth, 30 Nov: Website, required [T, Lender Figma comment on
+         173:556]. Under Company, the thing it belongs to; see LPROF. */
+      : S.authRole === "lender" ? authFld("company", "Company", 1, "e.g. Sandbox Debt Fund") + authFld("website", "Website", 1, "e.g. sandboxdebt.com") : ""}
     <div class="frm2col">${authFld("pass", "Password", 1, "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", "password")}${authFld("pass2", "Confirm password", 1, "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", "password")}</div>
     ${/* 11 Oct: Tony, two Figma comments on 01.2 - the borrower button reads
           "Get started" and the note under it is his line. The lender form
@@ -22122,6 +22460,15 @@ function renderTrialStart() {
     <div class="ts__alt"><a href="#/home" data-trialgo="#/home">Go to home</a></div>`, "");
 }
 
+/* the lender website check, sign-up's and the sign-in step's (lWebStep) */
+const lWebClean = v => String(v || "").trim().replace(/^https?:\/\//i, "");
+function lWebErr(v) {
+  const w = lWebClean(v);
+  if (!w) return "Website is required.";
+  if (/\s/.test(w) || !/\.[a-zA-Z]{2,}(\/|$)/.test(w)) return "Enter a valid website URL (e.g. example.com).";
+  return "";
+}
+
 function authSubmit() {
   const a = S.auth, m = {};
   if (!a.first.trim()) m.first = "First name is required.";
@@ -22132,6 +22479,12 @@ function authSubmit() {
   else if (a.pass.length < 8) m.pass = "At least 8 characters.";
   if (a.pass2 !== a.pass) m.pass2 = "Passwords don\u2019t match.";
   if (S.authRole === "lender" && !a.company.trim()) m.company = "Company is required.";
+  /* the admin create-lender form's own test and wording (create-lender-form.tsx,
+     urlValidator): no spaces, a dot and a top-level domain, no scheme needed */
+  if (S.authRole === "lender") {
+    const we = lWebErr(a.website);
+    if (we) m.website = we;
+  }
   S.authErr = m;
   if (Object.keys(m).length) { render(); return; }
   /* Screen 2 [task doc]: no card, no plan choice, fourteen days of Accelerator.
@@ -22183,7 +22536,10 @@ function authSubmit() {
      not drawn. Question 238. */
   if (S.authRole === "lender") {
     S.role = "lender"; S.lFresh = true; S.lpd = null; S.lsetupX = false;
-    LPROF.first = a.first.trim(); LPROF.last = a.last.trim(); LPROF.email = a.email.trim(); LPROF.company = a.company.trim(); LPROF.photo = "";
+    LPROF.first = a.first.trim(); LPROF.last = a.last.trim(); LPROF.email = a.email.trim(); LPROF.company = a.company.trim(); LPROF.website = lWebClean(a.website); LPROF.photo = "";
+    /* the rest of the Profile card starts empty, so "Complete your profile"
+       on Home is not done before it is begun (lSetupCard) */
+    LPROF.title = ""; LPROF.office = ""; LPROF.mobile = ""; LPROF.state = ""; LPROF.city = ""; LPROF.linkedin = "";
     S.bverify = "sent"; location.hash = "#/auth/verify/lender"; return;
   }
   location.hash = "#/home";
@@ -22413,12 +22769,59 @@ const fldWho = t => `<span class="fldwho">${t}</span>`;
 
 /* sec: the toast's section key. The lender's Account › Profile is this card,
    bound through prof() to LPROF [lender tracker 05.1, Reuse; 19 Oct]. */
+/* LinkedIn, the lender's profile [Tony, 6 Nov; Tanya, 30 Nov "go"]. People
+   paste the link every way LinkedIn hands it out: with or without https://
+   and www., a country or mobile subdomain (uk., m.), the share link's ?utm_
+   tail, a trailing /details/... path, or the handle alone. All of them come
+   down to the handle. Another site, or a /company/ or /school/ page, is not a
+   person's profile and is refused [💡 rec]. The product's broker field
+   (listing/schema.ts) takes any "something.something", so a website passes
+   there as a LinkedIn; the same rule belongs on it, Chris's side [~].
+   Handles are 3 to 100 letters, digits or hyphens; non-Latin ones arrive
+   percent-encoded, so % is let through [~]. */
+function liHandle(v) {
+  let s = String(v || "").trim().replace(/^@/, "");
+  if (!s) return "";
+  s = s.replace(/^https?:\/\//i, "");
+  const m = s.match(/^(?:[a-z]{2,3}\.)?linkedin\.com\/(.*)$/i);
+  if (m) {
+    const inm = m[1].match(/^in\/([^/?#\s]+)/i);
+    if (!inm) return null;
+    s = inm[1];
+  }
+  return /^[\p{L}\p{N}%-]{3,100}$/u.test(s) ? s : null;
+}
+const liUrl = h => `https://www.linkedin.com/in/${h}/`;
+/* shown without the scheme and the www., as Website is */
+const liShow = v => String(v || "").replace(/^https:\/\/www\.linkedin\.com\/in\/([^/]+)\/$/, "linkedin.com/in/$1");
+const LI_ERR = "Enter your LinkedIn profile, like linkedin.com/in/yourname.";
+
 function profContact(sec = "contact") {
   const P = prof();
+  /* "(optional)" on every unstarred field since 30 Nov [Tanya: "should we add
+     gray 'optional' near the labels? explore what pattern we use in app",
+     "do"]. The card has starred fields, so by the 12 Oct rule (a card with a
+     star tags its optional fields) these five carry the tag, as the borrower's
+     PersonForm and the broker's listing do in the product. The shipped
+     IdentityForm.tsx, which this card copied, has none: Chris's side [~]. */
+  const OPT = ` <span class="opt">(optional)</span>`;
   const stOpts = US_STATES.map(([a, n]) => ({ v: a, label: n + " (" + a + ")" }));
+  /* The lender's photo, 30 Nov [Tony, Figma pin on Account (Lender Figma
+     173:1175, 6 Nov): "We should allow them to upload a picture"; Tanya: "go"].
+     The borrower's Photo row, reused: the disc, one line on who sees it, and
+     Upload photo / Remove. The product holds one `headshot` per user, which
+     brokers, borrowers and investors can already set; the lender portal has
+     no control for it [repo aa1251b4]. Optional and untagged, as the
+     borrower's is: initials until a file exists. Who sees it is our reading,
+     from where the prototype already draws it (the broker's lender network) [~].
+     The broker's headshot stays on the listing page, so this row is lender-only. */
+  const photoRow = isL() ? `
+        <div class="bid" style="margin-bottom:16px"><span class="bav bav--lg">${profAv()}</span>
+          <div><b>Photo</b><span>Brokers see it beside your name.</span></div>
+          <button class="btn btn--outline btn--sm" type="button" data-lphoto style="margin-left:auto">${P.photo ? "Remove" : "Upload photo"}</button></div>` : "";
   return `
     <div class="card">
-      <div class="card__ct">
+      <div class="card__ct">${photoRow}
         <div class="fldrow fldrow--2">
           <div class="fld"><label for="p_first">First name <span class="req">*</span></label>
             <input class="inp" id="p_first" data-pf="first" autocomplete="off" value="${esc(P.first)}"></div>
@@ -22432,22 +22835,35 @@ function profContact(sec = "contact") {
             <input class="inp" id="p_co" data-pf="company" autocomplete="off" value="${esc(P.company)}" placeholder="${isL() ? "Sandbox Debt Fund" : "Sandbox Capital Advisors"}"></div>
         </div>
         <div class="fldrow fldrow--2">
-          <div class="fld"><label for="p_title">Job title</label>
+          <div class="fld"><label for="p_title">Job title${OPT}</label>
             <input class="inp" id="p_title" data-pf="title" autocomplete="off" value="${esc(P.title)}" placeholder="Managing Director"></div>
-          <div></div>
+          ${/* the lender's website, required [T, 30 Nov; see LPROF]. The broker's
+               is on the public listing, optional, so this cell stays empty there. */""}
+          ${isL() ? `<div class="fld"><label for="p_lweb">Website <span class="req">*</span></label>
+            <input class="inp" id="p_lweb" data-pf="website" autocomplete="off" value="${esc(P.website || "")}" placeholder="sandboxdebt.com"></div>` : `<div></div>`}
         </div>
         <div class="fldrow fldrow--2">
-          <div class="fld"><label for="p_office">Office phone</label>
+          <div class="fld"><label for="p_office">Office phone${OPT}</label>
             <input class="inp" id="p_office" data-pf="office" autocomplete="off" value="${esc(P.office)}" placeholder="(602) 555-0100"></div>
-          <div class="fld"><label for="p_mobile">Mobile phone</label>
+          <div class="fld"><label for="p_mobile">Mobile phone${OPT}</label>
             <input class="inp" id="p_mobile" data-pf="mobile" autocomplete="off" value="${esc(P.mobile)}" placeholder="(602) 555-0134"></div>
         </div>
         <div class="fldrow fldrow--2">
           <div class="fld"><label>State you are based in <span class="req">*</span></label>
-            <div class="fld__sel">${selCtl("pf:state", stOpts, P.state, "State you are based in")}</div></div>
-          <div class="fld"><label for="p_city">City</label>
+            <div class="fld__sel">${/* "Choose a state" is the product's own (IdentityForm.tsx); a new lender sees it, see lSetupCard */""}${selCtl("pf:state", stOpts, P.state, "State you are based in", "Choose a state")}</div></div>
+          <div class="fld"><label for="p_city">City${OPT}</label>
             <input class="inp" id="p_city" data-pf="city" autocomplete="off" value="${esc(P.city)}" placeholder="Austin"></div>
         </div>
+        ${/* LinkedIn, the lender's only [Tony, 6 Nov: "Optional"; see liHandle].
+             Tagged "(optional)" like the card's other unstarred fields. Its own row at the foot of the card, where his
+             pin sits; the cell beside it stays empty, as the broker's does beside
+             Job title. Whether brokers see it is still open [T]. */""}
+        ${isL() ? `<div class="fldrow fldrow--2">
+          <div class="fld${liHandle(P.linkedin) === null ? " err" : ""}"><label for="p_lli">LinkedIn${OPT}</label>
+            <input class="inp" id="p_lli" data-pf="linkedin" autocomplete="off" value="${esc(liShow(P.linkedin))}" placeholder="linkedin.com/in/yourname" aria-describedby="p_lli_err"${liHandle(P.linkedin) === null ? ` aria-invalid="true"` : ""}>
+            <div class="errmsg" id="p_lli_err" aria-live="polite"${liHandle(P.linkedin) === null ? "" : " hidden"}>${LI_ERR}</div></div>
+          <div></div>
+        </div>` : ""}
       </div>
       <div class="card__ft">${profSaveBtns(sec)}</div>
     </div>`;
@@ -24676,43 +25092,101 @@ const lNet = () => NETWORK.find(x => x.id === LPROF.net);
    parameter match is our reading [~]. The passed ones' reasons are
    sample answers to the required box, written by us [~]. */
 const LREQS = [
-  { id: "riverside",  ref: "deal", by: "bruno",          on: "17 Oct", st: "new",        read: false, saved: false, sel: true },
-  { id: "foundry",    ref: "deal", by: "bruno",          on: "18 Oct", st: "new",        read: false, saved: false, sel: true },
-  { id: "northside",  ref: "deal", by: "bruno",          on: "14 Oct", st: "new",        read: true,  saved: true,  sel: false },
-  { id: "midtown",    ref: "deal", by: "bruno",          on: "6 Oct",  st: "interested", read: true,  saved: true,  sel: false, intOn: "7 Oct" },
-  { id: "gulf",       ref: "deal", by: "bruno",          on: "2 Oct",  st: "passed",     read: true,  saved: false, sel: true, passOn: "3 Oct", why: "We don't lend on hospitality." },
-  { id: "oldtown",    ref: "deal", by: "bruno",          on: "12 Sep", st: "passed",     read: true,  saved: false, sel: false, passOn: "15 Sep", why: "The sponsor has no track record at this size." },
-  { id: "lakeview",   ref: "loan", by: "jordan-ellis",   on: "15 Oct", st: "new",        read: true,  saved: false, sel: false },
-  { id: "round-rock", ref: "loan", by: "jordan-ellis",   on: "20 Aug", st: "interested", read: true,  saved: false, sel: false, intOn: "21 Aug" },
+  { id: "riverside",  ref: "deal", by: "bruno",          on: "17 Oct", st: "new",        read: false, saved: false, sel: true,
+    execs: ["Agency (Fannie Mae)", "Agency (Freddie Mac)", "Bridge / short-term debt (<3 yrs)"] },
+  { id: "foundry",    ref: "deal", by: "bruno",          on: "18 Oct", st: "new",        read: false, saved: false, sel: true,
+    execs: ["Balance sheet debt", "CMBS", "Permanent | fixed-rate"] },
+  { id: "northside",  ref: "deal", by: "bruno",          on: "14 Oct", st: "new",        read: true,  saved: true,  sel: false,
+    execs: ["Agency (Fannie Mae)", "Balance sheet debt", "CMBS"] },
+  { id: "midtown",    ref: "deal", by: "bruno",          on: "6 Oct",  st: "interested", read: true,  saved: true,  sel: false, intOn: "7 Oct",
+    execs: ["Agency (Fannie Mae)", "Permanent | fixed-rate", "CMBS"] },
+  { id: "gulf",       ref: "deal", by: "bruno",          on: "2 Oct",  st: "passed",     read: true,  saved: false, sel: true, passOn: "3 Oct", why: "We don't lend on hospitality.", execs: ["Bridge loan"] /* its Terms requested ask for a bridge loan; the facts read "Not specified" beside that until 30 Nov */ },
+  { id: "oldtown",    ref: "deal", by: "bruno",          on: "12 Sep", st: "passed",     read: true,  saved: false, sel: false, passOn: "15 Sep", why: "The sponsor has no track record at this size.",
+    execs: ["Bridge / short-term debt (<3 yrs)", "Hard / private money", "Mezz debt"] },
+  { id: "lakeview",   ref: "loan", by: "jordan-ellis",   on: "15 Oct", st: "new",        read: true,  saved: false, sel: false,
+    execs: ["Agency (Fannie Mae)", "Agency (Freddie Mac)"] },
+  { id: "round-rock", ref: "loan", by: "jordan-ellis",   on: "20 Aug", st: "interested", read: true,  saved: false, sel: false, intOn: "21 Aug",
+    execs: ["Agency (Freddie Mac)", "Agency (Fannie Mae)", "Bridge / short-term debt (<3 yrs)", "FHA/HUD"] },
   { id: "peachtree",  by: "maya-okafor",    on: "19 Oct", st: "new",        read: false, saved: false, sel: false,
-    name: "Peachtree Flats acquisition", property: "Multifamily", amt: 12.5, city: "Atlanta", state: "GA", txType: "Purchase", financing: "Agency (Freddie Mac)" ,
+    name: "Peachtree Flats acquisition", property: "Multifamily", amt: 12.5, city: "Atlanta", state: "GA", txType: "Purchase", financing: ["Agency (Freddie Mac)", "Agency (Fannie Mae)", "Bridge / short-term debt (<3 yrs)"],
     summary: "Acquisition of a 140-unit garden community built in 2004, 94% occupied, with a light interior program on turnover." },
   { id: "raleigh",    by: "dev-anand",      on: "18 Oct", st: "new",        read: false, saved: false, sel: false,
-    name: "Raleigh distribution center purchase", property: "Industrial", amt: 18, city: "Raleigh", state: "NC", txType: "Purchase", financing: "CMBS" ,
+    name: "Raleigh distribution center purchase", property: "Industrial", amt: 18, city: "Raleigh", state: "NC", txType: "Purchase", financing: ["CMBS", "Balance sheet debt"],
     summary: "Purchase of a 210,000 sf bulk distribution building, single tenant on a lease with seven years left." },
   { id: "fortworth",  by: "omar-haddad",    on: "16 Oct", st: "new",        read: true,  saved: false, sel: false,
-    name: "Fort Worth workforce housing acquisition", property: "Multifamily", amt: 9.2, city: "Fort Worth", state: "TX", txType: "Purchase", financing: "Agency (Fannie Mae)" ,
-    summary: "Acquisition of a 96-unit workforce community near the medical district, rents 12% below the submarket." },
+    name: "Fort Worth workforce housing acquisition", property: "Multifamily", amt: 9.2, city: "Fort Worth", state: "TX", txType: "Purchase", financing: ["Agency (Fannie Mae)", "Agency (Freddie Mac)", "FHA/HUD", "Bridge / short-term debt (<3 yrs)"],
+    summary: "Acquisition of a 96-unit workforce community near the medical district, rents 12% below the submarket.",
+    /* a fuller package, 1 Dec [Tanya: "should we add more info here?", then
+       "do recommended"]: the lender explainer passes on this deal on camera,
+       and the page showed three em dashes, no sections and no files. The
+       numbers are written so the pass reads true: 82% of a $11.2M price is
+       above an agency loan's usual leverage, and the sponsor has not owned
+       at this size. All of it is sample data, ours [~]. */
+    units: 96, built: 1984, occupancy: 91, value: 11.2, ltv: 82, noi: "$562,000", closeBy: "15 Dec",
+    terms: { executions: ["Fannie Mae / Freddie Mac fixed rate loan", "Bridge loan"], program: ["10-Yr"], io: "2-Year", prepay: ["Okay with yield maintenance"], hold: ["5 to 7 years"],
+      notes: "Agency first. A bridge only if the agency proceeds fall short of 80%." },
+    plan: { strategy: "Renovate & increase rents", timeline: "30 months to stabilized", noi: 705000, exit: "Refinance, then hold" },
+    sponsor: { name: "Trinity Workforce Housing LLC", lead: "R. Castellanos", track: "2 multifamily assets, 24 and 40 units", liquidity: 0.9, worth: 4.6, years: 6,
+      guarantors: "R. Castellanos", credit: "None disclosed", agency: "None", synd: "Yes, 60% of the equity" },
+    mgmt: { kind: "Third-Party", co: "Cowtown Residential Management", props: 7, units: 820 },
+    /* three files, 1 Dec [Tanya, on the two rows: "show 3 documents here"]:
+       the purchase contract is the third, as the deal is an acquisition */
+    docs: { "Rent roll": true, "T-12 operating statement": true, "Purchase contract": true },
+    /* a photo, 1 Dec [Tanya, on Fort Worth's map box: "add photo here as
+       well"], so the second deal of the lender explainer opens on a building
+       as Riverside does. Unsplash ObhZPqeuSYA, Zoshua Colah, Unsplash
+       License: the site's brick-corner photo, 960 wide, in assets/ beside
+       riverside-*.jpg so a deploy carries it. Sample: the building is not in
+       Fort Worth [~]. */
+    photos: [{ name: "Fort Worth — street corner.jpg", url: "fortworth-1.jpg" }] },
   { id: "ybor",       by: "luis-caraballo", on: "11 Oct", st: "new",        read: true,  saved: true,  sel: false,
-    name: "Ybor mixed-use refinance", property: "Mixed-use", amt: 6.75, city: "Tampa", state: "FL", txType: "Refinance", financing: "Bridge / short-term debt (<3 yrs)" ,
+    name: "Ybor mixed-use refinance", property: "Mixed-use", amt: 6.75, city: "Tampa", state: "FL", txType: "Refinance", financing: ["Bridge / short-term debt (<3 yrs)", "Hard / private money"],
     summary: "Refinance of a 3-storey mixed-use building, ground-floor retail under office, to retire construction debt." },
   { id: "savannah",   by: "elena-vasquez",  on: "29 Sep", st: "interested", read: true,  saved: false, sel: false, intOn: "1 Oct",
-    name: "Savannah garden apartments refinance", property: "Multifamily", amt: 8.6, city: "Savannah", state: "GA", txType: "Refinance", financing: "Agency (Fannie Mae)" ,
+    name: "Savannah garden apartments refinance", property: "Multifamily", amt: 8.6, city: "Savannah", state: "GA", txType: "Refinance", financing: ["Agency (Fannie Mae)", "Agency (Freddie Mac)", "FHA/HUD"],
     summary: "Rate-and-term refinance of a 120-unit garden asset, stabilised since 2022, owned by the sponsor for nine years." },
   { id: "westlake",   by: "jordan-ellis",   on: "24 Sep", st: "passed",     read: true,  saved: false, sel: false, passOn: "24 Sep", why: "We are not lending on retail this year.",
-    name: "Westlake retail center refinance", property: "Retail-multi tenant", amt: 2.9, city: "Austin", state: "TX", txType: "Refinance", financing: "Permanent | fixed-rate" ,
-    summary: "Refinance of a 24,000 sf neighbourhood retail centre anchored by a pharmacy, 92% leased." }
+    name: "Westlake retail center refinance", property: "Retail-multi tenant", amt: 2.9, city: "Austin", state: "TX", txType: "Refinance", financing: ["Permanent | fixed-rate", "CMBS", "Balance sheet debt"],
+    summary: "Refinance of a 24,000 sf neighbourhood retail centre anchored by a pharmacy, 92% leased." },
+  /* four more New deals, 30 Nov [Tanya: "add more rows to table to fill all
+     page"]: New held 8, which left the list half a page at 1600 x 1000. Each
+     sits inside Sandbox's box (property, state, $1M-$25M) so the Lending
+     parameters fit count stays honest [~]. All four are read, so Home's
+     "You have 4 new deals to review" (it counts unread) is unchanged. Sample
+     data. */
+  { id: "clt-flex",   by: "anjali-mehta",   on: "13 Oct", st: "new",        read: true,  saved: false, sel: false,
+    name: "Charlotte flex industrial refinance", property: "Industrial", amt: 7.4, city: "Charlotte", state: "NC", txType: "Refinance", financing: ["Balance sheet debt", "CMBS", "Permanent | fixed-rate"],
+    summary: "Refinance of a 96,000 sf multi-tenant flex park, 91% leased to 14 tenants, maturing bank loan." },
+  { id: "orlando",    by: "marcus-webb",    on: "12 Oct", st: "new",        read: true,  saved: false, sel: false,
+    name: "Orlando garden apartments acquisition", property: "Multifamily", amt: 14.2, city: "Orlando", state: "FL", txType: "Purchase", financing: ["Agency (Freddie Mac)", "Agency (Fannie Mae)", "FHA/HUD", "Bridge / short-term debt (<3 yrs)", "Mezz debt"],
+    summary: "Acquisition of a 188-unit garden community built in 1998, 93% occupied, with a value-add interior program." },
+  { id: "sanantonio", by: "nina-brandt",    on: "10 Oct", st: "new",        read: true,  saved: false, sel: false,
+    name: "San Antonio neighborhood retail refinance", property: "Retail-multi tenant", amt: 4.1, city: "San Antonio", state: "TX", txType: "Refinance", financing: ["Permanent | fixed-rate", "CMBS"],
+    summary: "Refinance of a 38,000 sf grocery-anchored strip, 95% leased, sponsor owned it for eleven years." },
+  { id: "decatur",    by: "claire-boone",   on: "9 Oct",  st: "new",        read: true,  saved: false, sel: false,
+    name: "Decatur mixed-use acquisition", property: "Mixed-use", amt: 5.6, city: "Decatur", state: "GA", txType: "Purchase", financing: ["Bridge / short-term debt (<3 yrs)", "Hard / private money", "Mezz debt"],
+    summary: "Acquisition of a 4-storey building, ground-floor retail under 32 apartments, two blocks from the square." }
 ];
 const LREQS0 = JSON.parse(JSON.stringify(LREQS));
 const lreqsNow = () => S.lFresh ? [] : LREQS;
 /* a request as the list reads it: the source deal's facts, the request's
    own flags. "Acquisition" (the broker's word) reads Purchase, the sheet's
-   pair for this column [sheet 03.1]. */
+   pair for this column [sheet 03.1].
+   A deal can name several financing types, 30 Nov [T, Lender Figma 6 Nov, on
+   the Financing column: "will this show multiple selections?"]: Tony's Zoho
+   form takes several ticks under "Executions to explore" (zoho-form-fields).
+   So a request's own record may hold an array; a broker deal or loan still
+   holds one string, the broker form's single pick, and the request carries
+   the rest in execs, led by that pick, as the lender reads it [~]. Since
+   30 Nov every request but Gulf names several [Tanya: "add overflow to every
+   row like here", the broker deal page's lender table]; Gulf left the field
+   blank, which the form allows. fins is the list, fin the same list
+   as text, for search and anything that prints it whole. */
 function lreq(r) {
   const d = r.ref === "deal" ? DEALS.find(x => x.id === r.id) : r.ref === "loan" ? BLOANS.find(x => x.id === r.id) : r;
-  const tx = d.txType || d.purpose || "";
+  const tx = d.txType || d.purpose || "", fins = [].concat(r.execs || d.financing || []);
   return Object.assign({}, r, { name: d.name, prop: d.property, amt: d.amt, city: d.city, state: d.state,
-    tx: tx === "Acquisition" ? "Purchase" : tx, fin: d.financing || "" });
+    tx: tx === "Acquisition" ? "Purchase" : tx, fins, fin: fins.join(", ") });
 }
 const lBroker = r => {
   if (r.by === "bruno") return { nm: PROFILE.first + " " + PROFILE.last, co: PROFILE.company };
@@ -24739,39 +25213,78 @@ const lBroker = r => {
    field, so this is a new one [💡 rec]. Tones follow the broker's stage
    dots: Working gold, Funded green; Dead / on hold muted, because on hold
    is not dead. */
-const LVIEWS = [["decide", "New"], ["interested", "Interested"], ["passed", "Passed"], ["working", "Working"], ["funded", "Funded"], ["dead", "Dead / on hold"], ["saved", "Saved"], ["all", "All"]];
-const lInView = (r, v) => v === "all" || (v === "saved" ? r.saved : v === "decide" ? r.st === "new" : r.st === v);
-const LRST = { new: ["New", "tone-blue"], interested: ["Interested", "tone-green"], passed: ["Passed", "tone-muted"],
-  working: ["Working", "tone-gold"], funded: ["Funded", "tone-green"], dead: ["Dead / on hold", "tone-muted"] };
+/* 30 Nov, second pass: the statuses are the tabs, all of them, on an
+   underline strip [Tanya, 30 Nov: "build recommended", then "Underline
+   tabs"; lender-deals-status-views-research.md]. The morning's build (five
+   pills and a Stage filter drawn on three views only) had no counterpart
+   in a 48-screen sweep, and Tanya did not find the filter. Deputy carries
+   seven statuses and Navan eight as peer tabs with counts, zeros shown;
+   nothing in the sweep runs a pill segment past four. So: All, then Tony's
+   statuses, each exclusive again, with Passed and Dead / on hold last as
+   the two ways out [~]. "Under App" is his [T, Lender Figma 6 Nov: "We
+   need to add 'Under App'"]; it sits before Funded, the broker list's
+   order [~], in Working's gold [~]. Saved is not a status, so it left the
+   strip for a chip beside Picked for you, as Workable's "Saved only" and
+   7shifts' "Show favorites only" sit beside their filters [💡 rec].
+   The list still opens on New: that is the lender's job here. */
+const LVIEWS = [["all", "All"], ["decide", "New"], ["interested", "Interested"], ["working", "Working"], ["underapp", "Under App"], ["funded", "Funded"], ["passed", "Passed"], ["dead", "Dead / on hold"]];
+const lInView = (r, v) => v === "all" || (v === "decide" ? r.st === "new" : r.st === v);
+/* Interested is blue since 1 Dec [Tanya, on the Change status menu: "change
+   'Interested' status color to blue"]; it was green, the colour Funded has.
+   It now shares blue with New, which is not in that menu; the two meet on
+   the All tab's Status column and nowhere else [~]. */
+/* Under App is violet since 1 Dec. Working keeps gold; the two shared it
+   until then, our inference (question 333) [Tanya, on the menu's two gold
+   dots: "we need to diferentiate this 2 colors, maybe yellow and orange?"].
+   It was orange (#ea580c) for a few hours; at dot size that read as red
+   [Tanya: "don't use red, suggest other color", then "ok" to violet].
+   Violet is the one hue far from the four in use (blue, gold, green, grey)
+   and it says neither good nor bad [💡 rec]. It is Tailwind's violet-600
+   for the dot and violet-700 for the badge text, the product's own palette;
+   Prism publishes no violet variable or Badge variant today, so in Figma
+   the dot is a raw value [~]. */
+const LRST = { new: ["New", "tone-blue"], interested: ["Interested", "tone-blue"], passed: ["Passed", "tone-muted"],
+  working: ["Working", "tone-gold"], underapp: ["Under App", "tone-violet"], funded: ["Funded", "tone-green"], dead: ["Dead / on hold", "tone-muted"] };
 /* the stages a lender moves a deal through after Interested, and the menu
-   that moves it, reached from one outline button. The rows are Prism's
-   DropdownMenu/Row Radio item, as the Lender file draws them (306:8965): a
-   14px indicator column with the 8px dot on the current stage only, no tone
-   dots and no tick, so it reads as the Figma does, not as the broker card's
-   status list [~] */
-const LSTAGES = ["interested", "working", "funded", "dead"];
+   that moves it, reached from one outline button. Since 30 Nov the rows are
+   the broker card's status rows [Tanya: "should all statuses contain a dot?",
+   then "do recommended"]: the status's tone dot on every row and a tick on
+   the current one. Until then they were Prism's Radio item, one dark dot on
+   the current stage only, so a dot meant "selected" here and "this status's
+   colour" on the broker side. The tones are LRST's, the ones the badge
+   wears. Since 1 Dec all five differ: Interested went blue (it shared green
+   with Funded) and Under App violet (it shared gold with Working), LRST.
+   Under App's colour is still ours, not Tony's (question 333). [💡 rec] */
+const LSTAGES = ["interested", "working", "underapp", "funded", "dead"];
 function lStageBtn(r, sm) {
   const mid = "lrmv:" + r.id, open = S.cardMenu === mid;
   return `<button class="btn btn--outline${sm ? " btn--sm" : ""}" type="button" data-kebab="${mid}" aria-haspopup="menu" aria-expanded="${open}" aria-label="Change status of ${esc(lreq(r).name)}">Change status ${CHEVD}</button>${open
     ? `<div class="cardmenu cardmenu--st" role="menu" aria-label="Change status" draggable="false"><div class="cardmenu__lbl">Change status</div>${LSTAGES.map(k =>
-      `<button type="button" role="menuitemradio" aria-checked="${k === r.st}" data-lrmv="${r.id}" data-st="${k}"><span class="lrst__ind" aria-hidden="true">${k === r.st ? "<i></i>" : ""}</span><span>${LRST[k][0]}</span></button>`).join("")}</div>` : ""}`;
+      `<button type="button" role="menuitemradio" aria-checked="${k === r.st}" data-lrmv="${r.id}" data-st="${k}"><span class="d ${LRST[k][1].replace("tone-", "d-")}" aria-hidden="true"></span><span>${LRST[k][0]}</span><span class="tick2" aria-hidden="true">&#10003;</span></button>`).join("")}</div>` : ""}`;
 }
 /* filters on the shared multiselect, the BFILTERS pattern. No status
    filter: the sheet asks for one and for views, and the views ARE the
    status, so a second control for the same field would let the two disagree
-   (Interested view, status filter Passed: no rows, no reason) [~]. Options
+   (Interested view, status filter Passed: no rows, no reason) [~]. A Stage
+   filter drawn on three views stood here for half of 30 Nov and came out
+   the same day: a filter that comes and goes with the view is in no
+   product the sweep found, and it was not found here either. Options
    are the values on the list, not the full vocabulary - 14 requests across
    five property types do not need the 40-item list [~]. */
 const LRQF = [
   { key: "lrprop", title: "Property type",     set: () => S.lrProp, of: r => lreq(r).prop },
-  { key: "lrfin",  title: "Type of financing", set: () => S.lrFin,  of: r => lreq(r).fin },
+  /* several values a deal: a deal holds a value if any of its types is it,
+     and passes if any of them is ticked, as the Lenders directory's
+     Execution type filter reads a lender's list */
+  { key: "lrfin",  title: "Execution type", set: () => S.lrFin,  of: r => lreq(r).fins,
+    hit: (r, v) => lreq(r).fins.includes(v), pass: (r, set) => lreq(r).fins.some(v => set.has(v)) },
   { key: "lrst",   title: "State",             set: () => S.lrSt,   of: r => lreq(r).state }
 ];
 LRQF.forEach(f => {
   f.fam = LRQF;
   /* filter(Boolean): Gulf left Type of financing unset, which the request
      form allows, so its cell prints the file's NIL and is not an option */
-  f.opts = () => [...new Set(lreqsNow().map(f.of).filter(Boolean))].sort();
+  f.opts = () => [...new Set(lreqsNow().flatMap(f.of).filter(Boolean))].sort();
   f.pop = () => lreqsNow().filter(r => lInView(r, S.lview));
   f.q = () => S.lq;
   f.txt = r => { const x = lreq(r), b = lBroker(r); return [x.name, x.prop, x.city, x.state, x.fin, b.nm, b.co].join(" "); };
@@ -24783,7 +25296,8 @@ function visibleLReqs() {
     if (!lInView(r, S.lview)) return false;
     if (q && !LRQF[0].txt(r).toLowerCase().includes(q)) return false;
     if (S.lrSel && !r.sel) return false;
-    for (const f of LRQF) { const set = f.set(); if (set.size && !set.has(f.of(r))) return false; }
+    if (S.lrSaved && !r.saved) return false;
+    for (const f of LRQF) { const set = f.set(); if (set.size && !msPass(f, r, set)) return false; }
     return true;
   }).sort((a, b) => ((lrKey(b) - lrKey(a)) * (S.lrRev ? -1 : 1)) || dayNum(b.on) - dayNum(a.on));
 }
@@ -24803,11 +25317,11 @@ function visibleLReqs() {
    returns to page 1, as a size change does. */
 const LR_SORTS = { amt: ["Largest loan first", "Smallest loan first"], recv: ["Newest first", "Oldest first"] };
 const lrKey = r => S.lrSort === "amt" ? lreq(r).amt : dayNum(r.on);
-const lrth = (k, label) => { const on = S.lrSort === k, up = on && S.lrRev;
+const lrth = (k, label, cls) => { const on = S.lrSort === k, up = on && S.lrRev;
   const tip = LR_SORTS[k][on && !S.lrRev ? 1 : 0];
   const ico = !on ? '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>'
     : up ? '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>' : '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>';
-  return `<th class="sortable${on ? " act" : ""}" aria-sort="${on ? (up ? "ascending" : "descending") : "none"}"><button type="button" class="thsort" data-lrsort="${k}" data-tip="${tip}">${label}${I(ico, 14)}</button></th>`; };
+  return `<th class="sortable${on ? " act" : ""}${cls ? " " + cls : ""}" aria-sort="${on ? (up ? "ascending" : "descending") : "none"}"><button type="button" class="thsort" data-lrsort="${k}" data-tip="${tip}">${label}${I(ico, 14)}</button></th>`; };
 const LPG_SIZES = [10, 20, 50];
 
 /* Lending parameters, 02.1. Labels are the live form's, sentence case, one
@@ -24889,7 +25403,7 @@ const ST_NAME = Object.fromEntries(US_STATES);
 function lpFits(r, d) {
   const amt = r.amt * 1e6;
   return amt >= Number(d.min) && amt <= Number(d.max) && d.prop.has(r.prop) && d.st.has(ST_NAME[r.state])
-    && (!r.fin || d.fin.has(r.fin));
+    && (!r.fins.length || r.fins.some(v => d.fin.has(v)));
 }
 function lmpvHtml() {
   /* actionless, like mpvHtml: the fields beside it are the action */
@@ -24913,7 +25427,14 @@ function renderLParams() {
   const fe = k => m[k] ? `<div class="errmsg">${m[k]}</div>` : "";
   const ms = (k, f, label, hint) => `<div class="fld fld--ms${m[k] ? " err" : ""}"><label>${label} <span class="req">*</span></label>${msCtl(f)}${hint || ""}${fe(k)}</div>`;
   const chk = (k, v) => `<label class="chkrow"><span class="chk"><input type="checkbox" data-lpchk="${k}" value="${esc(v)}"${d[k].has(v) ? " checked" : ""}><span class="bx">${CHKTICK}</span></span>${esc(v)}</label>`;
-  return `
+  /* a way out, on the page [Tanya, 30 Nov: "should we add back button to this
+     page?", "go"] [💡 rec]: the rail item went on 2 Nov and the rail lights
+     Deals here, so the crumb says the same thing and can be clicked. A crumb,
+     not "Back to deals": the page has four doors (the Deals header, Home's
+     Edit link, Home's setup row, the 90-day alert), and a crumb names the
+     parent, which is true from all of them. Ends at the parent, as BCRUMB
+     does everywhere. Leaving with unsaved changes still meets the dialog. */
+  return BCRUMB("Deals", "#/requests") + `
     <div class="head"><div><h1>Lending parameters</h1>
       <p>What you finance. Deals that fit all of it reach you.</p></div></div>
     <div class="frm"><div class="lpcol">
@@ -24958,6 +25479,29 @@ function renderLParams() {
                   not mentioned in requirements"]. Sheet 02.1 says only "pitch
                   (optional)"; "shown to brokers on your profile" is our
                   reading while question 116 is open. */""}</div>
+          ${/* Flyers upload in the pitch card, 30 Nov [T, Lender Figma 6 Nov,
+                D8: "Lender should be able to upload flyers, as many as they
+                want", pinned under this box; Tanya, 30 Nov: "go, build it"].
+                It is Account › Documents' own zone and store (lDocZone), not
+                a second list. A file saves when it lands, as it does there,
+                so it never joins lpDirty() or the leave dialog; the Undo
+                toast says it uploaded. The newest three show, then a door
+                to the rest, so the form stays short however many they add
+                [💡 rec]. This brings an instant-save control back above
+                Save parameters, the mix the 2 Nov move took away [~]. No
+                empty-state block: the card is optional. The link line of
+                earlier on 30 Nov gave way to this.
+                The door is "Show all N" / "Show fewer", in place, later on
+                30 Nov [Tanya: "what pattern better here?", "go"] [💡 rec]. It
+                had been a link, "See all N in Account › Documents": that left
+                a form (and met the leave dialog with parameters unsaved) for
+                the same list with the same row actions. In place is this
+                file's pattern for a capped list in a card (data-battall,
+                data-bdealall, data-bcloseall). The form still opens on
+                three; S.lpFlyAll resets on a fresh arrival. */""}
+          <div class="fld ldocs lpfly"><label id="lpfly_l">Flyers and term sheets</label>
+            ${(docs => lDocZone(docs, S.lpFlyAll ? 0 : Math.max(0, docs.length - 3)) + (docs.length > 3
+              ? `<div class="hint"><button class="btn btn--link" type="button" data-lpflyall aria-expanded="${!!S.lpFlyAll}">${S.lpFlyAll ? "Show fewer" : `Show all ${docs.length}`}</button></div>` : ""))(lDocs())}</div>
         </div>
       </div>
       ${/* Save saves all three cards, so it sits under them in a .frmfoot,
@@ -25022,8 +25566,10 @@ function renderLParams() {
 
    One store with the broker side: the rows edit the network record's docs,
    the list mktSec and docMark already read, so what the lender deletes leaves
-   the broker's lender profile too. "On your profile" is our reading of who
-   sees them; question 116 is open. [~] A fresh lender starts with none. */
+   the broker's lender profile too. "On your profile" was our reading of who
+   sees them [~]; Tony confirmed it on 30 Nov: "All brokers who can view
+   lender profiles" [T, reply on Lender Figma 135:488]. No second gate: who
+   sees the profile sees the files. Question 116 (Chris, the model) is open. A fresh lender starts with none. */
 const LDOC_MAX = 10 * 1024 * 1024;
 const LDOC_DEL = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
 function lDocs() {
@@ -25032,8 +25578,14 @@ function lDocs() {
 }
 /* the refusal names the file, then the rule, in one line under the zone, as
    the quote form's zone does [~] */
-const lDocErr = f => !(f.type === "application/pdf" || /\.pdf$/i.test(f.name))
-  ? `${f.name} is not a PDF. Upload a PDF up to 10 MB.`
+/* PDF, JPG or PNG since 30 Nov [T, reply on Lender Figma 135:488, 30 Nov:
+   "accept JPG and PNG"; Tanya: "go"]. It was PDF only, the sheet's 02.2. Word
+   and Excel stay out: he named two image types and no others [~]. One limit,
+   10 MB, for all three [💡 rec]. LDOC_FMT is the one copy of the rule's
+   wording; the zone, its label, the refusal and Home's setup row read it. */
+const LDOC_FMT = "PDF, JPG or PNG", LDOC_ACCEPT = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
+const lDocErr = f => !(/^(application\/pdf|image\/(jpeg|png))$/.test(f.type) || /\.(pdf|jpe?g|png)$/i.test(f.name))
+  ? `${f.name} is not a ${LDOC_FMT}.`
   : f.size > LDOC_MAX ? `${f.name} is ${(f.size / 1048576).toFixed(1)} MB. The limit is 10 MB.` : "";
 const lDocOf = f => ({ n: f.name, kb: Math.max(1, Math.round(f.size / 1024)), on: "today" });
 function lDocAdd(files) {
@@ -25053,6 +25605,26 @@ function lDocReplace(i, f) {
   if (!S.ldocErr) { docs[i] = lDocOf(f); S.undo = { msg: `${was.n} replaced with ${f.name}.`, fn: () => { docs[i] = was; } }; }
   render();
 }
+/* The zone and its rows, drawn twice since 30 Nov: on Account › Documents
+   (every file) and inside the Your pitch card on Lending parameters (the
+   newest three, `from`), where Tony pinned "Lender should be able to upload
+   flyers, as many as they want" [T, Lender Figma 6 Nov, D8; Tanya, 30 Nov:
+   "go, build it"]. One store, lDocs(), so a file added on either page shows
+   on both; the two pages never render together, so the ids are shared. */
+function lDocZone(docs, from = 0) {
+  return `<button type="button" class="dz dz--compact" id="ldoc_dz" aria-label="Upload documents: ${LDOC_FMT} up to 10 MB"${S.ldocErr ? ` aria-describedby="ldoc_dzmsg"` : ""}>${DZIC.replace(/width="24" height="24"/, 'width="16" height="16"').replace('stroke-width="1.7"', 'stroke-width="2"')}<span>Drag and drop, or <u>browse</u> (${LDOC_FMT} up to 10 MB)</span></button>
+          <input type="file" id="ldoc_file" data-ldocfile accept="${LDOC_ACCEPT}" multiple hidden>
+          <input type="file" id="ldoc_rfile" data-ldocrfile accept="${LDOC_ACCEPT}" hidden>
+          ${S.ldocErr ? `<div class="errmsg" id="ldoc_dzmsg" role="alert">${esc(S.ldocErr)}</div>` : ""}
+          ${docs.length ? `<div class="mktdocs">${docs.map((f, i) => i < from ? "" : `<div class="mktdoc">
+            ${I(IC.file, 15)}<span class="mktdoc__nm">${esc(f.n)}</span>
+            <span class="mktdoc__sz">Uploaded ${esc(f.on || "")} · <span class="num">${kbText(f.kb)}</span></span>
+            <span class="mktdoc__acts">
+              <button type="button" class="rowkebab" data-ldocrep="${i}" data-tip="Replace" aria-label="Replace ${esc(f.n)}">${RPLIC}</button>
+              <button type="button" class="docrow__rm docrow__rm--del" data-ldocdel="${i}" data-tip="Delete" aria-label="Delete ${esc(f.n)}">${LDOC_DEL}</button>
+            </span>
+          </div>`).join("")}</div>` : ""}`;
+}
 function lDocsCard() {
   const docs = lDocs();
   /* the page is titled Documents, so the card head counts what is shared,
@@ -25062,19 +25634,9 @@ function lDocsCard() {
   return `<div class="card ldocs" id="ldocs">
         <div class="card__hd"><h2>${docs.length ? `<span class="num">${docs.length}</span> on your profile` : "On your profile"}</h2></div>
         <div class="card__ct">
-          <p class="ldocs__lead">A term sheet or programme overview, shared with brokers on your profile.</p>
-          <button type="button" class="dz dz--compact" id="ldoc_dz" aria-label="Upload documents: PDF up to 10 MB"${S.ldocErr ? ` aria-describedby="ldoc_dzmsg"` : ""}>${DZIC.replace(/width="24" height="24"/, 'width="16" height="16"').replace('stroke-width="1.7"', 'stroke-width="2"')}<span>Drag and drop, or <u>browse</u> (PDF up to 10 MB)</span></button>
-          <input type="file" id="ldoc_file" data-ldocfile accept=".pdf,application/pdf" multiple hidden>
-          <input type="file" id="ldoc_rfile" data-ldocrfile accept=".pdf,application/pdf" hidden>
-          ${S.ldocErr ? `<div class="errmsg" id="ldoc_dzmsg" role="alert">${esc(S.ldocErr)}</div>` : ""}
-          ${docs.length ? `<div class="mktdocs">${docs.map((f, i) => `<div class="mktdoc">
-            ${I(IC.file, 15)}<span class="mktdoc__nm">${esc(f.n)}</span>
-            <span class="mktdoc__sz">Uploaded ${esc(f.on || "")} · <span class="num">${kbText(f.kb)}</span></span>
-            <span class="mktdoc__acts">
-              <button type="button" class="rowkebab" data-ldocrep="${i}" data-tip="Replace" aria-label="Replace ${esc(f.n)}">${RPLIC}</button>
-              <button type="button" class="docrow__rm docrow__rm--del" data-ldocdel="${i}" data-tip="Delete" aria-label="Delete ${esc(f.n)}">${LDOC_DEL}</button>
-            </span>
-          </div>`).join("")}</div>` : `<div class="empty--inline"><b>No documents uploaded</b></div>`}
+          <p class="ldocs__lead">Flyers, term sheets or a programme overview, shared with brokers on your profile.</p>
+          ${lDocZone(docs)}
+          ${docs.length ? "" : `<div class="empty--inline"><b>No documents uploaded</b></div>`}
         </div>
       </div>`;
 }
@@ -25189,26 +25751,30 @@ function renderLAccount() {
    reads, so sections a source cannot fill simply do not render - the
    preview's own rule. [~] */
 function lPkg(r) {
-  if (r.ref === "deal") return DEALS.find(x => x.id === r.id);
+  if (r.ref === "deal") { const x = DEALS.find(y => y.id === r.id); return r.execs ? Object.assign({}, x, { financing: r.execs.join(", ") }) : x; }
   const b = r.ref === "loan" ? BLOANS.find(x => x.id === r.id) : r;
   const buy = (b.purpose || b.txType) === "Purchase";
   const noi = typeof b.noi === "number" ? b.noi : Number(String(b.noi || "").replace(/[^0-9.]/g, "")) || null;
   return { id: b.id, name: b.name, amt: b.amt, property: b.property, city: b.city, state: b.state, zip: b.zip, addr: b.addr,
     units: b.units, sf: b.sf, occupancy: b.occupancy, built: b.built,
-    txType: buy ? "Acquisition" : (b.purpose || b.txType), financing: b.financing || "",
+    txType: buy ? "Acquisition" : (b.purpose || b.txType), financing: [].concat(r.execs || b.financing || []).join(", "),
     price: buy ? b.value : null, propValue: buy ? null : b.value, balance: b.balance, ltv: b.ltv,
-    noi, closeBy: b.closeBy, summary: b.summary, su: b.su,
+    noi, closeBy: b.closeBy, summary: b.summary, su: b.su, photos: b.photos || [],
+    /* a deal that reached the lender with no broker deal or loan behind it
+       (the list's own sample records) carries its sections on the record;
+       a loan's stay with the borrower's file, as before */
+    ...(r.ref ? {} : { terms: b.terms, plan: b.plan, sponsor: b.sponsor, mgmt: b.mgmt }),
     /* a lender gets the files, never the requested-but-empty slots, which
        are the borrower's to-do list [~] */
-    docs: {}, files: (r.ref === "loan" ? (b.docs || []) : []).filter(x => x.name && x.st !== "requested").map(x => x.name) };
+    docs: r.ref ? {} : (b.docs || {}), files: (r.ref === "loan" ? (b.docs || []) : []).filter(x => x.name && x.st !== "requested").map(x => x.name) };
 }
 /* who submitted it, for the contact card [04.5]: the broker's name, role,
    firm, email, phone and place. Bruno is the broker profile. */
 function lSubmitter(r) {
   if (r.by === "bruno") return { nm: PROFILE.first + " " + PROFILE.last, first: PROFILE.first, co: PROFILE.company,
-    email: PROFILE.email, phone: PROFILE.mobile || PROFILE.office, place: PROFILE.city + ", " + PROFILE.state };
+    email: PROFILE.email, phone: PROFILE.mobile || PROFILE.office, place: PROFILE.city + ", " + PROFILE.state, photo: PROFILE_PHOTO };
   const b = BROKERS.find(x => x.id === r.by);
-  return { nm: b.first + " " + b.last, first: b.first, co: b.company, email: b.email, phone: b.phone, place: b.city + ", " + b.state };
+  return { nm: b.first + " " + b.last, first: b.first, co: b.company, email: b.email, phone: b.phone, place: b.city + ", " + b.state, photo: b.photo, about: b.about };
 }
 /* 04.5. The borrower's advisor card rows (.crow with a copy button), since
    the job is the same: reach a broker outside the product. Role reads Broker
@@ -25221,12 +25787,33 @@ function lSubmitterCard(r, d) {
   const row = (ic, k, v, cp) => `<div class="crow">${I(ic, 15)}<span class="k">${k}</span><span class="v">${esc(v)}</span>${cp
     ? `<button class="cp" type="button" data-copy="${esc(v)}" data-copyw="${k}" data-tip="Copy the ${k.toLowerCase()}" aria-label="Copy the ${k.toLowerCase()}">${I(IC.copy, 13)}</button>` : ""}</div>`;
   const others = (d.contacts || []).filter(c => c.name && c.email);
-  return `<div class="card__ct lrsub">
-      <div class="lrsub__who"><b>${esc(s.nm)}</b><span>Broker · ${esc(s.co)} · ${esc(s.place)}</span></div>
+  /* The borrower's Financing advisor card, layout and all [Tanya, 30 Nov:
+     "reuse this layout here"]: .bbroker gives the 46 avatar row, the clamped
+     bio, and the two contact rows with no rule between them. Message stays in
+     the card's header, as Download all does on Documents beside it [Tanya,
+     30 Nov: "keep CTA button in the header"], renderLReq; it is disabled
+     until Messages ships. No "View profile": the lender portal has
+     no broker profile page to open [~]. */
+  const av = s.photo ? `<img class="bav__img" src="${esc(s.photo)}" alt="" loading="lazy">` : esc(s.nm.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase());
+  return `<div class="card__ct lrsub bbroker">
+      <div class="bid"><span class="bav bav--md">${av}</span><div><b>${esc(s.nm)}</b><span>Broker · ${esc(s.co)} · ${esc(s.place)}</span></div></div>
+      ${s.about ? `<p class="bhint bclamp" style="margin:12px 0">${esc(s.about)}</p>` : ""}
       <div class="crows">${row(IC.mail, "Email", s.email, true)}${s.phone ? row(IC.phone, "Phone", s.phone, true) : ""}</div>
-      ${others.length ? `<div class="lrsub__also">Also on this deal</div><dl class="fkv">${others.map(c => `<dt>${esc(c.name)}</dt><dd>${[c.role ? esc(c.role) : "",
-        `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`, c.phone ? esc(c.phone) : ""].filter(Boolean).join(" &middot; ")}</dd>`).join("")}</dl>` : ""}
-      <div class="lrsub__act"><button class="btn btn--outline btn--sm" type="button" disabled data-tip="Messages is coming soon">Message</button></div>
+      ${/* Each other contact is a person, drawn as the broker above is: the
+          name with the role beside it, then the same Email and Phone rows
+          with their copy buttons, 1 Dec [Tanya, on Dana Reyes's row: "improve
+          layut here"]. Until then it was a label-and-value row, the name in
+          the muted label track and "role · email · phone" as one value, which
+          broke inside the phone number in a narrow card and gave the second
+          person an underlined mailto where the first has a copy button. The
+          broker's own block, avatar and all [Tanya, the same day, on Bruno's
+          block: "should it look somolar to this?"]: the same .bid with
+          initials in the 46 avatar, the role as the second line. A first
+          pass that day had the name and role on one line with no avatar.
+          [💡 rec] */ ""}
+      ${others.length ? `<div class="lrsub__also">Also on this deal</div>${others.map(c => `<div class="lrsub__p">
+        <div class="bid"><span class="bav bav--md">${esc(c.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span><div><b>${esc(c.name)}</b>${c.role ? `<span>${esc(c.role)}</span>` : ""}</div></div>
+        <div class="crows">${row(IC.mail, "Email", c.email, true)}${c.phone ? row(IC.phone, "Phone", c.phone, true) : ""}</div></div>`).join("")}` : ""}
     </div>`;
 }
 /* The pager walks the list the lender came from, with its filters, frozen on
@@ -25286,13 +25873,11 @@ const CHEVD = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 const CHKSM = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg>`;
 function renderLReq() {
   const r = LREQS.find(x => x.id === S.lrId), x = lreq(r), d = lPkg(r), sub = lSubmitter(r);
-  const seq = lSeq(r), i = seq.ids.indexOf(r.id), prev = seq.ids[i - 1], next = seq.ids[i + 1];
+  /* no pager since 30 Nov [Tanya: "can we remove this?", then "Remove it"
+     over sheet 04.1's "Next / previous request"]. The sequence is still
+     frozen on arrival, because a Pass opens the next deal in it (lPass). */
+  lSeq(r);
   const [stl, stt] = LRST[r.st];
-  const nav = (id, lbl, path) => id
-    ? `<a class="btn btn--outline btn--sm btn--ico" href="#/requests/${id}" aria-label="${lbl}" data-tip="${lbl}">${path}</a>`
-    : `<button class="btn btn--outline btn--sm btn--ico" type="button" disabled aria-label="${lbl}">${path}</button>`;
-  const L = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
-  const R = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
   /* Pass opens the reason dialog, lPassDlg (split button until 27 Nov).
      Interested is the filled button, last, as the modal footer orders
      things; it stays offered on a passed request, because changing your
@@ -25305,10 +25890,31 @@ function renderLReq() {
     ? `<button class="btn btn--outline" type="button" data-lrwd>Withdraw interest</button>` + lStageBtn(r)
     : LSTAGES.includes(r.st) ? lStageBtn(r)
     : (r.st === "new" ? passBtn : "") + `<button class="btn" type="button" data-lrint>Interested</button>`;
-  const bar = `<div class="lrbar">
-      <a class="btn btn--outline btn--sm" href="#/requests">${L}Back to deals</a>
-      <div class="lrbar__pos">${nav(prev, "Previous deal", L)}<span>${i + 1} of ${seq.ids.length} · ${esc(seq.label)}</span>${nav(next, "Next deal", R)}</div>
-      <div class="lrbar__acts">
+  /* The broker's deal header, 30 Nov [Tanya: "analyze how this page looks in
+     Brokers flow and think what you can reuse", Broker Figma 198:2502; "go,
+     build it"]. The "Deals" crumb, then the deal's name as the page title
+     with its decisions on the same line, as renderDeal draws it. Until now
+     the title sat inside the sheet under a 260px map band, three headers
+     down. The title row stays sticky, because sheet 04.1 asks for a sticky
+     decision bar. */
+  /* The line under the title, 30 Nov [Tanya: "how to improve ui/ux here",
+     then "go"]. One pill, the status, and since later the same day it sits
+     beside the deal's name, in the h1, as on the borrower's deal page
+     [Tanya: "should we place status near the deal name?", "go"]: a status
+     the reader cannot edit goes by the name, one they can (the broker's
+     stage select) goes with the actions. "Picked by" is plain
+     text beside Received: as a second blue pill it read as another status
+     and looked clickable, and its tooltip repeated its label. This finishes
+     the move the Deals row made on 30 Oct. City and state only, no zip, as
+     Tony asked for on Home [T, Figma 6 Nov]; the zip stays in the deal's
+     details. [💡 rec] */
+  const facts = [money(d.amt), esc(d.property), esc(d.txType), esc(locLabel(d))].filter(Boolean);
+  const meta = `<div class="lrmeta"><span><b>${facts[0]}</b>${facts.length > 1 ? " · " + facts.slice(1).join(" · ") : ""}</span><span>Received ${esc(r.on)}${r.sel
+    ? ` · Picked by ${esc(sub.nm)}` : ""}</span></div>`;
+  const bar = `<div class="crumb lrcrumb"><a href="#/requests">Deals</a></div>
+    <div class="head lrhead">
+      <div class="lrhead__tx"><h1>${esc(d.name)} <span class="badge ${stt}">${stl}</span></h1>${meta}</div>
+      <div class="head__acts">
         <button class="bmkbtn" type="button" data-lrsave="${r.id}" aria-pressed="${r.saved}" aria-label="${r.saved ? "Remove from saved" : "Save this deal"}" data-tip="${r.saved ? "Saved" : "Save"}">${r.saved ? BOOKMARKF : BOOKMARK}</button>
         ${acts}
       </div>
@@ -25327,15 +25933,26 @@ function renderLReq() {
           ? `<div class="alert__act lrq"><div class="fld"><label for="lrq_t">Question for ${esc(sub.first)} <span class="opt">(optional)</span></label>
               <textarea class="inp" id="lrq_t" rows="3" placeholder="Anything you need before you quote"></textarea></div>
               <div class="lrq__ft"><button class="btn btn--outline btn--sm" type="button" data-lrqx>Cancel</button><button class="btn btn--sm" type="button" data-lrqsend>Send to ${esc(sub.first)}</button></div></div>`
-          : `<div class="alert__act"><button class="btn btn--link" type="button" data-lrq>Ask ${esc(sub.first)} a question</button></div>`}
+          /* Prism Alert with its action at the end, 1 Dec [Tanya: "use Alert
+             component from library with cta on right"]: an sm button
+             in .alert__act--end, as the 90-day alert on Home has it. Until
+             then the door was a text link under the description. Pressed, it
+             gives way to the question form under the text, which the library
+             Alert has no slot for and stays ours. */
+          /* the library's outline Button, sm, where it started [Tanya, on the
+             library's outline row: "use this button for alert"]. Four other
+             variants were tried the same day and dropped: ghost ("use ghost
+             button here", read as plain dark text), link in primary ("make
+             this button link button"), then secondary ("change button to
+             secondary"), which in Prism is solid brand green and was the
+             loudest thing on a green band. Do not cycle through them again. */
+          : `<div class="alert__act alert__act--end"><button class="btn btn--outline btn--sm" type="button" data-lrq>Ask ${esc(sub.first)} a question</button></div>`}
       </div>`
     : r.st === "passed"
     ? `<div class="alert lrnote" role="status"><span></span>
         <div class="alert__title">You passed on this deal${r.passOn ? " on " + esc(r.passOn) : ""}.</div>
         ${r.why ? `<div class="alert__desc">Your reason: “${esc(r.why)}”</div>` : ""}
       </div>` : "";
-  const meta = `<div class="lrmeta"><span class="badge ${stt}">${stl}</span><span>Received ${esc(r.on)}</span>${r.sel
-    ? `<span class="badge tone-blue" data-tip="${esc(sub.nm)} picked you for this deal">Picked by ${esc(sub.nm)}</span>` : ""}</div>`;
   const other = lPassDlg();
   const wd = S.lrWd === r.id ? `
     <div class="mov mov--ask" role="alertdialog" aria-modal="true" aria-labelledby="lrwdq" aria-describedby="lrwdb">
@@ -25345,7 +25962,8 @@ function renderLReq() {
         <div class="mdl__ft"><button class="btn btn--outline" type="button" data-lrwdx>Cancel</button><button class="btn" type="button" data-lrwdgo>Withdraw interest</button></div>
       </div>
     </div>` : "";
-  return `${bar}${note}<div class="lpvsheet lrsheet">${lpvBody(d, { lender: true, meta, contact: lSubmitterCard(r, d) })}</div>${other}${wd}`;
+  return `${bar}${note}${lpvBody(d, { lender: true, contact: lSubmitterCard(r, d),
+    contactNote: `<button class="btn btn--outline btn--sm lrmsg" type="button" disabled data-tip="Messages is coming soon">${BIC.msg}Message</button>` })}${other}${wd}`;
 }
 /* one decision, three callers (the bar, its reason menu, the Other note).
    The request leaves Needs decision; the next one in the frozen list opens,
@@ -25477,27 +26095,60 @@ const PEN14 = LNPEN.replace('width="12" height="12"', 'width="14" height="14"');
 /* "+2" after the first two, the Lenders directory's own cut for a list in
    a cell [~] */
 const lFew = (a, k = 2) => a.length <= k ? a.join(", ") : a.slice(0, k).join(", ") + " +" + (a.length - k);
+/* the Deals list's Execution type cell, 30 Nov [T: "will this show multiple
+   selections?"; Tanya: "reuse pattern from this page", the broker deal
+   page's lender table]. The same chips-cell: every type as dot-separated
+   text, fitChips hides what does not fit and counts it on the dashed +N,
+   which opens the whole list in place and reads "less" while open. The
+   S.expanded key takes an "lr-" prefix so a request id cannot meet a
+   lender id. */
+function lrFinCell(r) {
+  const f = r.fins, k = "lr-" + r.id + ":fin";
+  return `<td class="chips-cell" data-l="Execution type" style="white-space:normal" data-total="${f.length}">${f.length
+    ? f.map(x => `<span class="pill" title="${esc(x)}">${esc(x)}</span>`).join("") : NIL}${f.length > 1
+    /* the space before the button is the deal page's: its markup breaks the
+       line there, and the collapsed whitespace is half the 6.79 gap */
+    ? ` <button class="more" type="button" data-exp="${k}">${S.expanded.has(k) ? "less" : "+" + (f.length - 1)}</button>` : ""}</td>`;
+}
 /* the saved parameters as label and value, labels shortened from the
    Lending parameters form's own field labels */
 function lParamRows() {
   if (S.lFresh) return null;
   const n = lNet(), st = n.st.length >= 50 ? "All states" : n.st.length > 4 ? n.st.length + " states" : n.st.join(", ");
   return [["Loan size", money(n.lo) + " – " + money(n.hi)], ["Institution", n.inst], ["States", st],
-    ["Property types", lFew(n.prop)], ["Financing", lFew(n.fin)]].filter(([, v]) => v);
+    ["Property types", lFew(n.prop)], ["Execution types", lFew(n.fin)]].filter(([, v]) => v);
 }
+/* "Complete your profile", 30 Nov [Tony, reply on Lender Figma 173:556:
+   "keep sign-up short and add \"Complete your profile\" to the Get set up
+   list on Home"; Tanya: "go"]. The second required row. Sign-up asks five
+   of the Profile card's fields, and State you are based in is the one
+   required field it leaves out, so the row is done when State is given; Job
+   title, the phones and City are optional and do not count. The card now
+   stays until both required rows are done, so a done row is drawn as the
+   broker Home's is (.setuprow--done, the green tick). Skip for now still
+   hides the whole card: Tony chose a list over a step that blocks [~]. The
+   product asks State at registration today, so a lender without one cannot
+   exist there yet; Chris's side [~]. */
+const LCHECK = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg>`;
+/* the card shows until parameters are saved and State is given, or it is skipped */
+const lSetupOn = () => isL() && !S.lsetupX && (S.lFresh || !LPROF.state);
 function lSetupCard() {
+  const req = [
+    { t: "Set your lending parameters", s: "Deals reach you once you have said what you finance.", href: "#/parameters", done: !S.lFresh },
+    { t: "Complete your profile", s: "Add the state you are based in. Sign-up did not ask for it.", href: "#/account/profile", done: !!LPROF.state }];
+  const row = x => `<a class="setuprow${x.done ? " setuprow--done" : ""}" href="${x.href}">
+          <span class="setuprow__c">${x.done ? LCHECK : ""}</span>
+          <span class="setuprow__tx"><b>${x.t}</b><span>${x.s}</span></span>
+          <span class="setuprow__go" aria-hidden="true">›</span>
+        </a>`;
   return `<div class="card lsetup">
-      <div class="card__hd"><div class="lsetup__l"><h2>Get set up</h2><span class="r">0 of 1 done</span></div>
+      <div class="card__hd"><div class="lsetup__l"><h2>Get set up</h2><span class="r">${req.filter(x => x.done).length} of ${req.length} done</span></div>
         <button class="btn btn--ghost btn--xs" type="button" data-lsetupx>Skip for now</button></div>
       <div class="card__ct">
-        <a class="setuprow" href="#/parameters">
-          <span class="setuprow__c"></span>
-          <span class="setuprow__tx"><b>Set your lending parameters</b><span>Deals reach you once you have said what you finance.</span></span>
-          <span class="setuprow__go" aria-hidden="true">›</span>
-        </a>
+        ${req.map(row).join("")}
         <a class="setuprow" href="#/account/documents">
           <span class="setuprow__c"></span>
-          <span class="setuprow__tx"><b>Share a term sheet or programme overview</b><span>Optional · a PDF up to 10 MB</span></span>
+          <span class="setuprow__tx"><b>Share a term sheet or programme overview</b><span>Optional · ${LDOC_FMT} up to 10 MB</span></span>
           <span class="setuprow__go" aria-hidden="true">›</span>
         </a>
       </div>
@@ -25592,9 +26243,17 @@ function renderLHome() {
     </div>`;
 
   return `<div class="home">
-    <div class="head"><div><h1>Home</h1><p>${S.lFresh ? `Welcome, ${esc(LPROF.first)}.` : `Welcome back, ${esc(LPROF.first)}.`}${unread
-        ? ` You have ${unread} new deal${unread === 1 ? "" : "s"} to review.` : ""}</p></div></div>
-    ${stale ? lStaleAlert() : ""}${setup ? lSetupCard() : ""}${decide}
+    ${/* The greeting heads Home, as it does for the broker and the borrower,
+        1 Dec [Tanya, on the two other Homes: "we need to align Home with other
+        roles"]: the same .home__hd, the hour's greeting and the first name as
+        the h1, one muted line under it. Until then the h1 read "Home" and the
+        line "Welcome back, Lena. You have 4 new deals to review." [T, Figma
+        6 Nov]. Tony's count sentence stays as the line; his "Welcome back,
+        Lena." is what the h1 now says, so it is not said twice [~]. With
+        nothing unread there is no line, as on the borrower's Home [~]. */ ""}
+    <div class="home__hd"><div><h1>${greeting()}, ${esc(LPROF.first)}</h1>${unread
+        ? `<div class="when">You have ${unread} new deal${unread === 1 ? "" : "s"} to review.</div>` : ""}</div></div>
+    ${stale ? lStaleAlert() : ""}${lSetupOn() ? lSetupCard() : ""}${decide}
     <div class="lhome__pair">${interested}${match}</div>
   </div>${lPassDlg()}`;
 }
@@ -25642,13 +26301,17 @@ function renderLHome() {
    "Picked by" and the broker, where the header has room. The filter is a
    toggle chip on the bar, the Lenders directory's Shortlist chip
    (Pattern/Filter chip), counting within the view, not a sub-tab as today
-   [sheet 03.3]. [~] */
+   [sheet 03.3]. [~] The chip read "Picked for you" until 30 Nov; it reads
+   "Matches" on Tony's word [T, Lender Figma 6 Nov, comment D3: "Change to
+   read \"matches\""; Tanya, 30 Nov]. The tooltip still says what it
+   filters to, since every deal on the page is matched to the lender's
+   parameters [~]. */
 const LSLIDERS = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>`;
 const lPick = (nm, label) => `<span class="lrpick" data-tip="${esc(nm)} picked you for this deal">${label}</span>`;
 function renderLRequests() {
   const all = lreqsNow(), rows = visibleLReqs();
   const n = v => all.filter(r => lInView(r, v)).length;
-  const anyF = LRQF.some(f => f.set().size) || S.lrSel || S.lq.trim();
+  const anyF = LRQF.some(f => f.set().size) || S.lrSel || S.lrSaved || S.lq.trim();
   /* The door to Lending parameters, 2 Nov [Tanya: "go with this", option B
      of the options deck]. The rail item is gone, so this is the standing
      way in. Outline, not filled: a filled header button is a page's create
@@ -25665,9 +26328,11 @@ function renderLRequests() {
     <div class="msbar msbar--find">
       ${srchBox("lq", S.lq, "Search deals", "Search deals", "max-width:260px")}
       ${LRQF.map(msCtl).join("")}
+      <button type="button" class="lshort-chip lrsel-chip${S.lrSaved ? " on" : ""}" id="lrsaved" aria-pressed="${S.lrSaved}"
+        data-tip="Deals you saved">Saved<span class="ct">${all.filter(r => lInView(r, S.lview) && r.saved).length}</span></button>
       <button type="button" class="lshort-chip lrsel-chip${S.lrSel ? " on" : ""}" id="lrsel" aria-pressed="${S.lrSel}"
-        data-tip="Deals a broker picked you for">Picked for you<span class="ct">${all.filter(r => lInView(r, S.lview) && r.sel).length}</span></button>
-      ${LRQF.some(f => f.set().size) || S.lrSel ? `<button class="clrall" type="button" id="lrclrf">Clear all filters</button>` : ""}
+        data-tip="Deals a broker picked you for">Matches<span class="ct">${all.filter(r => lInView(r, S.lview) && r.sel).length}</span></button>
+      ${LRQF.some(f => f.set().size) || S.lrSel || S.lrSaved ? `<button class="clrall" type="button" id="lrclrf">Clear all filters</button>` : ""}
     </div>`;
 
   /* pages: the sheet's 10 / 20 / 50. A size change returns to page 1 (the
@@ -25681,6 +26346,12 @@ function renderLRequests() {
   /* the selection is what the lender can see: a tick on a row that a filter,
      a search or a page turn has since hidden is dropped, not carried [~] */
   const pickOn = S.lview === "decide";
+  /* The Status column is drawn on All only, 30 Nov [Tanya: "build 1 in figma
+     and prototype"; 💡 rec]. Every other tab is one status, so the column
+     printed the tab's own name on every row. On All it is the one cell that
+     tells the rows apart. The tab holds the fact; the column repeats it only
+     where there is more than one. */
+  const stCol = S.lview === "all";
   [...S.lpicked].forEach(id => { if (!pickOn || !shown.some(r => r.id === id)) S.lpicked.delete(id); });
   const allPicked = shown.length && shown.every(r => S.lpicked.has(r.id));
   /* Pass N asks once for all of them: one reason for the selection [💡 rec] */
@@ -25722,12 +26393,12 @@ function renderLRequests() {
         data-tip="${r.saved ? "Saved" : "Save"}">${r.saved ? BOOKMARKF : BOOKMARK}</button></td>
       <td class="nm-cell"><span class="lrnm"><b><a href="#/requests/${r.id}">${esc(r.name)}</a></b>${r.read ? "" : `<span class="udot" aria-hidden="true" data-tip="${UDOT_TIP}"></span><span class="vh">Unread</span>`}</span>
         <span class="bsub">${esc(r.prop)} · ${esc(r.city)}, ${esc(r.state)}</span></td>
-      <td data-l="Loan amount"><b class="num">${money(r.amt)}</b></td>
+      <td class="num--r" data-l="Loan amount"><b class="num">${money(r.amt)}</b></td>
       <td data-l="Transaction">${esc(r.tx)}</td>
-      <td data-l="Financing">${r.fin ? esc(r.fin) : NIL}</td>
+      ${lrFinCell(r)}
       <td data-l="Submitted by"><span class="bsub bsub--1">${esc(b.nm)}</span>${r.sel ? `<span class="bsub lrpickln" title="${esc(b.co)}">${lPick(b.nm, "Picked you")} · ${esc(b.co)}</span>` : `<span class="bsub">${esc(b.co)}</span>`}</td>
       <td data-l="Received">${esc(r.on)}</td>
-      <td data-l="Status"><span class="badge ${stt}">${stl}</span></td>
+      ${stCol ? `<td data-l="Status"><span class="badge ${stt}">${stl}</span></td>` : ""}
       <td class="lracts">${acts}</td>
     </tr>`;
   }).join("");
@@ -25736,8 +26407,8 @@ function renderLRequests() {
      lenders"), so it prints on the bookmark glyph's axis, not the name's. */
   const table = `${selbar}<div class="tblwrap"><table class="t t--lreqs"><thead><tr>
       ${pickOn ? `<th class="lpickth"><span class="chk"><input type="checkbox" id="lpickall" aria-label="Select all on this page" ${allPicked ? "checked" : ""}><span class="bx">${CHKTICK}</span></span></th>` : ""}
-      <th colspan="2">Deal</th>${lrth("amt", "Loan amount")}<th>Transaction</th>
-      <th>Financing</th><th>Submitted by</th>${lrth("recv", "Received")}<th>Status</th><th class="lracts"><span class="vh">Actions</span></th></tr></thead><tbody>${body}</tbody></table></div>`;
+      <th colspan="2">Deal</th>${lrth("amt", "Loan amount", "num--r")}<th>Transaction</th>
+      <th class="lrfinth">Execution type</th><th>Submitted by</th>${lrth("recv", "Received")}${stCol ? "<th>Status</th>" : ""}<th class="lracts"><span class="vh">Actions</span></th></tr></thead><tbody>${body}</tbody></table></div>`;
 
   /* 03.5: one action per empty state [sheet]. All caught up is the sheet's
      own line; the three other views say what lands there and carry none,
@@ -25754,7 +26425,7 @@ function renderLRequests() {
     ? `<div class="empty"><b>No deals match these filters</b><p>Clear them to see all ${n(S.lview)}.</p>
         <div class="acts"><button class="btn btn--outline btn--sm" type="button" id="lrclrf2">Clear filters</button></div></div>`
     : ev ? `<div class="empty"><b>${ev[0]}</b>${ev[1] ? `<p>${ev[1]}</p>` : ""}</div>` : lEmpty();
-  return head + `<div class="card"><div class="card__ct"><div class="bviews">${views}</div>${bar}${shown.length ? table + pager : empty}</div></div>${lPassDlg()}`;
+  return head + `<div class="card"><div class="card__ct"><div class="bviews lvtabs">${views}</div>${bar}${shown.length ? table + pager : empty}</div></div>${lPassDlg()}`;
 }
 
 /* ---------- Home — screen 01.4, the post-login landing ----------
@@ -31362,7 +32033,11 @@ function renderHome() {
     if (!l || !d || !s.seen || s.seen === "\u2014") return null;
     const who = `<b>${esc(l.ct)}</b>`, what = `<b>${esc(d.name)}</b>`, href = "#/deal/" + d.id;
     return s.disp === "quoted" ? { av: "you", tx: `You logged a quote from ${who} on ${what}`, when: s.seen, href }
-      : s.status === "interested" ? { av: l.ct, ph: l.ctPhoto, tx: `${who} is interested in ${what}`, when: s.seen, href }
+      /* `was: "not_a_fit"` marks a lender who passed and came back: the broker
+         is told so in a sentence of its own [T, Lender Figma 37:387, 30 Nov:
+         "Yes. They should receive a message"]. Wording ours [~]. No sample
+         pair carries the flag, so the stock feed is unchanged. */
+      : s.status === "interested" ? { av: l.ct, ph: l.ctPhoto, tx: s.was === "not_a_fit" ? `${who} passed on ${what} earlier and is now interested` : `${who} is interested in ${what}`, when: s.seen, href }
       : s.status === "under_review" ? { av: l.ct, ph: l.ctPhoto, tx: `${who} is reviewing ${what}`, when: s.seen, href }
       : s.status === "not_a_fit" ? { av: l.ct, ph: l.ctPhoto, tx: `${who} marked ${what} not a fit`, when: s.seen, href }
       : null;
@@ -32441,6 +33116,9 @@ function fitDocCols() {
     const note = widest(l.querySelectorAll(":scope > .docrow:has(> .docrow__ctl) > .docrow__note, :scope > .docxtra > .docrow:has(> .docrow__ctl) > .docrow__note"));
     if (nm) l.style.setProperty("--nmmax", nm + "px"); else l.style.removeProperty("--nmmax");
     if (note) l.style.setProperty("--notemax", note + "px"); else l.style.removeProperty("--notemax");
+    /* the lender's deal page: a name the column cut says the rest in a tip */
+    l.querySelectorAll(":scope > .docrow > .docrow__nm[data-full]").forEach(e => {
+      if (e.scrollWidth > e.clientWidth) e.dataset.tip = e.dataset.full; else delete e.dataset.tip; });
     /* the spare width, spread [Tanya picked it, 12 Oct]: with the columns at
        their text, everything left over sat before the actions (417 at 1680).
        Measured with no extra, then a quarter goes to each of the four gaps -
@@ -32660,11 +33338,13 @@ function route() {
     }
     render(); window.scrollTo(0, 0); return;
   }
-  const ma = h.match(/^\/auth(?:\/(signup|login|trial|verify))?(?:\/(borrower|broker|lender))?(?:\/(verified|expired))?\/?(?:\?next=([^&#]*))?$/);
+  const ma = h.match(/^\/auth(?:\/(signup|login|trial|verify|website))?(?:\/(borrower|broker|lender))?(?:\/(verified|expired))?\/?(?:\?next=([^&#]*))?$/);
   if (ma) {
     S.route = "auth"; S.dealId = null;
     S.authMode = ma[1] || "signup";
-    S.authRole = S.authMode === "trial" ? "broker" : (ma[2] || null);
+    S.authRole = S.authMode === "trial" ? "broker" : S.authMode === "website" ? "lender" : (ma[2] || null);
+    /* see lWebStep: the address alone stands for a lender with no website */
+    if (S.authMode === "website") { S.role = "lender"; S.lFresh = false; LPROF.website = ""; S.auth.website = ""; }
     S.authNext = S.authMode === "login" && /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(ma[4] || "") ? ma[4] : null;
     if (S.authMode === "verify") S.bverify = ma[3] === "expired" ? "error" : (ma[3] || "sent");
     S.authErr = null;
@@ -32763,7 +33443,7 @@ function route() {
   if (/^\/parameters\/?$/.test(h)) {
     /* a fresh arrival starts from the saved record; the leave dialog's
        Keep editing comes back here with the draft intact */
-    if (S.route !== "lparams") { S.lpd = null; S.lpTried = false; }
+    if (S.route !== "lparams") { S.lpd = null; S.lpTried = false; S.ldocErr = ""; S.lpFlyAll = false; }  /* a refusal on Account › Documents does not follow the lender here */
     S.route = "lparams"; S.dealId = null;
     S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
     render(); return;
@@ -32804,6 +33484,7 @@ function route() {
        retired [task doc] and a hash that used to work should land somewhere
        sensible — its content's successor is the allowance block on Plan &
        billing. */
+    if (S.route !== "account") S.ldocErr = "";  /* nor does one from Lending parameters follow the lender to Documents */
     S.route = "account"; S.dealId = null; S.accSec = mac[1] === "credits" ? "plan" : (mac[1] || (isL() ? "profile" : isB() ? "password" : "plan"));
     /* a half-typed address does not survive leaving the page, and does not
        greet you on the way back - the same rule S.secEdit and S.draft follow
@@ -33125,7 +33806,19 @@ document.addEventListener("click", e => {
        only for a lender - the one page a link sends there today is theirs;
        anyone else lands on Home, as every log-in did before [rec]. */
     if (S.authRole === "lender") { S.role = "lender"; S.lFresh = false; S.lpd = null; S.lsetupX = false; }
-    location.hash = "#" + (S.authNext && isL() ? S.authNext : "/home");
+    const next = S.authNext && isL() ? S.authNext : "/home";
+    /* a lender with no website stops at lWebStep first; ?next= waits */
+    if (isL() && !LPROF.website) { S.lWebNext = next; location.hash = "#/auth/website"; return; }
+    location.hash = "#" + next;
+  }
+  else if (e.target.closest("#authWeb")) {
+    const we = lWebErr(S.auth.website);
+    if (we) { S.authErr = { website: we }; render(); document.getElementById("a_website")?.focus(); return; }
+    LPROF.website = lWebClean(S.auth.website);
+    S.authErr = null;
+    S.undo = { msg: "Website saved." };
+    const next = S.lWebNext || "/home"; S.lWebNext = null;
+    location.hash = "#" + next;
   }
 });
 document.addEventListener("input", e => {
@@ -33888,6 +34581,13 @@ document.addEventListener("click", e => {
   if (psave) {
     /* named, not a bare "Saved." — the toast outlives the section it came from,
        so it has to say which one it was */
+    /* the card's one check: a LinkedIn that is not a profile is not saved,
+       and Save says nothing rather than "saved" over the error line */
+    if (isL() && liHandle(LPROF.linkedin) === null) {
+      const li = document.getElementById("p_lli");
+      if (li) li.focus();
+      return;
+    }
     const ps = secSrc(psave.dataset.psave);
     S.undo = { msg: (ps ? ps.title : "Profile") + " saved." };
     render(); return;
@@ -34162,12 +34862,12 @@ document.addEventListener("click", e => {
     const live = document.getElementById("lpgLive"), rng = document.querySelector(".lpgn__tot");
     if (live && rng) live.textContent = rng.textContent;
     return; }
-  if (t.id === "lrclrf" || t.id === "lrclrf2") { LRQF.forEach(f => f.set().clear()); S.lrSel = false; if (t.id === "lrclrf2") S.lq = ""; S.lpg = 1; S.open = null; render(); return; }
+  if (t.id === "lrclrf" || t.id === "lrclrf2") { LRQF.forEach(f => f.set().clear()); S.lrSel = false; S.lrSaved = false; if (t.id === "lrclrf2") S.lq = ""; S.lpg = 1; S.open = null; render(); return; }
   /* ---- Home, lender, milestones F and G [01.4, 01.3] ---- */
   const lgov = t.closest("[data-lgov]");
   /* the link navigates on its own; this only opens the list on the view the
      block was showing */
-  if (lgov) { S.lview = lgov.dataset.lgov; S.lpg = 1; S.lpicked.clear(); LRQF.forEach(f => f.set().clear()); S.lrSel = false; S.lq = ""; }
+  if (lgov) { S.lview = lgov.dataset.lgov; S.lpg = 1; S.lpicked.clear(); LRQF.forEach(f => f.set().clear()); S.lrSel = false; S.lrSaved = false; S.lq = ""; }
   if (t.closest("[data-lsetupx]")) {
     S.lsetupX = true;
     S.undo = { msg: "Setup skipped. Lending parameters is on the Deals page whenever you are ready.", fn: () => { S.lsetupX = false; } };
@@ -34184,6 +34884,7 @@ document.addEventListener("click", e => {
   if (t.closest("[data-lupdate]")) { location.hash = "#/parameters"; return; }
   /* ---- Requests, lender, milestone D [03.2, 03.3] ---- */
   if (t.closest("#lrsel")) { S.lrSel = !S.lrSel; S.lpg = 1; render(); return; }
+  if (t.closest("#lrsaved")) { S.lrSaved = !S.lrSaved; S.lpg = 1; render(); return; }
   if (t.id === "lrclrsel") { S.lpicked.clear(); render(); return; }
   const lrrp = t.closest("[data-lrrp]");
   if (lrrp) {
@@ -34228,7 +34929,14 @@ document.addEventListener("click", e => {
   if (t.closest("[data-lrint]")) {
     const r = LREQS.find(x => x.id === S.lrId), was = { st: r.st, intOn: r.intOn };
     r.st = "interested"; r.intOn = "19 Oct";
-    S.undo = { msg: lSubmitter(r).nm + " has been told you are interested.", fn: () => { Object.assign(r, was); } };
+    /* Interested after a pass is a message of its own to the broker, who
+       already holds the pass reason by email [T, Lender Figma 37:387, 30 Nov,
+       to "should the broker get a message saying they changed their mind?":
+       "Yes. They should receive a message"; Tanya: "go"]. The toast says
+       "now" so the lender knows that is what was sent; the wording is ours
+       [~]. r.why and r.passOn stay on the record: the pass is history, not
+       an error to erase. */
+    S.undo = { msg: lSubmitter(r).nm + (was.st === "passed" ? " has been told you are now interested." : " has been told you are interested."), fn: () => { Object.assign(r, was); } };
     render(); return;
   }
   if (t.closest("[data-lrwd]")) { S.lrWd = S.lrId; render(); return; }
@@ -34739,6 +35447,7 @@ document.addEventListener("click", e => {
   const bpr = t.closest("[data-bprm]");
   if (bpr) { const [k, i] = bpr.dataset.bprm.split(":"); BPROF[BP_LISTS[k].key].splice(+i, 1); render(); return; }
   if (t.closest("[data-bphoto]")) { BPROF.photo = BPROF.photo ? "" : BPROF_PHOTO; render(); return; }
+  if (t.closest("[data-lphoto]")) { LPROF.photo = LPROF.photo ? "" : LPROF_PHOTO; render(); return; }
   const bpu = t.closest("[data-bpused]");
   if (bpu) { const k = bpu.dataset.bpused; S.bpUsedOpen.has(k) ? S.bpUsedOpen.delete(k) : S.bpUsedOpen.add(k); render();
     const b = document.querySelector(`[data-bpused="${k}"]`); if (b) b.focus(); return; }
@@ -34755,6 +35464,7 @@ document.addEventListener("click", e => {
   }
   if (t.closest("[data-btfa]")) { BPROF.tfa = !BPROF.tfa; render(); return; }
   if (t.closest("[data-battall]")) { S.battAll = !S.battAll; render(); return; }
+  if (t.closest("[data-lpflyall]")) { S.lpFlyAll = !S.lpFlyAll; render(); document.querySelector("[data-lpflyall]")?.focus(); return; }
   /* the borrower closes a task the product cannot observe [tracker row 12].
      The deal's log records it, because "signed, 5 Oct" is the only trace a
      signature leaves in a product that does not hold the signing - and the
@@ -36008,7 +36718,7 @@ function hardReset() {
   S.cardMenu = null; S.cardSub = false; S.selOpen = null; S.lb = null;
   S.settingsOpen = false; S.setDrill = null; S.hideLanes.clear(); S.sumClosed = new Set(); S.secEdit = null;
   S.authMode = "signup"; S.authRole = null; S.authErr = null;
-  S.auth = { first: "", last: "", email: "", pass: "", pass2: "", company: "", phone: "" };
+  S.auth = { first: "", last: "", email: "", pass: "", pass2: "", company: "", phone: "", website: "" };
   /* back to the broker, with the borrower's record restored */
   S.role = "broker"; S.bFresh = false; S.bmsg = null; S.bmsgDeal = ""; S.btab = "ov"; S.bId = null;
   Object.keys(BPROF).forEach(k => delete BPROF[k]); Object.assign(BPROF, JSON.parse(JSON.stringify(BPROF0)));
@@ -36016,7 +36726,7 @@ function hardReset() {
   LREQS.splice(0, LREQS.length, ...JSON.parse(JSON.stringify(LREQS0)));
   S.lrId = null; S.lrSeq = null; S.lrFrom = null; S.lrQ = null; S.lrWd = null; S.lrOther = null;
   S.lview = "decide"; S.lq = ""; S.lrProp.clear(); S.lrFin.clear(); S.lrSt.clear(); S.lpg = 1; S.lpsz = 10; S.lrSort = "recv"; S.lrRev = false;
-  S.lrSel = false; S.lpicked.clear(); S.lsetupX = false;
+  S.lrSel = false; S.lrSaved = false; S.lpicked.clear(); S.lsetupX = false;
   S.lpd = null; S.lpTried = false; S.lpLeave = null; S.lpDirect = null; S.lpRec = null; S.lpInst = null;
   BLOANS.splice(0, BLOANS.length, ...JSON.parse(JSON.stringify(BLOANS0)));
   S.ldraft = null; S.lstep = 1; S.ltried = false; S.lfSlot = null; S.bdel = null; S.bconsent = false;
@@ -36414,6 +37124,18 @@ function focusBack(id) {
 
 document.addEventListener("change", e => {
   const t = e.target;
+  /* LinkedIn settles on blur: kept as liUrl, shown as liShow, or held as typed
+     with the line under it. Patched, not rendered: the blur that fires this is
+     often the mousedown on Save, and a render would take Save from under it. */
+  if (t.id === "p_lli") {
+    const h = liHandle(t.value), er = document.getElementById("p_lli_err");
+    LPROF.linkedin = h ? liUrl(h) : h === "" ? "" : t.value.trim();
+    if (h) t.value = liShow(LPROF.linkedin);
+    t.setAttribute("aria-invalid", h === null ? "true" : "false");
+    if (er) er.hidden = h !== null;
+    t.closest(".fld").classList.toggle("err", h === null);
+    return;
+  }
   if (t.id === "docfile") {
     const d = dealById(S.dealId);
     if (d && t.files.length) {
