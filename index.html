@@ -3357,6 +3357,17 @@
   .nm-cell > .lrnm + span,
   .nm-cell > b + span,
   .nm-cell > a > b + span { margin-top: 2px; }
+  /* A saved lender's pass (savedTab): the badge and its date on the name
+     line since 2 Dec, the reason under the meta line. The reason is the
+     lender's words, so it reads in foreground at the meta line's size, not
+     muted; two lines, then data-tip. .nm-cell span blocks every span, so the
+     pair and its badge get their inline-flex back; the date keeps the meta
+     line's muted size. */
+  .nm-cell .nml .slpass { display: inline-flex; align-items: center; gap: 8px; align-self: center; }
+  .nm-cell .slpass .badge { display: inline-flex; }
+  .nm-cell .slpass__why .slpass__k { display: inline; font-size: inherit; color: var(--muted-foreground); }
+  .nm-cell .slpass__why { margin-top: 6px; max-width: 360px; color: var(--foreground);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .nm-cell a { color: inherit; text-decoration: none; }
   .nm-cell a:hover b { text-decoration: underline; color: var(--primary); }
   /* a plain cell at rest, like State beside it — Tanya, 24 Sep: at 600 the
@@ -9908,9 +9919,19 @@ const NETWORK = [
    Midtown / Sandbox Debt Fund is the one pair observed in the sandbox:
    the shipped row reads Not a Fit with disposition Has Not Responded. */
 const SAVED = [
-  { deal:"midtown",   lender:1,  status:"not_a_fit",    disp:"has_not_responded",       observed:true, seen:"17 Aug", sent:"12 Aug" },
+  { deal:"midtown",   lender:1,  status:"not_a_fit",    disp:"has_not_responded",       observed:true, seen:"17 Aug", sent:"12 Aug",
+    /* the lender's typed pass reason, which the product returns to the broker
+       as `feedback` (Broker::LoanRequestMatchSerializer). Wording sample [~],
+       read off her pitch: Midtown is multi-tenant retail, she leads with
+       multifamily and industrial. */
+    why:"Multi-tenant retail is outside our box right now. We're focused on multifamily and industrial." },
   { deal:"riverside", lender:1,  status:"interested",   disp:"interested_under_review", seen:"2 days ago" },
-  { deal:"riverside", lender:2,  status:"under_review", disp:"has_not_responded",       seen:"6 days ago" },
+  /* under_review until 30 Nov; now the pass the Broker Figma Selected lenders
+     frames draw (314:3458, 443:3474, 536:4098), so Riverside shows the new row
+     in both places. Gulf keeps an under_review pair for the feed. Reason
+     sample [~], read off her pitch: two years of stabilised history. */
+  { deal:"riverside", lender:2,  status:"not_a_fit",    disp:"has_not_responded",       seen:"6 days ago",
+    why:"We need two years of stabilised operating history, and this package doesn't show it yet." },
   { deal:"riverside", lender:6,  status:"pending",      disp:"not_yet_contacted",       seen:"—" },
   { deal:"northside", lender:8,  status:"interested",   disp:"quoted",                  seen:"3 days ago", sent:"6 Oct" },
   { deal:"northside", lender:13, status:"pending",      disp:"not_yet_contacted",       seen:"—" },
@@ -20294,8 +20315,27 @@ function savedTab(d) {
     return `<tr class="${S.spicked.has(l.id) ? "sel" : ""}" data-go="${lpHref(l.acct, l.id, d.id)}">
       <td class="pick-cell"><span class="chk"><input type="checkbox" data-spick="${l.id}" aria-label="Select ${esc(l.ct)}" ${S.spicked.has(l.id) ? "checked" : ""}><span class="bx">${CHKTICK}</span></span></td>
       <td class="nm-cell" style="white-space:normal">
-        <span class="nml"><b><a href="${lpHref(l.acct, l.id, d.id)}">${esc(l.ct)}</a></b>${srcBadge(l)}${isShort(l.id) ? `<span class="bmkmark" data-tip="On your shortlist">${BOOKMARKF}</span>` : ""}</span>
+        <span class="nml"><b><a href="${lpHref(l.acct, l.id, d.id)}">${esc(l.ct)}</a></b>${srcBadge(l)}${isShort(l.id) ? `<span class="bmkmark" data-tip="On your shortlist">${BOOKMARKF}</span>` : ""}${
+          /* the badge and its date beside the name since 2 Dec [Tanya: "where
+             it's better to place this, maybe near titile/name?", then "do
+             recommended"]: the name line already holds the row's badges, and
+             the lender's deal page puts its status after the title the same
+             way. Until then they had a line of their own under the meta line. */
+          s.status === "not_a_fit" ? `<span class="slpass"><span class="badge tone-muted">Passed</span>${s.seen && s.seen !== "—" ? `<span class="slpass__on">${esc(s.seen)}</span>` : ""}</span>` : ""}</span>
         <span>${esc(l.role)} · <a href="${lpHref(l.acct, null, d.id)}">${esc(l.co)}</a> · ${esc(l.inst)}${sentOn(d.id, l.id) ? " · Request sent " + esc(sentOn(d.id, l.id)) : ""}</span>
+        ${/* A lender's pass, with their reason, on the row the email points to
+             [Tanya's suggestion on Lender Figma 38:1429, 30 Nov, points 1–2:
+             "The reason shows on the broker's deal, next to the lender, marked
+             Passed. No email carries it." Tony: "Thank you"]. Read as no
+             objection, not a yes [~]; question 336. "Passed" and tone-muted are
+             the lender side's own badge (LRST), so both sides say one word for
+             one event. The reason is the lender's words, quoted; two lines,
+             then the full text on hover. */
+          /* led by a muted "Reason:" since 2 Dec [Tanya: "is that a pass
+             reason? where is better place to show it?", then "do
+             recommended"]: a bare quote under the meta line read as anyone's
+             note. It stays on the row, where the pass email will point. */
+          s.status === "not_a_fit" && s.why ? `<span class="slpass__why" data-tip="${esc(s.why)}"><span class="slpass__k">Reason:</span> “${esc(s.why)}”</span>` : ""}
       </td>
       <td class="num" data-l="Loan range" style="white-space:nowrap">${money(l.lo)} – ${money(l.hi)}</td>
       <td class="chips-cell" data-l="Property type" style="white-space:normal;max-width:200px" data-total="${l.prop.length}">
@@ -32203,7 +32243,10 @@ function renderHome() {
          pair carries the flag, so the stock feed is unchanged. */
       : s.status === "interested" ? { av: l.ct, ph: l.ctPhoto, tx: s.was === "not_a_fit" ? `${who} passed on ${what} earlier and is now interested` : `${who} is interested in ${what}`, when: s.seen, href }
       : s.status === "under_review" ? { av: l.ct, ph: l.ctPhoto, tx: `${who} is reviewing ${what}`, when: s.seen, href }
-      : s.status === "not_a_fit" ? { av: l.ct, ph: l.ctPhoto, tx: `${who} marked ${what} not a fit`, when: s.seen, href }
+      /* "passed on", the lender's own word since 23 Nov, and no reason: the
+         feed points to the Selected lenders row that holds it, as the email
+         does [Tanya's suggestion on Lender Figma 38:1429, 30 Nov] [~] */
+      : s.status === "not_a_fit" ? { av: l.ct, ph: l.ctPhoto, tx: `${who} passed on ${what}`, when: s.seen, href: href + "/saved" }
       : null;
   }).filter(Boolean).concat(
     /* "returned your credit" was the last live sentence in the file still
