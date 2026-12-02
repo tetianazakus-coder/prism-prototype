@@ -517,7 +517,11 @@
   /* Interested and Matching side by side under the full-width decisions,
      22 Oct [Tanya: "put these 2 sections to the bottom"]; one column at 900,
      where .home__grid also stacks */
-  .lhome__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  /* each card as tall as its own content, tops level, since 2 Dec [Tanya, on
+     the pair: "should cards height hug the content?", then "do
+     recommended"]: the rule the deal page's Documents and Contact took the
+     same day (.lrduo). Until then the row stretched both to the taller. */
+  .lhome__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
   @media (max-width: 900px) { .lhome__pair { grid-template-columns: minmax(0, 1fr); } }
   /* Matching as label and value, 22 Oct. The sheet's "one line" wrapped to
      two in the main column; labels read better than a dotted run at half
@@ -605,9 +609,6 @@
      Pass menu's 13px; the tone dot and the tick are .cardmenu's own (30 Nov) */
   .cardmenu--st [role="menuitemradio"] { gap: 8px; padding: 6px 8px; font-size: 13px; }
   .cardmenu--st [role="menuitemradio"]:focus-visible { background: var(--accent); }
-  .lrq { display: grid; gap: 8px; max-width: 560px; }
-  .lrq textarea.inp { height: auto; min-height: 72px; padding: 8px 12px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.5; }
-  .lrq__ft { display: flex; gap: 8px; }
   .mdl--ask textarea.inp { height: auto; min-height: 72px; padding: 8px 12px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.5; }
   .lrmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px;
     font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
@@ -643,11 +644,14 @@
   /* where .sumgrid stacks (900), the rail keeps its 320: full width, the map
      placeholder was the 470px band this layout took away */
   @media (max-width: 900px) { .lrcard .sumgrid > .r { max-width: 320px; } }
-  /* the Documents card is stretched to Contact's height beside it, so its
-     empty state centres in what is left under the header */
-  .lrduo > .lrcard { display: flex; flex-direction: column; }
-  .lrduo > .lrcard > .lpvsec { flex: 1; display: flex; flex-direction: column; }
-  .lrempty { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  /* Each card is as tall as its own content, tops level, since 2 Dec [Tanya:
+     "should the card height hug the content?", then "do recommended"]. Until
+     then the row stretched both to the taller one, so three files sat over a
+     blank area the height of Contact's second person. Seven of seven shipped
+     screens that put unlike cards side by side let each hug
+     (lender-contact-card-research.md, "Card height"). The empty state's
+     centring in the stretched card went with it. [💡 rec] */
+  .lrduo { align-items: start; }
   /* both headers hold a 32px button (Download all, Message) or none: 50 tall
      either way, so the two titles share a line */
   .lrduo .card__hd { min-height: 50px; }
@@ -671,17 +675,49 @@
   .lrcard .card__ct.doclist .docrow { --nmcol: calc(min(var(--nmmax, 160px), 400px) + 6px); }
   .lrcard .card__ct.doclist .docrow:not(.docrow--pend) > .docrow__nm { flex: 0 1 var(--nmcol); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lrcard .card__ct.doclist .docrow > .docrow__note { flex: 1 0 auto; white-space: nowrap; }
-  .lrsub .crows { margin-top: 8px; }
+  /* The stack, with Message beside the name, since 2 Dec [Tanya, on a
+     drawing of it and then on six cases of it in the artifact "Contact Card
+     Stack": "make artifact with this loayout for contact, for all cases",
+     then "implement this layout"]. Each person: the avatar row, then the
+     labelled Email and Phone rows under it, as the borrower's advisor card
+     has them (.bbroker) [Tanya, 30 Nov: "reuse this layout here"]. The
+     broker's avatar row ends in the Message button, so the button says
+     whose thread it opens and marks the main contact without a badge;
+     Messages is one thread per deal with the submitter
+     (lender-flows-start-order.md). This sets aside "keep CTA button in the
+     header" (Tanya, 30 Nov) for this card.
+     Two layouts came before it that day and were replaced: one band per
+     person, name left and contact right, with no "Email" / "Phone" words
+     ("do recommended"), then that band with Message at its right end
+     ("build option B"). Kept from them: the hairline between people in
+     place of the caption "Also on this deal", and the balanced role line.
+     Evidence and the eight drawn options in lender-contact-card-research.md.
+     [💡 rec] */
+  /* The rows as Tanya drew them in Lender Figma 431:6321 on 2 Dec ["I update
+     layout in figma", "align prototype"]: no "Email" / "Phone" words (so the
+     "labelled" rows named above are not labelled any more), the glyph in
+     foreground, 14 under the name row, two 24px rows 4 apart, 23 under the
+     last row. The copy glyph is foreground there too. */
+  .lrsub.bbroker .crows { margin-top: 14px; display: grid; gap: 4px; }
+  .lrsub.bbroker .crow { padding: 0; min-height: 24px; }
+  .lrsub .crow > svg, .lrsub .crow .cp { color: var(--foreground); }
+  .lrduo .card__ct.lrsub { padding-bottom: 22px; }
+  .lrsub__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .lrsub__top > .lrmsg { flex: none; }
+  /* the role line wraps balanced, so "Houston, / TX" cannot happen */
+  .lrsub .bid > div > span { text-wrap: balance; }
+  /* the rule between people is the deal card's section rule (.lpvsec,
+     --brand-border-100), not --border [Tanya, 2 Dec, on the two rules side
+     by side: "make divider lighter colot, like here"] */
+  .lrsub__p + .lrsub__p { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--brand-border-100); }
+  /* the bio's line is capped at 500 [Tanya, 2 Dec: "limit text width here to
+     560 px", then "change to 500px"]: in a 607 card it ran the full width
+     and left two words alone on the second line */
+  .lrsub__bio { margin: 12px 0 4px; max-width: 500px; }
   /* the copy buttons are the borrower advisor card's own (.cp, 26 with a 13
      glyph, beside the value: .bbroker) [Tanya, 30 Nov: "reuse same icon size
      as here"]. The Documents rows' 32 button with a 15 glyph was tried here
      the same day and read heavier than the same rows on the borrower card. */
-  /* muted 13 since 1 Dec: a 14 medium heading over a person's bold name
-     read as two headings [~] */
-  .lrsub__also { margin: 16px 0 8px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--muted-foreground); }
-  /* another contact on the deal is the broker's block again (.bid, .crows);
-     16 between two of them, the gap the heading leaves above the first */
-  .lrsub__p + .lrsub__p { margin-top: 16px; }
   .lpgn .btn--ico svg { display: block; }
   .bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(276px, 1fr)); gap: 16px; align-items: stretch; }
   /* the facet rows carry the gap, so the card's own gap is 0 and the About
@@ -2787,6 +2823,15 @@
      already records; this closes it for every tone at once. */
   .badge.tone-green  { background: color-mix(in srgb, var(--color-success) 12%, #fff); color: #2f6b23; border-color: color-mix(in srgb, var(--color-success) 35%, #fff); }
   .badge.tone-blue   { background: color-mix(in srgb, var(--color-congress-blue) 8%, #fff); color: var(--color-congress-blue); border-color: color-mix(in srgb, var(--color-congress-blue) 25%, #fff); }
+  /* Interested, lender (LRST), since 2 Dec [Tanya, on the Interested dot:
+     "do we have lighter blue color on system", then "yes" to blue/400 for the
+     dot and the badge]. New keeps navy (tone-blue), so the two statuses that
+     shared one tone are now told apart. blue/400 (#4361ee) is the only blue
+     in Prism lighter than navy/800; until now it was the chart colour
+     chart-3 only. The badge text is blue/400 mixed 25% toward navy/950: as
+     it is, #4361ee on its own 8% tint measures 4.5:1, the floor with nothing
+     to spare at 12px; mixed, 6.3:1 [measured, Playwright]. */
+  .badge.tone-blue4  { background: color-mix(in srgb, var(--brand-blue-400) 8%, #fff); color: color-mix(in srgb, var(--brand-blue-400) 75%, var(--brand-navy-950)); border-color: color-mix(in srgb, var(--brand-blue-400) 28%, #fff); }
   .badge.tone-violet { background: color-mix(in srgb, #7c3aed 8%, #fff); color: #6d28d9; border-color: color-mix(in srgb, #7c3aed 28%, #fff); }  /* Under App, lender (LRST) */
   .badge.tone-gold   { background: color-mix(in srgb, var(--brand-gold) 12%, #fff); color: var(--color-brand-gold-text); border-color: color-mix(in srgb, var(--brand-gold) 38%, #fff); }
   .badge.tone-muted  { background: var(--muted); color: var(--muted-foreground); border-color: var(--brand-border-300); }
@@ -3416,6 +3461,7 @@
   .d-green { background: var(--color-success); }
   .d-blue  { background: var(--color-congress-blue); }
   .d-gold  { background: var(--brand-gold); }
+  .d-blue4 { background: var(--brand-blue-400); }  /* Interested, lender (LRST) */
   .d-violet { background: #7c3aed; }  /* Under App, lender (LRST) */
   .d-muted { background: var(--muted-foreground); }
   .d-red   { background: var(--destructive); }
@@ -8866,10 +8912,10 @@
 /* The Contact card's disabled Message button is not drawn, 1 Dec [Tanya:
    "why message button is disabled?", then "so maybe just hide it?"]. It
    waits on Messages, which is not built for lenders; in a take it is a dead
-   control. The prototype keeps it, as tracker row 04.5 asks. Hidden, not
-   removed from the layout, so the header keeps the button's height and
-   "Contact" stays level with "Documents" beside it. */
-#app .lrmsg { visibility: hidden; }
+   control. The prototype keeps it, as tracker row 04.5 asks. Not drawn at
+   all since 2 Dec, when the button moved from the header to the end of the
+   broker's name row, where a hidden button would hold no title level. */
+#app .lrmsg { display: none; }
 /* ?hints only: the misclick flash over the next hotspot (xMiss), for
    rehearsal. Figma's hotspot-hint blue; a box on the body, not a class on the
    hotspot, so a redraw of #app cannot cut it short. */
@@ -9373,12 +9419,18 @@ const CONTACT_ROLES = ["Assistant", "Transaction manager", "Analyst", "Co-broker
    layout reading as a placeholder next to real product chrome. The files
    live beside this HTML in assets/, so relative paths resolve both from
    the local server root and the published Pages URL; a file:// open still
-   works as long as the images travel with the file. */
+   works as long as the images travel with the file.
+   The apartment building since 2 Dec [Tanya, asked which of the lender
+   explainer's differences the prototype should take: "Riverside apartment
+   photos"]. Until then these were a house (riverside-1.jpg to -4.jpg, still
+   in assets/), and only the explainers swapped in the apartment building
+   [doc "Lender Demo Prototype": "Use the apartment building, same as the
+   broker explainer (Tony's note)"]. Riverside is a multifamily deal. */
 const PH = [
-  { name: "Riverside — street elevation.jpg", url: "riverside-1.jpg" },
-  { name: "Riverside — poolside.jpg", url: "riverside-2.jpg" },
-  { name: "Riverside — courtyard.jpg", url: "riverside-3.jpg" },
-  { name: "Riverside — carport.jpg", url: "riverside-4.jpg" },
+  { name: "Riverside — street elevation.jpg", url: "riverside-apartments.jpg" },
+  { name: "Riverside — balconies.jpg", url: "riverside-apartments-2.jpg" },
+  { name: "Riverside — east corner.jpg", url: "riverside-apartments-3.jpg" },
+  { name: "Riverside — facade.jpg", url: "riverside-apartments-4.jpg" },
 ];
 
 const DEALS = [
@@ -9423,7 +9475,11 @@ const DEALS = [
     summary:"Acquisition financing for a 42-unit garden-style multifamily asset, with a light value-add programme across 40% of the units. Assumable agency debt is not in place; the sponsor is seeking a ten-year fixed term with four years interest-only.",
     sponsor:{ name:"Brightwater Residential", lead:"M. Adeyinka", track:"6 multifamily assets, 3 exits", principals:2, liquidity:4.1, worth:18.2, years:14,
               guarantors:"M. Adeyinka and one co-principal, joint and several on carve-outs", credit:"None disclosed", agency:"Two prior Freddie SBL executions, 2021 and 2023", synd:"Yes \u2014 $775,000 of the equity is being raised" },
-    docs:{ "Executive summary":true, "Rent roll":true, "Sponsor PFS":true, "T-12 operating statement":false },
+    /* four files since 2 Dec [Tanya, on the lender's Documents card with
+       three rows: "show 4 documents here in Riverside Apartments Acquisition
+       deal"]: the T-12 is in. It is the same record the broker's Documents
+       tab reads, so the broker's checklist shows it provided too. */
+    docs:{ "Executive summary":true, "Rent roll":true, "Sponsor PFS":true, "T-12 operating statement":true },
     /* Who provided each file. [T] Tony, page inventory row 37, 28 Aug: uploading is
        "both the borrower and the broker", so provenance stops being derivable —
        every filled row today ends in a bare date and names no actor because
@@ -25313,7 +25369,7 @@ const lInView = (r, v) => v === "all" || (v === "decide" ? r.st === "new" : r.st
    for the dot and violet-700 for the badge text, the product's own palette;
    Prism publishes no violet variable or Badge variant today, so in Figma
    the dot is a raw value [~]. */
-const LRST = { new: ["New", "tone-blue"], interested: ["Interested", "tone-blue"], passed: ["Passed", "tone-muted"],
+const LRST = { new: ["New", "tone-blue"], interested: ["Interested", "tone-blue4"], passed: ["Passed", "tone-muted"],
   working: ["Working", "tone-gold"], underapp: ["Under App", "tone-violet"], funded: ["Funded", "tone-green"], dead: ["Dead / on hold", "tone-muted"] };
 /* the stages a lender moves a deal through after Interested, and the menu
    that moves it, reached from one outline button. Since 30 Nov the rows are
@@ -25854,7 +25910,7 @@ function lSubmitter(r) {
    the product does today; question 233 asks whether that should change. */
 function lSubmitterCard(r, d) {
   const s = lSubmitter(r);
-  const row = (ic, k, v, cp) => `<div class="crow">${I(ic, 15)}<span class="k">${k}</span><span class="v">${esc(v)}</span>${cp
+  const row = (ic, k, v, cp) => `<div class="crow">${I(ic, 15)}<span class="v">${esc(v)}</span>${cp
     ? `<button class="cp" type="button" data-copy="${esc(v)}" data-copyw="${k}" data-tip="Copy the ${k.toLowerCase()}" aria-label="Copy the ${k.toLowerCase()}">${I(IC.copy, 13)}</button>` : ""}</div>`;
   const others = (d.contacts || []).filter(c => c.name && c.email);
   /* The borrower's Financing advisor card, layout and all [Tanya, 30 Nov:
@@ -25866,9 +25922,11 @@ function lSubmitterCard(r, d) {
      no broker profile page to open [~]. */
   const av = s.photo ? `<img class="bav__img" src="${esc(s.photo)}" alt="" loading="lazy">` : esc(s.nm.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase());
   return `<div class="card__ct lrsub bbroker">
-      <div class="bid"><span class="bav bav--md">${av}</span><div><b>${esc(s.nm)}</b><span>Broker · ${esc(s.co)} · ${esc(s.place)}</span></div></div>
-      ${s.about ? `<p class="bhint bclamp" style="margin:12px 0">${esc(s.about)}</p>` : ""}
-      <div class="crows">${row(IC.mail, "Email", s.email, true)}${s.phone ? row(IC.phone, "Phone", s.phone, true) : ""}</div>
+      <div class="lrsub__p">
+        <div class="lrsub__top"><div class="bid"><span class="bav bav--md">${av}</span><div><b>${esc(s.nm)}</b><span>Broker · ${esc(s.co)} · ${esc(s.place)}</span></div></div>${`<button class="btn btn--outline btn--sm lrmsg" type="button" disabled data-tip="Messages is coming soon">${BIC.msg}Message</button>`}</div>
+        ${s.about ? `<p class="bhint bclamp lrsub__bio">${esc(s.about)}</p>` : ""}
+        <div class="crows">${row(IC.mail, "Email", s.email, true)}${s.phone ? row(IC.phone, "Phone", s.phone, true) : ""}</div>
+      </div>
       ${/* Each other contact is a person, drawn as the broker above is: the
           name with the role beside it, then the same Email and Phone rows
           with their copy buttons, 1 Dec [Tanya, on Dana Reyes's row: "improve
@@ -25880,8 +25938,9 @@ function lSubmitterCard(r, d) {
           block: "should it look somolar to this?"]: the same .bid with
           initials in the 46 avatar, the role as the second line. A first
           pass that day had the name and role on one line with no avatar.
-          [💡 rec] */ ""}
-      ${others.length ? `<div class="lrsub__also">Also on this deal</div>${others.map(c => `<div class="lrsub__p">
+          Since 2 Dec the caption "Also on this deal" is a hairline
+          (.lrsub). [💡 rec] */ ""}
+      ${others.length ? `${others.map(c => `<div class="lrsub__p">
         <div class="bid"><span class="bav bav--md">${esc(c.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span><div><b>${esc(c.name)}</b>${c.role ? `<span>${esc(c.role)}</span>` : ""}</div></div>
         <div class="crows">${row(IC.mail, "Email", c.email, true)}${c.phone ? row(IC.phone, "Phone", c.phone, true) : ""}</div></div>`).join("")}` : ""}
     </div>`;
@@ -25999,16 +26058,13 @@ function renderLReq() {
     ? `<div class="alert alert--success lrnote" role="status">${CHKSM}
         <div class="alert__title">${esc(sub.nm)} has been notified. Their contact details are below.</div>
         <div class="alert__desc">You said Interested on ${esc(r.intOn)}.${r.st !== "interested" && r.stOn ? ` Moved to ${LRST[r.st][0]} on ${esc(r.stOn)}.` : ""}${r.q ? ` Your question: “${esc(r.q)}”` : ""}</div>
-        ${r.q ? "" : S.lrQ === r.id
-          ? `<div class="alert__act lrq"><div class="fld"><label for="lrq_t">Question for ${esc(sub.first)} <span class="opt">(optional)</span></label>
-              <textarea class="inp" id="lrq_t" rows="3" placeholder="Anything you need before you quote"></textarea></div>
-              <div class="lrq__ft"><button class="btn btn--outline btn--sm" type="button" data-lrqx>Cancel</button><button class="btn btn--sm" type="button" data-lrqsend>Send to ${esc(sub.first)}</button></div></div>`
+        ${r.q ? ""
           /* Prism Alert with its action at the end, 1 Dec [Tanya: "use Alert
              component from library with cta on right"]: an sm button
              in .alert__act--end, as the 90-day alert on Home has it. Until
              then the door was a text link under the description. Pressed, it
-             gives way to the question form under the text, which the library
-             Alert has no slot for and stays ours. */
+             opens the question dialog (qd below) since 2 Dec; until then it
+             gave way to a form inside the alert. */
           /* the library's outline Button, sm, where it started [Tanya, on the
              library's outline row: "use this button for alert"]. Four other
              variants were tried the same day and dropped: ghost ("use ghost
@@ -26032,9 +26088,37 @@ function renderLReq() {
         <div class="mdl__ft"><button class="btn btn--outline" type="button" data-lrwdx>Cancel</button><button class="btn" type="button" data-lrwdgo>Withdraw interest</button></div>
       </div>
     </div>` : "";
-  return `${bar}${note}${lpvBody(d, { lender: true, contact: lSubmitterCard(r, d),
-    contactNote: `<button class="btn btn--outline btn--sm lrmsg" type="button" disabled data-tip="Messages is coming soon">${BIC.msg}Message</button>` })}${other}${wd}`;
+  /* The question is asked in a dialog since 2 Dec [Tanya, on the form open
+     inside the green alert: "should we shouw this inside the modal instead of
+     alert?", then "do recommended"]. An alert states a fact; with a textarea
+     and two buttons in it, it was a form inside a library component that has
+     no slot for one, and opening it pushed the page down by its height. Pass
+     and Withdraw interest already ask in .mdl--ask, so this is that dialog:
+     one field, Cancel and Send. No "(optional)": the dialog is opened to ask,
+     so Send stays disabled until something is typed. The cost is that the
+     deal is behind the scrim while the lender types. [💡 rec] */
+  const qd = S.lrQ === r.id && !r.q ? `
+    <div class="mov mov--ask" role="dialog" aria-modal="true" aria-labelledby="lrqq">
+      <div class="mdl mdl--ask">
+        <div class="mdl__hd"><div><h2 id="lrqq">Ask ${esc(sub.first)} a question</h2></div></div>
+        <div class="mdl__bd"><div class="fld"><label for="lrq_t">Your question</label>
+          <textarea class="inp" id="lrq_t" rows="3" placeholder="Anything you need before you quote"></textarea></div></div>
+        <div class="mdl__ft"><button class="btn btn--outline" type="button" data-lrqx>Cancel</button><button class="btn" type="button" data-lrqsend disabled>Send to ${esc(sub.first)}</button></div>
+      </div>
+    </div>` : "";
+  return `${bar}${note}${lpvBody(d, { lender: true, contact: lSubmitterCard(r, d) })}${other}${wd}${qd}`;
 }
+/* Cancel and Escape on the question dialog: focus goes back to the button
+   that opened it */
+function lQClose() {
+  S.lrQ = null; render();
+  const back = document.querySelector("[data-lrq]"); if (back) back.focus();
+}
+/* Send is live only with something typed */
+document.addEventListener("input", e => {
+  if (e.target.id !== "lrq_t") return;
+  const b = document.querySelector("[data-lrqsend]"); if (b) b.disabled = !e.target.value.trim();
+});
 /* one decision, three callers (the bar, its reason menu, the Other note).
    The request leaves Needs decision; the next one in the frozen list opens,
    with the Undo toast on it; after the last, the list [research 04.3]. */
@@ -26125,11 +26209,16 @@ function lListInt(r) {
    answers "what exactly" [~]. Five is the broker Home's own cut for its
    activity card, and View all carries the rest (renamed from View all requests, Tanya 22 Oct; the label keeps the destination).
 
-   The summary carries the alerts line too, "Weekly digest · Change"
-   [lender triage research, 01.3]: alerts are on by default (lexicon fact
-   7), so a checklist row for them would read not done for something already
-   on. That is the faked row Tony's 9 Sep comment caught on the broker's
-   card [T].
+   The summary carried an alerts line, "Weekly digest · Change", until
+   2 Dec [lender triage research, 01.3]: alerts are on by default (lexicon
+   fact 7), so a checklist row for them would read not done for something
+   already on. That is the faked row Tony's 9 Sep comment caught on the
+   broker's card [T]. The line is gone [Tanya, 2 Dec: "why alerts included to
+   landing parameters?", then "do recommended"]: the card says "Deals are
+   matched to you on these parameters", and how often email arrives is not
+   one of them; its Change went to Account while the card's Edit goes to
+   Lending parameters. The setting lives in Account, Notifications. So 01.3's
+   "turn on new-deal notifications" has no line on Home now. [💡 rec]
 
    01.3, the first-session card [sheet]: "Checklist card: set lending
    parameters, upload a lender pitch / term sheet (optional), turn on
@@ -26154,7 +26243,10 @@ function lListInt(r) {
    documents since 2 Nov. It opened Lending parameters and scrolled to a card
    under Save until the card moved the same day. [~] */
 const LHOME_N = 5;
-const LHOME_YES = 4;   // Home's Interested card, see renderLHome
+/* Home's Interested card, see renderLHome. Three since 2 Dec [Tanya, on the
+   card with four rows: "make 3 items here"]; four for one day before that
+   [Tanya, 1 Dec: "shouw 4 items here"]. View all carries the rest. */
+const LHOME_YES = 3;
 /* the unread dot's tooltip, on Home and the list: what the dot means and
    what clears it, in the lexicon's word [lexicon, Unread] [~] */
 const UDOT_TIP = "Unread. You haven't opened this deal yet.";
@@ -26286,8 +26378,7 @@ function renderLHome() {
   /* Empty Matching is the file's .empty--sm, as Interested beside it, not a
      bare line [Tanya, 22 Oct: "use component here for empty state"; Prism
      Empty/Page Size=sm]. The description line is ours [~]. */
-  const p = lParamRows(), f = LFREQ.find(([k]) => k === LPROF.freq);
-  const alerts = LPROF.notify.reqs ? esc(f ? f[1] : "Weekly digest") : "Off";
+  const p = lParamRows();
   /* "Lending parameters", not "Matching", since 23 Nov [T, Figma 6 Nov: "Is
      this a recap of the lender's criteria? If so, change the word 'matching'
      to 'These are the parameters to which deals are matched to you'"]. It is
@@ -26296,8 +26387,7 @@ function renderLHome() {
      title [💡 rec]. */
   const match = `<div class="card lmatch">
       <div class="card__hd"><h2>Lending parameters</h2>${p ? `<a class="btn btn--link" href="#/parameters">${PEN14}Edit</a>` : ""}</div>
-      <div class="card__ct">${p ? `<p class="lmatch__lead">Deals are matched to you on these parameters.</p><dl class="fkv">${p.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}
-        <dt>Alerts</dt><dd>${alerts} · <a class="btn btn--link" href="#/account/notify">Change</a></dd></dl>`
+      <div class="card__ct">${p ? `<p class="lmatch__lead">Deals are matched to you on these parameters.</p><dl class="fkv">${p.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`
         : `<div class="empty empty--sm"><b>No lending parameters saved yet</b><p>What you finance shows here once it is saved.</p>${setup ? ""
           : `<div class="acts"><a class="btn btn--outline btn--sm" href="#/parameters">Set lending parameters</a></div>`}</div>`}</div>
     </div>`;
@@ -35023,7 +35113,7 @@ document.addEventListener("click", e => {
     render(); return;
   }
   if (t.closest("[data-lrq]")) { S.lrQ = S.lrId; render(); const f = document.getElementById("lrq_t"); if (f) f.focus(); return; }
-  if (t.closest("[data-lrqx]")) { S.lrQ = null; render(); return; }
+  if (t.closest("[data-lrqx]")) { lQClose(); return; }
   if (t.closest("[data-lrqsend]")) {
     const r = LREQS.find(x => x.id === S.lrId), f = document.getElementById("lrq_t"), v = f ? f.value.trim() : "";
     if (!v) { if (f) f.focus(); return; }
@@ -37541,6 +37631,7 @@ document.addEventListener("keydown", e => {
   /* the Other note is a dialog like every .mov--ask: Escape is its Cancel. Above
      the drawer, because the dialog sits over it */
   if (e.key === "Escape" && S.lrOther) { e.preventDefault(); lOtherClose(); return; }
+  if (e.key === "Escape" && S.lrQ) { e.preventDefault(); lQClose(); return; }
   if (e.key === "Escape" && S.reqDr && S.send == null) { S.reqDr = null; render(); return; }
   if (e.key === "Escape" && S.ldr) { S.ldr = null; S.lnote = null; render(); return; }
   if (e.key === "Escape" && S.settingsOpen) {
@@ -37705,7 +37796,10 @@ DEALS.find(d => d.id === "riverside").contacts = [];
 /* and two documents, not three, 1 Dec [Tanya, on the Documents card: "show 2
    documents"]: the loose upload ExecSummary_v3.pdf is taken off the record
    here, leaving PFS and Rent roll. The prototype keeps all three. */
-{ const d = DEALS.find(x => x.id === "riverside"); d.files = (d.files || []).filter(f => f !== "ExecSummary_v3.pdf"); }
+{ const d = DEALS.find(x => x.id === "riverside"); d.files = (d.files || []).filter(f => f !== "ExecSummary_v3.pdf");
+  /* still two here after the prototype went to four on 2 Dec: the T-12 the
+     prototype gained that day is taken off as well */
+  Object.keys(d.docs || {}).forEach(k => { if (k.startsWith("T-12")) d.docs[k] = false; }); }
 /* After Pass the deal page lands on the Deals list, not on the next deal in
    the list [doc, "Demo change to the normal flow"]. lPass opens the next id
    in the frozen sequence and falls back to the list when there is none, so
