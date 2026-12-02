@@ -9917,9 +9917,17 @@ const NETWORK = [
 
 /* saved lenders — a (deal, lender) pair carries the status, not the lender.
    Midtown / Sandbox Debt Fund is the one pair observed in the sandbox:
-   the shipped row reads Not a Fit with disposition Has Not Responded. */
+   the shipped row reads Not a Fit with disposition Has Not Responded.
+   That is the product's gap, not a choice: the lender's pass
+   (LoanRequestMatch#mark_as_not_a_fit!) sets status alone and leaves the
+   broker's Outreach where it was, so the row said Passed beside "Has not
+   responded". Since 2 Dec both passed pairs read Not a fit
+   (not_a_fit_disposition, the product's own value and red tone) [Tanya: "fix
+   the outreach status for passed lenders"]. The rule this draws, for Chris:
+   a lender's pass moves an Outreach still at Not yet contacted or Has not
+   responded to Not a fit; a value the broker picked stays [💡 rec]. */
 const SAVED = [
-  { deal:"midtown",   lender:1,  status:"not_a_fit",    disp:"has_not_responded",       observed:true, seen:"17 Aug", sent:"12 Aug",
+  { deal:"midtown",   lender:1,  status:"not_a_fit",    disp:"not_a_fit_disposition",   observed:true, seen:"17 Aug", sent:"12 Aug",
     /* the lender's typed pass reason, which the product returns to the broker
        as `feedback` (Broker::LoanRequestMatchSerializer). Wording sample [~],
        read off her pitch: Midtown is multi-tenant retail, she leads with
@@ -9930,7 +9938,7 @@ const SAVED = [
      frames draw (314:3458, 443:3474, 536:4098), so Riverside shows the new row
      in both places. Gulf keeps an under_review pair for the feed. Reason
      sample [~], read off her pitch: two years of stabilised history. */
-  { deal:"riverside", lender:2,  status:"not_a_fit",    disp:"has_not_responded",       seen:"6 days ago",
+  { deal:"riverside", lender:2,  status:"not_a_fit",    disp:"not_a_fit_disposition",   seen:"6 days ago",
     why:"We need two years of stabilised operating history, and this package doesn't show it yet." },
   { deal:"riverside", lender:6,  status:"pending",      disp:"not_yet_contacted",       seen:"—" },
   { deal:"northside", lender:8,  status:"interested",   disp:"quoted",                  seen:"3 days ago", sent:"6 Oct" },
