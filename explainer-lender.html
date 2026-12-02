@@ -634,10 +634,22 @@
      (9 outside .app--deal; the 7 above became 6 to hold the 20). */
   .lrcard .sec__hd { padding-top: 10px; }
   .lrcard .lpvsec--plain:has(+ .lpvsec--plain) > .card__ct { padding-bottom: 0; }
-  .lrcard .lpvsec--plain + .lpvsec--plain > .card__ct { padding-top: 12px; }
-  .lrcard .lpvsec--plain + .lpvsec--plain > .card__ct:has(> .duo) { padding-top: 0; }
+  /* 24 from a block's last row to the next caption, 26 to Sources and 30 to
+     Strengths, and 18 under the last block, since 2 Dec [Tanya, Lender Figma
+     431:6321: details gap 24 (was 22), bottom 18 (was 14)]. Each block after
+     a caption-led one inherits the .sec's 12 margin, so 2 + 10 caption makes
+     the 24. Property details sat 34 under Sponsor until then: its card__ct
+     took the 12 meant for Sources & uses. */
+  .lrcard .lpvsec--plain + .lpvsec--plain > .card__ct { padding-top: 2px; }
   .lrcard .lpvsec--plain + .lpvsec--plain .duo { padding-top: 0; }
-  .lrcard .lpvsec--plain + .lpvsec--plain > .card__ct:has(> .sw) { padding-top: 24px; }
+  .lrcard .lpvsec--plain + .lpvsec--plain > .card__ct:has(> .su__grid) { padding-top: 14px; }
+  .lrcard .lpvsec--plain + .lpvsec--plain > .card__ct:has(> .sw) { padding-top: 26px; }
+  .lrcard .lpvsec--plain > .card__ct:has(> .sw) { padding-bottom: 18px; }
+  /* the rule under the summary stops at the card's 18 padding on both sides
+     [Tanya, Lender Figma 431:6321, 2 Dec: a Select/Separator inset 18],
+     where it had run edge to edge */
+  .lrcard .sumgrid + .lpvsec { border-top-color: transparent; position: relative; }
+  .lrcard .sumgrid + .lpvsec::before { content: ""; position: absolute; top: -1px; left: 18px; right: 18px; height: 1px; background: var(--brand-border-100); }
   .lrduo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
   .lrduo > .lpvsheet { margin-bottom: 0; }
   @media (max-width: 1100px) { .lrduo { grid-template-columns: 1fr; } }
@@ -9446,7 +9458,12 @@ const DEALS = [
        first — every other deal shows the map alone, which is the common
        state and the one a reader should also see. These are drawn SVG
        stand-ins rather than photographs: a real image would claim a real
-       building, and the point being demonstrated is the layout. */
+       building, and the point being demonstrated is the layout. Since 2 Dec every deal
+       a lender is sent carries one Unsplash photo too, 960 wide, as
+       <id>-1.jpg in assets/ with its slug beside it [Tanya, on Foundry's map
+       box: "add imagews from unsplash"]. The deals never sent to a lender
+       (Lakeline, Crescent, Pearl, Harborview, Magnolia) keep the map-only
+       state. Sample: no photo is the deal's real building [~]. */
     photos:PH,
     /* Loan amount and location are the shipped request's own (Austin, Texas 78701,
        $4,500,000, /loans 28 Aug). Everything below is sample, re-scaled to that
@@ -9560,6 +9577,7 @@ const DEALS = [
   },
   {
     id:"midtown", name:"Midtown Retail Permanent Debt", observed:"all",
+    photos: [{ name: "Midtown — storefronts at dusk.jpg", url: "midtown-1.jpg" }], /* Unsplash tQGi3b7d6rU */
     amt:3.1, property:"Retail-multi tenant", city:"Dallas", state:"TX", zip:"75201", addr:"2310 McKinney Ave",
     financing:"Agency (Fannie Mae)", ltv:65, status:"Quoting",
     created:"4 Aug", updated:"4 Aug", txType:"Refinance",
@@ -9586,6 +9604,7 @@ const DEALS = [
   },
   {
     id:"northside", name:"Northside Industrial Refinance", observed:"name+location",
+    photos: [{ name: "Northside — warehouse frontage.jpg", url: "northside-1.jpg" }], /* Unsplash J-MU2AJNKiI */
     amt:6.4, property:"Industrial", city:"Atlanta", state:"GA", zip:"30303", addr:"455 Northside Dr NW",
     /* Financing type is the shipped request's own — Agency (Fannie Mae) on an
        industrial refinance, which is what /loans shows [28 Aug]. */
@@ -9622,6 +9641,7 @@ const DEALS = [
   },
   {
     id:"gulf", name:"Gulf Coast Hotel Bridge Loan", observed:"name+location",
+    photos: [{ name: "Gulf Coast — courtyard and balconies.jpg", url: "gulf-1.jpg" }], /* Unsplash _dS27XGgRyQ */
     amt:8.25, property:"Hotel/motel", city:"Tampa", state:"FL", zip:"33602", addr:"915 Bayshore Blvd",
     /* Type of Financing is optional on the request form and this request left it
        unset — so the empty value is the product's, not a gap in our data. It is the
@@ -9722,6 +9742,7 @@ const DEALS = [
   },
   {
     id:"oldtown", name:"Old Town Mixed-Use Bridge", observed:false,
+    photos: [{ name: "Old Town — corner storefronts.jpg", url: "oldtown-1.jpg" }], /* Unsplash n3kh1jcbHjA */
     amt:5.4, property:"Mixed-use", city:"San Antonio", state:"TX", zip:"78205", addr:"310 E Commerce St",
     financing:"Bridge / short-term debt (<3 yrs)", ltv:68, status:"Dead",
     created:"12 Jul", updated:"28 Jul", txType:"Acquisition",
@@ -9792,6 +9813,7 @@ const DEALS = [
   },
   {
     id:"foundry", name:"Foundry Flex Industrial Purchase", observed:false,
+    photos: [{ name: "Foundry — flex building.jpg", url: "foundry-1.jpg" }], /* Unsplash fUy6kEyceUk */
     amt:5.8, property:"Industrial", city:"Charlotte", state:"NC", zip:"28202", addr:"1129 S Tryon St",
     financing:"Balance sheet debt", ltv:62, status:"Screening",
     created:"18 Aug", updated:"24 Aug", txType:"Acquisition",
@@ -12512,6 +12534,7 @@ const bq = (id, o) => Object.assign({ id, st: "new", rank: 0, pub: true, showCo:
 
 const BLOANS = [
   { id: "lakeview", name: "Lakeview Flats refinance", amt: 3.2, property: "Multifamily", city: "Austin", state: "TX", zip: "78704", addr: "2201 S Lamar Blvd",
+    photos: [{ name: "Lakeview Flats — balconies.jpg", url: "lakeview-1.jpg" }], /* Unsplash otrBpvmVmNk */
     units: 36, built: 2011, renovated: 2021, occupancy: 95, purpose: "Refinance", value: 4.9, balance: 2.6, closeBy: "15 Nov", maturity: "1 Dec",
     financing: "Agency (Fannie Mae)", noi: "$318,000", entity: "Harbor Point Lakeview LLC",
     terms: { executions: ["Fannie Mae / Freddie Mac fixed rate loan"], program: ["10-Yr"], io: "3-Year", prepay: ["Prefer stepdown (5-4-3-2-1%)"], hold: ["10 years"],
@@ -12572,6 +12595,7 @@ const BLOANS = [
       { on: "26 Sep", type: "quotes", tx: "Quote updated: Regional bank" }
     ] },
   { id: "round-rock", name: "Round Rock apartments acquisition", amt: 7.8, property: "Multifamily", city: "Round Rock", state: "TX", zip: "78664", addr: "1800 N Mays St",
+    photos: [{ name: "Round Rock — courtyard from above.jpg", url: "round-rock-1.jpg" }], /* Unsplash r1trqQmbSNs */
     units: 96, built: 2008, renovated: null, occupancy: 94, purpose: "Purchase", value: 11.2, balance: null, closeBy: "31 Oct",
     financing: "Agency (Freddie Mac)", noi: "$702,000", entity: "Harbor Point Lakeview LLC",
     stage: "Processing", created: "11 Aug", submitted: "12 Aug", updated: "22 Sep",
@@ -20662,7 +20686,13 @@ function finBody(d) {
   </div>`;
 }
 
-function sponsorSect(d) {
+/* split: the lender's page lays the ten rows out as two columns of five
+   across the card's full width, since 2 Dec [Tanya, on the Lender Figma
+   file's deal page 431:6321: "I updated layout in figma, align other screens
+   and prototype"]. The broker's Details tab keeps one column: there Sponsor
+   already sits in half of a .duo, and splitting it again would give
+   quarter-width rows. */
+function sponsorSect(d, split) {
   if (!d.sponsor) return secAdd("Sponsor", "sponsor", "+ Add sponsor");
   const sp = d.sponsor;
   if (S.secEdit === "sponsor") return fixSectE("Sponsor", "sponsor", `<div class="sedit">
@@ -20677,18 +20707,23 @@ function sponsorSect(d) {
       <div class="fld"><label for="sp_ag">Agency experience</label><input class="inp" id="sp_ag" type="text" value="${esc(sp.agency || "")}" data-se="sponsor.agency" placeholder="Prior Fannie or Freddie executions"></div>
       <div class="fld"><label for="sp_sy">Syndication</label><input class="inp" id="sp_sy" type="text" value="${esc(sp.synd || "")}" data-se="sponsor.synd" placeholder="Is the equity being syndicated"></div>
     </div>`);
-  return fixSectE("Sponsor", "sponsor", `<dl class="fkv">
-      <dt>Sponsor entity</dt><dd>${esc(sp.name) || NIL}${brTag(d, "sponsor.name")}</dd>
-      <dt>Lead principal</dt><dd>${esc(sp.lead) || NIL}${brTag(d, "sponsor.lead")}</dd>
-      <dt>Track record</dt><dd>${esc(sp.track) || NIL}</dd>
-      <dt>Combined liquidity</dt><dd class="num">${sp.liquidity ? money(sp.liquidity) : NIL}${brTag(d, "sponsor.liquidity")}</dd>
-      <dt>Combined net worth</dt><dd class="num">${sp.worth ? money(sp.worth) : NIL}${brTag(d, "sponsor.worth")}</dd>
-      <dt>Years experience</dt><dd class="num">${sp.years ?? NIL}</dd>
-      <dt>Guarantors</dt><dd>${sp.guarantors ? esc(sp.guarantors) : NIL}</dd>
-      <dt>Credit issues</dt><dd>${sp.credit ? esc(sp.credit) : NIL}${brTag(d, "sponsor.credit")}</dd>
-      <dt>Agency experience</dt><dd>${sp.agency ? esc(sp.agency) : NIL}</dd>
-      <dt>Syndication</dt><dd>${sp.synd ? esc(sp.synd) : NIL}${brTag(d, "sponsor.synd")}</dd>
-    </dl>`);
+  const rows = [
+      `<dt>Sponsor entity</dt><dd>${esc(sp.name) || NIL}${brTag(d, "sponsor.name")}</dd>`,
+      `<dt>Lead principal</dt><dd>${esc(sp.lead) || NIL}${brTag(d, "sponsor.lead")}</dd>`,
+      `<dt>Track record</dt><dd>${esc(sp.track) || NIL}</dd>`,
+      `<dt>Combined liquidity</dt><dd class="num">${sp.liquidity ? money(sp.liquidity) : NIL}${brTag(d, "sponsor.liquidity")}</dd>`,
+      `<dt>Combined net worth</dt><dd class="num">${sp.worth ? money(sp.worth) : NIL}${brTag(d, "sponsor.worth")}</dd>`,
+      `<dt>Years experience</dt><dd class="num">${sp.years ?? NIL}</dd>`,
+      `<dt>Guarantors</dt><dd>${sp.guarantors ? esc(sp.guarantors) : NIL}</dd>`,
+      `<dt>Credit issues</dt><dd>${sp.credit ? esc(sp.credit) : NIL}${brTag(d, "sponsor.credit")}</dd>`,
+      `<dt>Agency experience</dt><dd>${sp.agency ? esc(sp.agency) : NIL}</dd>`,
+      `<dt>Syndication</dt><dd>${sp.synd ? esc(sp.synd) : NIL}${brTag(d, "sponsor.synd")}</dd>`];
+  return fixSectE("Sponsor", "sponsor", split
+    ? `<div class="duo">
+        <div class="duocol"><dl class="fkv">${rows.slice(0, 5).join("")}</dl></div>
+        <div class="duocol"><dl class="fkv">${rows.slice(5).join("")}</dl></div>
+      </div>`
+    : `<dl class="fkv">${rows.join("")}</dl>`);
 }
 
 /* Section 8 of both intake forms. It was built on 26 Aug for Tony's Figma #8,
@@ -21459,12 +21494,16 @@ function lpvBody(d, o = {}) {
         <div class="duocol">${termsSect(d)}</div>
         <div class="duocol">${planSect(d)}</div>
       </div></div>`) : "",
-    d.sponsor || d.mgmt ? lpvSect("",
-      `<div class="card__ct"><div class="duo">
-        <div class="duocol">${sponsorSect(d)}</div>
-        <div class="duocol">${mgmtSect(d)}</div>
-      </div></div>`) : "",
+    /* Sponsor across the full width in two columns, then Property details,
+       then Property management on a row of its own, since 2 Dec [Tanya, the
+       Lender Figma file's 431:6321: "I updated layout in figma, align other
+       screens and prototype"]. Until then Sponsor and Property management
+       shared a .duo, with Sponsor's ten rows running beside management's
+       three. Management keeps half the width, as in Figma, where its rows
+       sit under the left column. */
+    d.sponsor ? lpvSect("", `<div class="card__ct">${sponsorSect(d, true)}</div>`) : "",
     d.pdet ? lpvSect("", `<div class="card__ct">${propSect(d)}</div>`) : "",
+    d.mgmt ? lpvSect("", `<div class="card__ct"><div class="duo"><div class="duocol">${mgmtSect(d)}</div></div></div>`) : "",
     d.su ? lpvSect("", `<div class="card__ct">${suBlock(d)}</div>`) : "",
     /* the pair's own labels carry it: Strengths and Weaknesses & mitigating
        factors are inside the block, so swSect's uppercase caption stays
@@ -21530,14 +21569,15 @@ function lpvBody(d, o = {}) {
           <div class="r">${rail}</div>
           <div class="l">${d.summary ? `<div class="ovblk"><p class="prose" style="margin:0">${esc(d.summary)}</p></div>` : ""}${dealFacts(d, true)}</div>
         </div>
-        ${/* by position in parts: 1-5 are the sheet's sections (Property
-            details is the third since 1 Dec), 7 Location, 6 Documents and
-            8 Contact. A section added to parts moves every number here. */ ""}
-        ${parts.slice(1, 6).join("")}${parts[7]}
+        ${/* by position in parts: 1-6 are the sheet's sections (Property
+            details is the third since 1 Dec, Property management the fourth
+            since 2 Dec), 8 Location, 7 Documents and 9 Contact. A section
+            added to parts moves every number here. */ ""}
+        ${parts.slice(1, 7).join("")}${parts[8]}
       </div>
       <div class="lrduo">
-        <div class="lpvsheet lrcard">${parts[6]}</div>
-        <div class="lpvsheet lrcard">${parts[8]}</div>
+        <div class="lpvsheet lrcard">${parts[7]}</div>
+        <div class="lpvsheet lrcard">${parts[9]}</div>
       </div>`;
   }
   const cards = parts.join("");
@@ -25228,9 +25268,11 @@ const LREQS = [
   { id: "round-rock", ref: "loan", by: "jordan-ellis",   on: "20 Aug", st: "interested", read: true,  saved: false, sel: false, intOn: "21 Aug",
     execs: ["Agency (Freddie Mac)", "Agency (Fannie Mae)", "Bridge / short-term debt (<3 yrs)", "FHA/HUD"] },
   { id: "peachtree",  by: "maya-okafor",    on: "19 Oct", st: "new",        read: false, saved: false, sel: false,
+    photos: [{ name: "Peachtree Flats — exterior.jpg", url: "peachtree-1.jpg" }], /* Unsplash dLDs5eDx-14 */
     name: "Peachtree Flats acquisition", property: "Multifamily", amt: 12.5, city: "Atlanta", state: "GA", txType: "Purchase", financing: ["Agency (Freddie Mac)", "Agency (Fannie Mae)", "Bridge / short-term debt (<3 yrs)"],
     summary: "Acquisition of a 140-unit garden community built in 2004, 94% occupied, with a light interior program on turnover." },
   { id: "raleigh",    by: "dev-anand",      on: "18 Oct", st: "new",        read: false, saved: false, sel: false,
+    photos: [{ name: "Raleigh — loading docks.jpg", url: "raleigh-1.jpg" }], /* Unsplash SJGC3NNOqU4 */
     name: "Raleigh distribution center purchase", property: "Industrial", amt: 18, city: "Raleigh", state: "NC", txType: "Purchase", financing: ["CMBS", "Balance sheet debt"],
     summary: "Purchase of a 210,000 sf bulk distribution building, single tenant on a lease with seven years left." },
   { id: "fortworth",  by: "omar-haddad",    on: "16 Oct", st: "new",        read: true,  saved: false, sel: false,
@@ -25249,6 +25291,19 @@ const LREQS = [
     sponsor: { name: "Trinity Workforce Housing LLC", lead: "R. Castellanos", track: "2 multifamily assets, 24 and 40 units", liquidity: 0.9, worth: 4.6, years: 6,
       guarantors: "R. Castellanos", credit: "None disclosed", agency: "None", synd: "Yes, 60% of the equity" },
     mgmt: { kind: "Third-Party", co: "Cowtown Residential Management", props: 7, units: 820 },
+    /* the rest of the broker's Details tab, 2 Dec [Tanya, on the lender's
+       Fort Worth page against the broker's Details tab: "we need to show same
+       deal detail info as in broker"]: Property details, Sources & uses and
+       Strengths & weaknesses, so the package reads as the broker's does. The
+       numbers keep the pass true: $562,000 is a 6.1% debt yield on $9.2M,
+       and 60% of the $3,317,000 equity is syndicated, as the Sponsor row
+       says. All of it is sample data, ours [~]. */
+    pdet: { maint: "Original 1984 roofs on two buildings; replacement is in the CapEx budget", env: "Phase I clear, 2025", lura: "No", small: "No", ground: "No", crime: "No", tenants: [],
+      elec: "Tenant", water: "Landlord", gas: "Landlord", cable: "Tenant", legal: "None disclosed", drivers: "Fort Worth medical district employment; workforce rents below the submarket" },
+    su: { sources: [["Senior debt", 9200000], ["Cash contributed by sponsors & KPs", 1327000], ["Cash raised via syndication", 1990000]],
+      uses: [["Purchase price", 11200000], ["CapEx", 960000], ["Lender origination fees", 92000], ["Mortgage broker fee", 92000], ["Legal fees", 65000], ["Third-party reports", 38000], ["Other closing costs", 70000]] },
+    sw: { strengths: "96 units at 91% occupied with rents 12% below the submarket, so the renovation lifts income without chasing the market: $562,000 of NOI today against $705,000 stabilized. A third-party manager with 820 units in Fort Worth runs the asset from day one.",
+      weaknesses: "82% LTV on an $11.2M price is above the 80% an agency loan usually reaches, $562,000 of NOI is a 6.1% debt yield on $9.2M, and the sponsor's largest asset so far is 40 units against 96 here. Mitigating: 60% of the equity is syndicated, and a bridge loan is named as the fallback if agency proceeds fall short." },
     /* three files, 1 Dec [Tanya, on the two rows: "show 3 documents here"]:
        the purchase contract is the third, as the deal is an acquisition */
     docs: { "Rent roll": true, "T-12 operating statement": true, "Purchase contract": true },
@@ -25260,18 +25315,22 @@ const LREQS = [
        Fort Worth [~]. */
     photos: [{ name: "Fort Worth — street corner.jpg", url: "fortworth-1.jpg" }] },
   { id: "ybor",       by: "luis-caraballo", on: "11 Oct", st: "new",        read: true,  saved: true,  sel: false,
+    photos: [{ name: "Ybor — brick frontage.jpg", url: "ybor-1.jpg" }], /* Unsplash ccpzwSZ8GWQ */
     name: "Ybor mixed-use refinance", property: "Mixed-use", amt: 6.75, city: "Tampa", state: "FL", txType: "Refinance", financing: ["Bridge / short-term debt (<3 yrs)", "Hard / private money"],
     summary: "Refinance of a 3-storey mixed-use building, ground-floor retail under office, to retire construction debt." },
   { id: "savannah",   by: "elena-vasquez",  on: "29 Sep", st: "interested", read: true,  saved: false, sel: false, intOn: "1 Oct",
+    photos: [{ name: "Savannah — brick elevation.jpg", url: "savannah-1.jpg" }], /* Unsplash gEySCQFjRdk */
     name: "Savannah garden apartments refinance", property: "Multifamily", amt: 8.6, city: "Savannah", state: "GA", txType: "Refinance", financing: ["Agency (Fannie Mae)", "Agency (Freddie Mac)", "FHA/HUD"],
     summary: "Rate-and-term refinance of a 120-unit garden asset, stabilised since 2022, owned by the sponsor for nine years." },
   /* a fourth Interested deal, 1 Dec [Tanya, on Home's Interested card with
      three rows: "shouw 4 items here"]. The card lists every Interested deal
      and has no cap, so the fourth row is a fourth deal, not a longer slice. */
   { id: "tempe",      by: "anjali-mehta",   on: "8 Oct",  st: "interested", read: true,  saved: false, sel: false, intOn: "9 Oct",
+    photos: [{ name: "Tempe — storage units.jpg", url: "tempe-1.jpg" }], /* Unsplash OpV94f2edwE */
     name: "Tempe self-storage acquisition", property: "Self-storage", amt: 5.4, city: "Tempe", state: "AZ", txType: "Purchase", financing: ["Balance sheet debt", "CMBS"],
     summary: "Acquisition of a 62,000 sf climate-controlled self-storage facility, 89% occupied, with a second phase entitled." },
   { id: "westlake",   by: "jordan-ellis",   on: "24 Sep", st: "passed",     read: true,  saved: false, sel: false, passOn: "24 Sep", why: "We are not lending on retail this year.",
+    photos: [{ name: "Westlake — centre walkway.jpg", url: "westlake-1.jpg" }], /* Unsplash NRwKfKwinfA */
     name: "Westlake retail center refinance", property: "Retail-multi tenant", amt: 2.9, city: "Austin", state: "TX", txType: "Refinance", financing: ["Permanent | fixed-rate", "CMBS", "Balance sheet debt"],
     summary: "Refinance of a 24,000 sf neighbourhood retail centre anchored by a pharmacy, 92% leased." },
   /* four more New deals, 30 Nov [Tanya: "add more rows to table to fill all
@@ -25281,15 +25340,19 @@ const LREQS = [
      "You have 4 new deals to review" (it counts unread) is unchanged. Sample
      data. */
   { id: "clt-flex",   by: "anjali-mehta",   on: "13 Oct", st: "new",        read: true,  saved: false, sel: false,
+    photos: [{ name: "Charlotte flex — exterior.jpg", url: "clt-flex-1.jpg" }], /* Unsplash 7RT2vR0mBK8 */
     name: "Charlotte flex industrial refinance", property: "Industrial", amt: 7.4, city: "Charlotte", state: "NC", txType: "Refinance", financing: ["Balance sheet debt", "CMBS", "Permanent | fixed-rate"],
     summary: "Refinance of a 96,000 sf multi-tenant flex park, 91% leased to 14 tenants, maturing bank loan." },
   { id: "orlando",    by: "marcus-webb",    on: "12 Oct", st: "new",        read: true,  saved: false, sel: false,
+    photos: [{ name: "Orlando — building and grounds.jpg", url: "orlando-1.jpg" }], /* Unsplash E8fqapcvz2Y */
     name: "Orlando garden apartments acquisition", property: "Multifamily", amt: 14.2, city: "Orlando", state: "FL", txType: "Purchase", financing: ["Agency (Freddie Mac)", "Agency (Fannie Mae)", "FHA/HUD", "Bridge / short-term debt (<3 yrs)", "Mezz debt"],
     summary: "Acquisition of a 188-unit garden community built in 1998, 93% occupied, with a value-add interior program." },
   { id: "sanantonio", by: "nina-brandt",    on: "10 Oct", st: "new",        read: true,  saved: false, sel: false,
+    photos: [{ name: "San Antonio — retail frontage.jpg", url: "sanantonio-1.jpg" }], /* Unsplash IOhBMuIi03g */
     name: "San Antonio neighborhood retail refinance", property: "Retail-multi tenant", amt: 4.1, city: "San Antonio", state: "TX", txType: "Refinance", financing: ["Permanent | fixed-rate", "CMBS"],
     summary: "Refinance of a 38,000 sf grocery-anchored strip, 95% leased, sponsor owned it for eleven years." },
   { id: "decatur",    by: "claire-boone",   on: "9 Oct",  st: "new",        read: true,  saved: false, sel: false,
+    photos: [{ name: "Decatur — street elevation.jpg", url: "decatur-1.jpg" }], /* Unsplash _5mQmqIW3rA */
     name: "Decatur mixed-use acquisition", property: "Mixed-use", amt: 5.6, city: "Decatur", state: "GA", txType: "Purchase", financing: ["Bridge / short-term debt (<3 yrs)", "Hard / private money", "Mezz debt"],
     summary: "Acquisition of a 4-storey building, ground-floor retail under 32 apartments, two blocks from the square." }
 ];
@@ -25889,7 +25952,7 @@ function lPkg(r) {
     /* a deal that reached the lender with no broker deal or loan behind it
        (the list's own sample records) carries its sections on the record;
        a loan's stay with the borrower's file, as before */
-    ...(r.ref ? {} : { terms: b.terms, plan: b.plan, sponsor: b.sponsor, mgmt: b.mgmt }),
+    ...(r.ref ? {} : { terms: b.terms, plan: b.plan, sponsor: b.sponsor, mgmt: b.mgmt, pdet: b.pdet, sw: b.sw }),
     /* a lender gets the files, never the requested-but-empty slots, which
        are the borrower's to-do list [~] */
     docs: r.ref ? {} : (b.docs || {}), files: (r.ref === "loan" ? (b.docs || []) : []).filter(x => x.name && x.st !== "requested").map(x => x.name) };
