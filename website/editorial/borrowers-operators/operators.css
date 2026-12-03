@@ -1,0 +1,119 @@
+/* Borrowers for experienced operators: a separate prototype of /borrower, 3 Dec 2026 (Tanya: "build this page as a
+   separate prototype"). Built from Chris's 3 Dec draft (trycloudflare preview, copy [C]) and Cieden's layout review the
+   same day [rec]: screening right under the hero as a ruled grid, the loan size as a scale, finance as yes / no with
+   case by case folded, and the plan section merged with How we work. Only this page loads this file; shared CSS is
+   untouched. */
+
+/* Colors are lenderprism.com's, measured 3 Dec at 1440 (Tanya: "use color, fonts and styles from the site
+   https://lenderprism.com/"). Fonts, type sizes, text greys, header, footer and buttons already matched: the live site is
+   the port of this editorial CSS. What follows sets this page's own parts to live values: the eyebrow ink #7a6040, the
+   light bronze #c2a98a and badge rule #c9b597, the hero grey #52616b, and the dark-band rule #5a6a88. The screening
+   section keeps its first colors, white band, paper first cell and --line rules (Tanya, 3 Dec: "I like the previous
+   color version on this section"); live's blue-grey band (#eef1f6, #c0cfe2) was tried and taken out. */
+.ops,.how{background:var(--white)}
+/* pretty: no one-word last line, as "place." under the screening lede (Tanya, 3 Dec: "word 'place' looks not good"). */
+/* The site sets a section lede on .section-heading>p (components.css: 16 / 1.7, --muted); these ledes sit in a
+   .lede div, which that rule never reaches, so they came out ink at 1.6. Same values here (Tanya, 3 Dec: "check if
+   you are using same font styles as on prototype [Brokers] and site"; live Home's ledes measure 16 / 27.2 muted). */
+.section-heading>.lede{max-width:520px;text-wrap:pretty;font-size:16px;line-height:1.7;color:var(--muted)}
+/* 490 breaks the screening lede after "your" and "not", so it ends on "the right place." (Tanya, 3 Dec, with a
+   screenshot: "make it like this"). Tuned to this copy in DM Sans 16: line 1 is 466 wide and 499 with "first";
+   line 2 is 485 and 513 with "the". Re-measure if the copy changes. */
+.ops .section-heading>.lede{max-width:490px}
+.section-heading>.lede p+p{margin-top:14px}
+
+/* 2 · Built for operators. Corso's grid (Tony, Slack, 3 Dec: "refer to the copy … (not the design)") drawn in this
+   site's ruled-cell language: hairline cells, serif titles, no numbers until question 341 is answered. The first
+   cell spans two rows, so a number can go into it later without changing the layout. */
+.ops-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:auto auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.ops-grid li{display:flex;flex-direction:column;gap:12px;padding:36px 36px 40px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ops-grid li:first-child{grid-row:span 2;justify-content:flex-end;background:var(--paper)}
+.ops-grid li:nth-child(4){grid-column:2}
+.ops-grid h3{font:400 30px/1.2 var(--serif)}
+.ops-grid li:first-child h3{font-size:clamp(40px,3.4vw,54px);line-height:1.08}
+.ops-grid p{font-size:16px;line-height:1.7;color:var(--muted);max-width:420px}
+/* Live eyebrow on a light band: 12 / 600 / 1.32px tracking, #7a6040. */
+.ops-grid p.eyebrow,.size-label{margin-bottom:auto;font-size:12px;line-height:1.35;font-weight:600;letter-spacing:1.32px;color:#7a6040}
+.size-label{margin-bottom:18px}
+
+/* 3 · Loan size as a scale. The segments are not to scale; the ticks carry the numbers (question 339 is open on the
+   ceiling: $75M+ financed, above $100M case by case). */
+.size{margin:0 0 56px}
+.size-bar{display:grid;grid-template-columns:1fr 1fr 3.2fr 1fr;gap:4px;margin:0;padding:0;list-style:none}
+.size-bar li{position:relative;display:flex;flex-direction:column;gap:6px}
+.size-bar .bar{height:12px;border:1px solid var(--line)}
+.size-bar .no .bar{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px)}
+.size-bar .maybe .bar{background:rgba(194,169,138,.45);border-color:#c9b597}
+.size-bar .yes .bar{background:var(--navy);border-color:var(--navy)}
+.size-bar b{font-weight:600;font-size:15px;line-height:1.4;padding-top:8px}
+.size-bar span{font-size:14px;line-height:1.4;color:var(--muted)}
+.size-bar .tick{position:absolute;top:-24px;right:-2px;transform:translateX(50%);font-size:12px;font-weight:600;font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink)}
+.size-bar .tick::after{content:"";position:absolute;left:50%;top:20px;width:1px;height:18px;background:var(--ink)}
+
+/* 4 · What we finance and what we don't: yes and no carry the weight; case by case is one open row under them, its
+   top rule the tan of the case-by-case bars (it was folded until Tanya's "ok", 3 Dec). */
+.fin{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.fin-col{padding:32px 36px 28px;background:var(--white);border:1px solid var(--line)}
+/* Top rules in the icons' green and red (Tanya, 3 Dec: "add color codding to this lines as well"). */
+.fin-col.yes{border-top:2px solid #2f6b23}
+.fin-col.no{border-top:2px solid #9b2c2c}
+.fin-col h3{display:flex;align-items:center;gap:12px;font:400 28px/1.2 var(--serif);padding-bottom:16px;border-bottom:1px solid var(--line)}
+.fin-col h3 svg{flex:0 0 22px;width:22px;height:22px;fill:none;stroke-width:1.6}
+/* Icons carry the code (Tanya, 3 Dec: "add color coding to this icons"): the port's own green and red, the green
+   badge ink (--color-site-screen-green-ink #2f6b23) and the form error (--color-site-error #9b2c2c). Rows are one
+   style, ink and regular, no rules between them, each on the pricing cards' bronze diamond (Tanya, 3 Dec: "make text
+   style here same as other items"; "remove dividers"; "add diamond icons"). */
+.fin-col.yes h3 svg{stroke:#2f6b23}
+.fin-col.no h3 svg{stroke:#9b2c2c}
+.fin-col ul,.maybe-row ul{margin:0;list-style:none}
+.fin-col ul{padding:10px 0 0}
+.fin-col li,.maybe-row li{position:relative;padding:7px 0 7px 22px;font-size:16px;line-height:1.5}
+.fin-col li::before,.maybe-row li::before{content:"";position:absolute;left:1px;top:calc(7px + .75em - 3px);width:6px;height:6px;background:var(--bronze);transform:rotate(45deg)}
+/* operators-motion.js draws the top rules: it adds .rules-drawn and a .fin-rule span per block, so the border is
+   painted only when the script runs. The span sits over the 2px border, side borders included. */
+.fin-col,.maybe-row{position:relative}
+.fin-rule{position:absolute;top:-2px;left:-1px;right:-1px;height:2px;transform-origin:left center}
+.rules-drawn :is(.fin-col,.maybe-row){border-top-color:transparent}
+.fin-col.yes .fin-rule{background:#2f6b23}
+.fin-col.no .fin-rule{background:#9b2c2c}
+.maybe-row .fin-rule{background:#c9b597}
+.maybe-row{grid-column:1/-1;background:var(--white);border:1px solid var(--line);border-top:2px solid #c9b597}
+/* The head's rule sits inside the padding, like the yes / no headings' (Tanya, 3 Dec: "make same divider style"). */
+.maybe-head{margin:0 36px;padding:22px 0 16px;border-bottom:1px solid var(--line)}
+.maybe-head h3{font:400 24px/1.25 var(--serif)}
+.maybe-head p{font-size:15px;color:var(--muted);margin-top:2px}
+.maybe-row ul{display:grid;grid-template-columns:1fr 1fr;column-gap:48px;padding:10px 36px 24px}
+.fin-note{grid-column:1/-1;font-size:14px;color:var(--muted)}
+
+/* 6 · Closing band: two buttons and the log-in line under them. */
+.final-ops .closing-actions{justify-content:center}
+.final-ops .button.ghost{background:transparent;border-color:#5a6a88;color:var(--paper)}
+.final-ops .button.ghost:hover{background:rgba(246,243,237,.1)}
+.final-ops .soon-more{margin-top:8px;font-size:15px;color:#c9cfd8}
+.final-ops .soon-more a{border-bottom:1px solid currentColor;color:var(--paper)}
+
+@media(max-width:1150px){
+  .ops-grid{grid-template-columns:1fr 1fr}
+  .ops-grid li:first-child{grid-row:auto;grid-column:1/-1}
+  .ops-grid li:nth-child(4){grid-column:auto}
+}
+@media(max-width:850px){
+  .fin{grid-template-columns:1fr}
+  .maybe-row ul{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .section-heading{gap:20px}
+  .ops-grid{grid-template-columns:1fr}
+  .ops-grid li{padding:26px 22px 28px}
+  .fin-col h3{font-size:24px}
+  .ops-grid h3{font-size:26px}
+  .fin-col{padding:24px 22px 18px}
+  .maybe-head{margin:0 22px;padding:18px 0 14px}
+  .maybe-row ul{padding:12px 22px 18px}
+  /* The scale turns into four rows, each with its own short bar, so no label is squeezed. */
+  .size-bar{grid-template-columns:1fr;gap:14px}
+  .size-bar li{display:grid;grid-template-columns:56px 1fr;column-gap:16px;align-items:start}
+  .size-bar .bar{grid-row:span 2;margin-top:6px}
+  .size-bar b{padding-top:0}
+  .size-bar .tick{display:none}
+}
