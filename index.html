@@ -410,6 +410,11 @@
   /* "Picked you" reads above the muted firm it leads: the row's one mark of
      a broker's pick (30 Oct, see renderLRequests). */
   .lrpick { color: var(--foreground); font-weight: 500; }
+  /* the deal page's user-check leads it in the list too, 3 Dec [Tanya: "should
+     we add icon here as well?", then "do recommended"]: one mark for a pick
+     on both pages. 14, not 16, on the 13px line, as the Attention row sizes
+     its glyph to 13.5 [💡 rec]. */
+  .lrpick svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
   /* the line may not widen Submitted by: unchecked it took the column from
      195 to 271 at 1440, out of the name, and 1280 began to scroll. width 0
      with min-width 100% fills the cell the other rows size, and the firm
@@ -612,6 +617,8 @@
   .lrmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px;
     font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
   .lrmeta b { color: var(--foreground); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lrmeta .lrpickby { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
+  .lrmeta .lrpickby svg { flex: none; }
   /* the deal page's cards, 30 Nov: the broker's Deal summary card, then
      Documents and Contact side by side. A section that opens a card loses the
      sheet's inner rule, which would sit 1px under the card's own border. */
@@ -686,6 +693,16 @@
   .lrcard .card__ct.doclist .docrow { --nmcol: calc(min(var(--nmmax, 160px), 400px) + 6px); }
   .lrcard .card__ct.doclist .docrow:not(.docrow--pend) > .docrow__nm { flex: 0 1 var(--nmcol); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lrcard .card__ct.doclist .docrow > .docrow__note { flex: 1 0 auto; white-space: nowrap; }
+  /* Laid out as the lender's own documents (.mktdoc, Account › Documents),
+     3 Dec [Tanya: "should we align format and layout with this?", then
+     "yes"]: the name fills and cuts first, "Uploaded <day> · type · size"
+     sits right against the download, a 15px glyph, 46 tall. That retires the
+     name column above (24 from the longest name, 30 Nov): with the details
+     on the right a long name ends in an ellipsis before it reaches them. */
+  .lrcard .card__ct.doclist .docrow { min-height: 46px; padding: 6px 4px 6px 12px; }
+  .lrcard .card__ct.doclist .docrow:not(.docrow--pend) > .docrow__nm { flex: 1 1 auto; }
+  .lrcard .card__ct.doclist .docrow > .docrow__note { flex: none; margin-left: auto; }
+  .lrcard .card__ct.doclist .docrow__ic > svg { width: 15px; height: 15px; }
   /* The stack, with Message beside the name, since 2 Dec [Tanya, on a
      drawing of it and then on six cases of it in the artifact "Contact Card
      Stack": "make artifact with this loayout for contact, for all cases",
@@ -4122,6 +4139,24 @@
   @keyframes dzfill { from { width: 0; } to { width: 100%; } }
   @media (prefers-reduced-motion: reduce) { .dzbar { animation: none; width: 100%; } }
   .ovblk { padding-top: 0; margin-bottom: 14px; }
+  /* the lender's PDF preview on the photo viewer's scrim (lDocPrev) */
+  .lbov.lpdf { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; }
+  .lpdf__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; background: #0F172A; color: #fff; }
+  .lpdf__t { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .lpdf__t > div { display: flex; flex-direction: column; min-width: 0; }
+  .lpdf__t b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lpdf__t span { font-size: 12px; color: rgba(255, 255, 255, .7); }
+  .lpdf__a { display: flex; align-items: center; gap: 8px; flex: none; }
+  .lpdf__x { width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+  .lpdf__x:hover { background: rgba(255, 255, 255, .12); }
+  .lpdf__pages { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; }
+  .lpdf__pg { width: min(680px, 100%); aspect-ratio: 8.5 / 11; flex: none; background: #fff; border-radius: 2px; box-shadow: 0 2px 12px rgba(0, 0, 0, .3); padding: 56px 64px; display: flex; flex-direction: column; gap: 12px; }
+  .lpdf__pg b { font-size: 18px; color: #0F172A; margin-bottom: 12px; }
+  .lpdf__pg i { display: block; height: 8px; border-radius: 4px; background: #E2E8F0; }
+  .lpdf__br { height: 8px; }
+  /* a PDF's name is its preview button: the name's own type, no button chrome */
+  .docrow__nm.lrprev { background: none; border: 0; padding: 0; font: inherit; font-weight: 500; color: inherit; text-align: left; cursor: pointer; }
+  .docrow__nm.lrprev:hover { text-decoration: underline; text-underline-offset: 3px; }
   .lbov { position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, .82); display: flex; align-items: center; justify-content: center; gap: 18px; padding: 32px; }
   .lbfig { margin: 0; max-width: min(1040px, 86vw); text-align: center; }
   .lbfig img { max-width: 100%; max-height: 78vh; border-radius: var(--radius-md); display: block; margin: 0 auto; }
@@ -21345,9 +21380,13 @@ function lpvSect(title, body, note) {
    missing rent roll already told them; and three placeholder rows make a thin
    deal read worse than it is. [~]
 
-   The broker's own provenance column does not cross over either: [T · 28 Aug]
-   uploading is "both the borrower and the broker", and which of the two
-   supplied a file is the broker's business, not a fact about the deal. */
+   Tony said uploading is "both the borrower and the broker" [T, 28 Aug].
+   Who of the two supplied a file was kept off this page from 21 Sep as the
+   broker's business; that was our reading [~], not his, and question 81
+   argues the other way (a PFS the borrower supplied and one the broker
+   typed up are not the same evidence). Sheet 04.4 asks for "uploaded by";
+   it was drawn by role on 3 Dec and removed the same hour [Tanya: "remove
+   uploaded by info"], so the row carries the day, type and size only. */
 /* What the row says about a file, in place of its name. The name was the slot
    name with ".pdf" on the end, so "Executive summary" was followed by
    "Executive summary.pdf" and the line said one thing twice. Type and size are
@@ -21371,7 +21410,36 @@ const fileMeta = (name, seed) => {
    stop of every line. Its green was --color-success besides, which is a fact
    about the broker having finished rather than about the deal, and a read-only
    page has no completion state to report. */
-function lpvDocs(d, lender) {
+/* the day a file came in, 3 Dec [lender tracker 04.4, "uploaded date";
+   Tanya: "check requirements for deals documents", then "yes"]. Sample: a
+   day or three before the deal reached the lender, hashed off the name so it
+   holds between renders [~]. "Uploaded by" stays off: which of borrower or
+   broker supplied a file is the broker's business [T, 28 Aug]. */
+const MON_ABBR = Object.keys(MONTH_N);
+function docDay(on, seed) {
+  if (!on || !/^\d+ [A-Z][a-z]{2}$/.test(on)) return "";
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  const [dd, mm] = on.split(" ");
+  let day = +dd - (h % 4), m = MONTH_N[mm];
+  if (day < 1) { m = m === 1 ? 12 : m - 1; day += 28; }
+  return `${day} ${MON_ABBR[m - 1]}`;
+}
+/* PDFs open in place [sheet 04.4, "Preview PDF in place"]: the name is the
+   button, the arrow still downloads. Other types only download, as a
+   browser cannot show a spreadsheet [~]. */
+const isPdf = f => /\.pdf$/i.test(String(f));
+/* The file's type rides on its name, as on the lender's own documents
+   ("Purchase contract.pdf", Account › Documents), 3 Dec [Tanya: "show
+   format near name, like here"]: a slot label gets its file's extension,
+   a name that already has one keeps it. The details then say day and size
+   only. */
+const docNm = (label, file) => /\.[a-z0-9]{2,4}$/i.test(label) ? label : `${label}.${(String(file).split(".").pop() || "").toLowerCase()}`;
+const docSize = (file, seed) => fileMeta(file, seed).split(" &middot; ").pop();
+/* "Uploaded 16 Oct": the day only. Who uploaded it was shown by role for
+   an hour on 3 Dec and taken off [Tanya: "remove uploaded by info"]. */
+const docUp = (on, seed) => docDay(on, seed) ? `Uploaded ${docDay(on, seed)}` : "";
+function lpvDocs(d, lender, on) {
   /* An icon button, the file's own .rowkebab idiom with a data-tip caption
      [Tanya, 21 Sep]. The word was the widest thing on the row and it repeated
      down every line saying what the arrow says once; a list of files whose
@@ -21383,11 +21451,12 @@ function lpvDocs(d, lender) {
      other document row in the product does (.docrow__ic: the broker's
      Documents tab, the borrower's wizard) [Tanya, 30 Nov: "align layout with
      this", "go"]. The broker's Lender preview keeps its rows as they were. */
-  const row = (label, file, seed) => `<div class="docrow">
+  const row = (label, file, seed, nm = docNm(label, file)) => `<div class="docrow">
           ${lender ? `<span class="docrow__ic">${DOCIC}</span>` : ""}
-          <span class="docrow__nm"${lender ? ` data-full="${esc(label)}"` : ""}>${esc(label)}</span>
-          <span class="docrow__note">${fileMeta(file, seed)}</span>
-          <button class="rowkebab" type="button" data-tip="Download" aria-label="Download ${esc(label)}" data-inert="Download is wired to the existing upload endpoint.">${DLIC}</button>
+          ${lender && isPdf(file) ? `<button type="button" class="docrow__nm lrprev" data-full="${esc(nm)}" data-lprev="${esc(nm)}" data-lprevf="${esc(file)}" data-lpreven="${docUp(on, seed) ? docUp(on, seed) + " \u00b7 " : ""}${esc(docSize(file, seed))}" data-tip="Preview">${esc(nm)}</button>`
+            : `<span class="docrow__nm"${lender ? ` data-full="${esc(nm)}"` : ""}>${esc(nm)}</span>`}
+          <span class="docrow__note">${docUp(on, seed) ? `${docUp(on, seed)} &middot; ` : ""}${docSize(file, seed)}</span>
+          <button class="rowkebab" type="button" data-tip="Download" aria-label="Download ${esc(nm)}" data-inert="Download is wired to the existing upload endpoint.">${DLIC}</button>
         </div>`;
   const rows = Object.entries(d.docs || {}).filter(([, have]) => have)
     .map(([k]) => row(k, docFile(d, k), k)).join("");
@@ -21501,7 +21570,7 @@ function lpvBody(d, o = {}) {
        And the card goes altogether when there is nothing in it, which is the
        rule every other section on this page already follows. */
     o.lender
-      ? lpvSect("Documents", dc.have ? lpvDocs(d, true)
+      ? lpvSect("Documents", dc.have ? lpvDocs(d, true, o.on)
           /* Prism Empty/Page, Size=sm, no actions [Tanya, 30 Nov: "use empty
              state from library"]: the lender cannot fill this card, so it
              states the fact and says what would change it */
@@ -21521,7 +21590,12 @@ function lpvBody(d, o = {}) {
        photo with no address on its record, and the section drew the
        schematic placeholder the width of the page [~] */
     hasPhotos(d) && d.addr ? lpvSect("Location", `<div class="card__ct">${mapBox(d, "mapbox--wide")}</div>`) : "",
-    lpvSect("Contact", o.contact, o.contactNote)
+    /* Message sits in the card's header again, as Download all does on
+       Documents beside it, 3 Dec [Tanya: "put message cta to card header,
+       like here"]. 2 Dec had moved it into the broker's band. One button for
+       the card, not one per person, so a second contact on the deal does not
+       raise who it writes to [~]. */
+    lpvSect("Contact", o.contact, o.contactNote || `<button class="btn btn--outline btn--sm lrmsg" type="button" disabled data-tip="Messages is coming soon">${BIC.msg}Message</button>`)
   ];
   /* No tabs and no section links on this page [Tanya, 1 Dec: "should we
      reuse tabls as in broker?"]. A lender reads the package once and
@@ -25970,7 +26044,7 @@ function lSubmitterCard(r, d) {
   const av = s.photo ? `<img class="bav__img" src="${esc(s.photo)}" alt="" loading="lazy">` : esc(s.nm.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase());
   return `<div class="card__ct lrsub bbroker">
       <div class="lrsub__p">
-        <div class="lrsub__top"><div class="bid"><span class="bav bav--md">${av}</span><div><b>${esc(s.nm)}</b><span>Broker · ${esc(s.co)} · ${esc(s.place)}</span></div></div>${`<button class="btn btn--outline btn--sm lrmsg" type="button" disabled data-tip="Messages is coming soon">${BIC.msg}Message</button>`}</div>
+        <div class="lrsub__top"><div class="bid"><span class="bav bav--md">${av}</span><div><b>${esc(s.nm)}</b><span>Broker · ${esc(s.co)} · ${esc(s.place)}</span></div></div></div>
         ${s.about ? `<p class="bhint bclamp lrsub__bio">${esc(s.about)}</p>` : ""}
         <div class="crows">${row(IC.mail, "Email", s.email, true)}${s.phone ? row(IC.phone, "Phone", s.phone, true) : ""}</div>
       </div>
@@ -26018,6 +26092,26 @@ function lSeq(r) {
    the selection, which shares one answer. Off the request page it names
    what it passes, because the row is behind the scrim. A pass is still
    reversible, so the 5 s Undo stays after it. [💡 rec] */
+/* The PDF preview, 3 Dec [sheet 04.4; Tanya, "yes"]. The deal's photo
+   viewer's scrim (.lbov) with a bar on top: the file, its type, size and
+   day, Download, and the close. The pages scroll under it. They are drawn
+   blank with ruled lines: the prototype holds no real PDFs [~]. Scrim, the
+   x and Escape close it. */
+function lDocPrev() {
+  const p = S.lprev;
+  if (!p) return "";
+  /* paragraphs of ruled lines, the last line of each short; 0 is a paragraph break */
+  const LINES = [100, 97, 99, 94, 68, 0, 100, 96, 98, 100, 95, 42, 0, 99, 100, 93, 97, 76, 0, 100, 98, 55];
+  const pg = n => `<div class="lpdf__pg"><b>${esc(p.label)}</b>${LINES.slice(0, n).map(w => w ? `<i style="width:${w}%"></i>` : `<span class="lpdf__br"></span>`).join("")}</div>`;
+  return `<div class="lbov lpdf" data-lprevscrim role="dialog" aria-modal="true" aria-label="Preview of ${esc(p.label)}">
+      <div class="lpdf__bar">
+        <div class="lpdf__t">${DOCIC}<div><b>${esc(p.label)}</b><span>${p.meta}</span></div></div>
+        <div class="lpdf__a"><button class="btn btn--outline btn--sm" type="button" data-inert="Download is wired to the existing upload endpoint.">${DLIC}Download</button>
+          <button type="button" class="lpdf__x" data-lprevx aria-label="Close preview">\u00d7</button></div>
+      </div>
+      <div class="lpdf__pages" data-lprevscrim>${pg(22)}${pg(19)}${pg(12)}</div>
+    </div>`;
+}
 function lPassDlg() {
   const bulk = S.lrOther === "bulk", r = !bulk && S.lrOther && LREQS.find(x => x.id === S.lrOther);
   if (!bulk && !r) return "";
@@ -26084,9 +26178,15 @@ function renderLReq() {
      the move the Deals row made on 30 Oct. City and state only, no zip, as
      Tony asked for on Home [T, Figma 6 Nov]; the zip stays in the deal's
      details. [💡 rec] */
+  /* "Picked by" is its own item since 3 Dec, with Lucide user-check, in
+     foreground ink [Tanya: "I don't like 2 badges near each other, what the
+     alternative?", then "do recommended"; "apply to riverside and
+     prototype"]. The sheet's "Hand-selected by LenderPrism" badge (03.3) was
+     tried beside the status and refused: two pills read as two statuses.
+     The icon sets it apart from the grey facts without a pill [💡 rec]. */
   const facts = [money(d.amt), esc(d.property), esc(d.txType), esc(locLabel(d))].filter(Boolean);
-  const meta = `<div class="lrmeta"><span><b>${facts[0]}</b>${facts.length > 1 ? " · " + facts.slice(1).join(" · ") : ""}</span><span>Received ${esc(r.on)}${r.sel
-    ? ` · Picked by ${esc(sub.nm)}` : ""}</span></div>`;
+  const meta = `<div class="lrmeta"><span><b>${facts[0]}</b>${facts.length > 1 ? " · " + facts.slice(1).join(" · ") : ""}</span><span>Received ${esc(r.on)}</span>${r.sel
+    ? `<span class="lrpickby">${LPICKBY}Picked by ${esc(sub.nm)}</span>` : ""}</div>`;
   const bar = `<div class="crumb lrcrumb"><a href="#/requests">Deals</a></div>
     <div class="head lrhead">
       <div class="lrhead__tx"><h1>${esc(d.name)} <span class="badge ${stt}">${stl}</span></h1>${meta}</div>
@@ -26153,7 +26253,7 @@ function renderLReq() {
         <div class="mdl__ft"><button class="btn btn--outline" type="button" data-lrqx>Cancel</button><button class="btn" type="button" data-lrqsend disabled>Send to ${esc(sub.first)}</button></div>
       </div>
     </div>` : "";
-  return `${bar}${note}${lpvBody(d, { lender: true, contact: lSubmitterCard(r, d) })}${other}${wd}${qd}`;
+  return `${bar}${note}${lpvBody(d, { lender: true, contact: lSubmitterCard(r, d), on: r.on })}${other}${wd}${qd}${lDocPrev()}`;
 }
 /* Cancel and Escape on the question dialog: focus goes back to the button
    that opened it */
@@ -26519,7 +26619,8 @@ function renderLHome() {
    filters to, since every deal on the page is matched to the lender's
    parameters [~]. */
 const LSLIDERS = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>`;
-const lPick = (nm, label) => `<span class="lrpick" data-tip="${esc(nm)} picked you for this deal">${label}</span>`;
+const LPICKBY = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>`;
+const lPick = (nm, label) => `<span class="lrpick" data-tip="${esc(nm)} picked you for this deal">${LPICKBY}${label}</span>`;
 function renderLRequests() {
   const all = lreqsNow(), rows = visibleLReqs();
   const n = v => all.filter(r => lInView(r, v)).length;
@@ -31431,8 +31532,12 @@ function renderHelp() {
           <div class="fld${tried && !h.subject ? " err" : ""}"><label>About <span class="req">*</span></label>
             <div class="fld__sel">${selCtl("hf:subject", HELP_SUBJECTS.map(v => ({ v, label: v })), h.subject, "About", "Pick a topic")}</div>
             ${tried && !h.subject ? `<div class="errmsg">Pick what it is about.</div>` : ""}</div>
-          <div class="fld"><label>${isL() ? "Request" : "Deal"} <span class="opt">(optional)</span></label>
-            <div class="fld__sel">${selCtl("hf:deal", (h.deal ? [{ v: "", label: "\u2014" }] : []).concat(deals.map(d => ({ v: d.id, label: d.name }))), h.deal, isL() ? "Request" : "Deal", isL() ? "Not about a specific request" : "Not about a specific deal")}</div></div>
+          <div class="fld"><label>Deal <span class="opt">(optional)</span></label>
+            ${/* "Deal" for the lender too since 3 Dec: the lender side says deals
+                  since Tony's rename (Requests became Deals, 30 Nov), and the
+                  Help frames drawn in the Lender file that day read Deal [Tanya:
+                  "where is this screen in figma?", then "yes"]. */""}
+            <div class="fld__sel">${selCtl("hf:deal", (h.deal ? [{ v: "", label: "\u2014" }] : []).concat(deals.map(d => ({ v: d.id, label: d.name }))), h.deal, "Deal", "Not about a specific deal")}</div></div>
         </div>
         <div class="fld${tried && !h.msg.trim() ? " err" : ""}"><label for="hf_msg">Message <span class="req">*</span></label>
           <textarea class="inp" id="hf_msg" data-hf="msg" rows="6" placeholder="What happened, and what you expected.">${esc(h.msg)}</textarea>
@@ -33946,6 +34051,8 @@ function route() {
   S.lb = null;
   render();
 }
+/* a preview belongs to the page it opened on (lDocPrev) */
+window.addEventListener("hashchange", () => { S.lprev = null; });
 window.addEventListener("hashchange", route);
 
 /* icon-button tooltips: [data-tip] anywhere. One fixed element so table
@@ -34116,6 +34223,8 @@ syncNavWidth();
 /* ---------- clicks ---------- */
 document.addEventListener("click", e => {
   const t = e.target;
+  /* the PDF preview closes first: the x, or the scrim around the pages (lDocPrev) */
+  if (S.lprev && (t.closest("[data-lprevx]") || (t.matches && t.matches("[data-lprevscrim]")))) { S.lprev = null; render(); return; }
   /* The 404's first exit. history.back() rather than a hash, because the whole
      complaint in the platform audit is that the shipped page leaves the back
      button as the ONLY recovery — the fix is to put it on the screen beside a
@@ -35065,6 +35174,8 @@ document.addEventListener("click", e => {
 
   /* ---- Requests, lender, 19 Oct [03.1, 03.4] ---- */
   const lvw = t.closest("[data-lview]");
+  const lpv = t.closest("[data-lprev]");
+  if (lpv) { S.lprev = { label: lpv.dataset.lprev, meta: lpv.dataset.lpreven }; render(); return; }
   if (lvw) { S.lview = lvw.dataset.lview; S.lpg = 1; S.open = null; S.lpicked.clear(); render(); return; }
   const lpgb = t.closest("[data-lpg]");
   if (lpgb && !lpgb.disabled) {
@@ -37647,6 +37758,7 @@ document.addEventListener("keydown", e => {
      one inconsistency for a worse one. Same fall-through order as data-upx, so
      the key and the x close the same layer. */
   if (e.key === "Escape") {
+    if (S.lprev) { S.lprev = null; render(); return; }
     if (S.up) { S.up = null; render(); return; }
     if (S.gate8) { S.gate8 = false; render(); return; }
     if (S.res0) { S.res0 = null; render(); return; }
