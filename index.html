@@ -729,8 +729,9 @@
   /* Email and Phone on one line, 16 apart, as Tanya redrew Lender Figma
      432:7773 and 487:8243 on 3 Dec ["use this layout in figma and
      prototype"]. They wrap to two lines, 4 apart, when the card is too
-     narrow for both. */
-  .lrsub.bbroker .crows { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+     narrow for both. Back to two rows, Phone 4 under Email, later on 3 Dec
+     [Tanya: "put phone below the email as before figma and prototype"]. */
+  .lrsub.bbroker .crows { margin-top: 14px; display: grid; gap: 4px; }
   /* 12 under a bio, the card's own gap, with no extra 2 [Tanya, 3 Dec, on
      Lender Figma's reach frame: "remove 2 px top padding"]. The bio's 4 below
      collapses into it. Under the name row it stays 14. */
@@ -750,13 +751,6 @@
   .lrsub__top > .lrmsg { flex: none; }
   /* the role line wraps balanced, so "Houston, / TX" cannot happen */
   .lrsub .bid > div > span { text-wrap: balance; }
-  /* the rule between people is the deal card's section rule (.lpvsec,
-     --brand-border-100), not --border [Tanya, 2 Dec, on the two rules side
-     by side: "make divider lighter colot, like here"] */
-  .lrsub__p + .lrsub__p { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--brand-border-100); }
-  /* the caption over the other contacts, Lender Figma 604:15471 (3 Dec):
-     Body/sm-medium in foreground, 14 above the name row */
-  .lrsub__cap { margin: 0 0 14px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--foreground); }
   /* the bio's line is capped at 500 [Tanya, 2 Dec: "limit text width here to
      560 px", then "change to 500px"]: in a 607 card it ran the full width
      and left two words alone on the second line */
@@ -3559,7 +3553,7 @@
     width: 24px; height: 24px; margin-left: 4px; padding: 0; border: 0; border-radius: var(--radius-sm);
     background: none; cursor: pointer; color: var(--muted-foreground); }
   .zipbtn:hover, .zipbtn:focus-visible { color: var(--primary); background: var(--muted); }
-  /* an icon button with no label says what it does on hover — the .ctrm rule.
+  /* an icon button with no label says what it does on hover.
      Anchored above-right so the tip never covers the count it belongs to. */
   .zipbtn .tt { bottom: calc(100% + 6px); right: -4px; padding: 6px 9px; font-size: 12px; line-height: 1.35; white-space: nowrap; }
   .zipbtn:hover .tt, .zipbtn:focus-visible .tt { opacity: 1; visibility: visible; }
@@ -5687,33 +5681,14 @@
   .errmsg { font-size: 12px; color: var(--destructive); margin-top: 5px; }
   .chleft { font-size: 12px; color: var(--muted-foreground); margin-top: 5px; }
   /* Contacts. The profile line is the read-only "lenders will reach you at"
-     the improvement plan asked for; the rows under it are the per-deal override
-     it said to build only once multi-broker teams turned out to exist. */
+     the improvement plan asked for. The per-deal rows that sat under it went
+     on 3 Dec (question 338; see the form's ctCard). */
   .youline { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 14px; }
   .youline .dt { color: var(--muted-foreground); font-size: 13px; }
   /* the link rides the same line as the details it edits — the sentence that
      used to sit under it explaining where they come from is in the header
      tooltip now, and a link is an action, not prose */
   .youline .uselink { margin-left: 2px; }
-  .ctsep { height: 1px; background: var(--border); margin: 16px 0; }
-  /* 2×2, not one row of four: "Transaction manager" wraps inside a quarter of
-     this column and takes the row's baseline with it. The remove button is
-     placed explicitly at row 1 / column 3, which is also what pushes the third
-     and fourth fields onto the second line. Fields drop their own margin —
-     the grid gap and the row rule carry the spacing. */
-  .ctrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px; gap: 12px; align-items: end; }
-  .ctrow .fld { margin-bottom: 0; }
-  .ctrow .ctrm { grid-row: 1; grid-column: 3; }
-  .ctrow + .ctrow { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
-  .ctrm { position: relative; height: 36px; border: 0; background: none; cursor: pointer; color: var(--muted-foreground); font-size: 17px; line-height: 1; padding: 0; }
-  .ctrm:hover { color: var(--destructive); }
-  /* an icon button with no label says what it does on hover. Anchored above and
-     right so it never covers the field the pointer just left, and nowrap because
-     a two-line label on a 24px control reads as a panel, not a tip. */
-  .ctrm .tt { bottom: calc(100% + 6px); right: -4px; padding: 6px 9px; font-size: 12px; line-height: 1.35; white-space: nowrap; color: var(--foreground); }
-  .ctrm:hover .tt, .ctrm:focus-visible .tt { opacity: 1; visibility: visible; }
-  @media (max-width: 640px) { .ctrow { grid-template-columns: minmax(0, 1fr) 24px; } }
-  .ctadd { margin-top: 12px; }
   .mpv .big { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .mpv .sub { font-size: 12.5px; color: var(--muted-foreground); margin-top: 2px; }
   .mpv .bands { display: flex; gap: 12px; margin-top: 10px; font-size: 12.5px; }
@@ -9405,9 +9380,6 @@ const ME = {
   get email() { return prof().email; },
   get phone() { return prof().mobile || prof().office; }
 };
-/* Who else works a deal. Not free text: these are the words that route work,
-   and a lender reading "transaction manager" knows who they have reached. [~] */
-const CONTACT_ROLES = ["Assistant", "Transaction manager", "Analyst", "Co-broker", "Other"];
 
 /* Sample deal photos [~]. Real photographs (Anna, 8 Sep) replacing the
    drawn SVG stand-ins that shipped 28 Aug; the stand-in rationale — an
@@ -9435,8 +9407,6 @@ const DEALS = [
     amt:4.5, property:"Multifamily", city:"Austin", state:"TX", zip:"78701", addr:"1804 Riverside Dr",
     financing:"Agency (Fannie Mae)", ltv:70, status:"Outreach",
     created:"4 Aug", updated:"4 Aug", txType:"Acquisition",
-    /* one seeded contact so the deal page has the case to show — sample [~] */
-    contacts:[{ name:"Dana Reyes", role:"Transaction Manager", email:"dana@sandboxcapital.com", phone:"(602) 555-0148" }],
     /* Riverside is the one deal seeded with photos [~], so the rail's
        photo-above-map arrangement is visible without uploading anything
        first — every other deal shows the map alone, which is the common
@@ -13484,15 +13454,10 @@ function selCtl(key, opts, cur, label, ph, withLbl, q) {
     </div>` : ""}`;
 }
 
-/* contacts is the only list the draft carries, so its controls address a path
-   (contacts.0.email) where every other field is a bare key. One setter keeps
-   the text inputs and the role select on the same write path. */
-function setDraft(path, v) {
-  const p = path.split(".");
-  if (p.length === 1) { S.draft[path] = v; return; }
-  const row = S.draft[p[0]][Number(p[1])];
-  if (row) row[p[2]] = v;
-}
+/* One setter keeps the text inputs and the selects on the same write path.
+   Every draft field is a bare key since the contact rows went (3 Dec); they
+   were the only list, addressed as contacts.0.email. */
+function setDraft(path, v) { S.draft[path] = v; }
 
 /* One place a deal's status changes, 16 Sep. There were three writers and the
    screen-14 trigger sat on exactly one of them — the select, which serves the
@@ -14420,11 +14385,10 @@ function initDraft() {
         files: (d.files || []).slice(), photos: (d.photos || []).slice(),
         addr: d.addr || "", units: d.units != null ? String(d.units) : "", sf: d.sf != null ? String(d.sf) : "",
         built: d.built != null ? String(d.built) : "", occupancy: d.occupancy != null ? String(d.occupancy) : "",
-        contacts: (d.contacts || []).map(c => ({ ...c })),
         summary: d.summary || "", docs: { ...d.docs } }
     : { name: "", amt: "", property: "", financing: "", txType: "Acquisition", city: "", state: "", zip: "",
         price: "", underContract: "", closeDate: "", propValue: "", balance: "", projCost: "", shovel: "", files: [],
-        addr: "", units: "", sf: "", built: "", occupancy: "", photos: [], contacts: [],
+        addr: "", units: "", sf: "", built: "", occupancy: "", photos: [],
         summary: "", docs: {} };
   S.formTried = false; S.formWarned = false;
 }
@@ -14697,51 +14661,22 @@ function renderDealForm() {
       </div>
     </div>`;
 
-  /* Contacts. Two things at once: the read-only profile line the form has never
-     shown, and the per-deal addition it has never allowed. The line matters —
-     without it an added contact reads as a replacement for the broker rather
-     than an extra, which is exactly what "the form never asks again" promises
-     it is not. Optional, never gated: a deal with no assistant is the norm.
-     [💡 rec] ours, not raised with Tony. */
-  /* no empty option: an unset role draws selCtl's greyed placeholder, the same
-     unset state Property type has, rather than a pickable row reading "Select…" */
-  const roleOpts = CONTACT_ROLES.map(v => ({ v, label: v }));
-  const started = c => Boolean(c.name.trim() || c.role || c.email.trim() || c.phone.trim());
-  const ctThin = S.formTried && d.contacts.some(c => started(c) && !(c.name.trim() && c.email.trim()));
+  /* Contacts: the read-only profile line, "Lenders reach you at". Until 3 Dec
+     the card also took the other people working the deal ("Also working this
+     deal": name, role, email and phone per person, + Add a contact), our idea
+     [💡 rec] that LEN-223 put in the product on 12 Nov. Removed on Tony's
+     answer to question 338, Figma comment on Lender 487:8243, 3 Dec: "I think
+     I wanted it because sometimes people have team members working a deal
+     together and we need to add team members. But, we really don't need that.
+     So, you can remove it." */
   const ctCard = `
     <div class="card" style="margin-bottom:16px">
-      <div class="card__hd"><div class="hd__grp"><h2>Contacts</h2><button type="button" class="infoq" aria-label="Who lenders can reach about this deal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg><span class="tt" role="tooltip">Who a lender can reach about this deal.<br><b>You</b> — name, email and phone come from your profile, so the form never asks for them again.<br><b>Anyone else</b> — an assistant, transaction manager or co-broker a lender can reach without going through you.<br>A name and an email are the minimum: without both, a contact is on the deal but nobody can act on it.</span></button></div></div>
+      <div class="card__hd"><div class="hd__grp"><h2>Contacts</h2><button type="button" class="infoq" aria-label="Who lenders can reach about this deal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg><span class="tt" role="tooltip">Who a lender can reach about this deal: you. Your name, email and phone come from your profile, so the form never asks for them again.</span></button></div></div>
       <div class="card__ct">
         <div class="fld">
           <label>Lenders reach you at</label>
           <div class="youline"><span>${esc(ME.name)}</span><span class="dt">${esc(ME.email)} · ${esc(ME.phone)}</span>
             <a class="uselink" href="#/profile">Edit in profile</a></div>
-        </div>
-        <div class="ctsep"></div>
-        <div class="fld">
-          <label>Also working this deal</label>
-          ${d.contacts.length ? d.contacts.map((c, i) => `
-            <div class="ctrow">
-              <div class="fld">
-                <label for="f_ct${i}n">Full name</label>
-                <input class="inp" id="f_ct${i}n" data-df="contacts.${i}.name" autocomplete="off" value="${esc(c.name)}" placeholder="Alex Moreno">
-              </div>
-              <div class="fld">
-                <label>Role</label>
-                <div class="fld__sel">${selCtl("nd:contacts." + i + ".role", roleOpts, c.role, "Role")}</div>
-              </div>
-              <div class="fld">
-                <label for="f_ct${i}e">Email</label>
-                <input class="inp" id="f_ct${i}e" data-df="contacts.${i}.email" autocomplete="off" value="${esc(c.email)}" placeholder="alex@sandboxcapital.com">
-              </div>
-              <div class="fld">
-                <label for="f_ct${i}p">Phone</label>
-                <input class="inp" id="f_ct${i}p" data-df="contacts.${i}.phone" autocomplete="off" value="${esc(c.phone)}" placeholder="(602) 555-0192">
-              </div>
-              <button type="button" class="ctrm" data-ctrm="${i}" aria-label="Remove ${esc(c.name.trim() || "contact " + (i + 1))}">×<span class="tt" role="tooltip">Remove ${esc(c.name.trim() || "this contact")}</span></button>
-            </div>`).join("") : ""}
-          <button type="button" class="btn btn--outline btn--sm ctadd" data-ctadd>+ Add a contact</button>
-          ${ctThin ? `<div class="errmsg">A name and an email are what a lender needs to reach someone. A contact without both is still saved, but nobody can act on it.</div>` : ""}
         </div>
       </div>
     </div>`;
@@ -16966,8 +16901,7 @@ function acceptOpp(o) {
     propValue: o.propValue || null, balance: o.balance || null, projCost: null, shovel: "",
     summary: o.summary, docs: {}, files: [],
     addr: "", units: o.units || null, sf: o.sf || null, built: o.built || null,
-    occupancy: o.occupancy != null ? o.occupancy : null, photos: [],
-    contacts: [{ name: b.name || "", role: "Borrower", email: b.email || "", phone: b.phone || "" }] };
+    occupancy: o.occupancy != null ? o.occupancy : null, photos: [] };
   if (o.req) dealFromReq(deal, o, now); else chkDocs(deal);
   DEALS.push(deal);
   S.status[id] = "Leads";
@@ -17050,7 +16984,6 @@ function dealFromReq(dl, o, now) {
   if (r.su) dl.su = { sources: r.su.sources.map(x => x.slice()), uses: r.su.uses.map(x => x.slice()) };
   /* the request's optional terms card, in the deal's own shape (bTermsOf) */
   if (r.terms) dl.terms = JSON.parse(JSON.stringify(r.terms));
-  (r.coSponsors || []).forEach(c => dl.contacts.push({ name: c.name || "", role: "Co-sponsor", email: c.email || "", phone: "" }));
   /* the borrower is on the platform already - they sent the request */
   dl.bor = { name: b.name || "", email: b.email || "", st: "accepted", since: now };
   /* the deal's slots are the request's own checklist, so a file files under
@@ -25980,14 +25913,14 @@ function lSubmitter(r) {
 /* 04.5. The borrower's advisor card rows (.crow with a copy button), since
    the job is the same: reach a broker outside the product. Role reads Broker
    for everyone, because every submitter is one (lexicon fact 2). Message is
-   drawn and disabled until Messages ships [sheet]. The deal's other
-   contacts follow, as on the preview. Shown in full before Interested, as
+   drawn and disabled until Messages ships [sheet]. The broker is the only
+   person on it since 3 Dec: the deal's other contacts ("Also working this
+   deal") went with the form's section, question 338 [T]. Shown in full before Interested, as
    the product does today; question 233 asks whether that should change. */
 function lSubmitterCard(r, d) {
   const s = lSubmitter(r);
   const row = (ic, k, v, cp) => `<div class="crow">${I(ic, 15)}<span class="v">${esc(v)}</span>${cp
     ? `<button class="cp" type="button" data-copy="${esc(v)}" data-copyw="${k}" data-tip="Copy the ${k.toLowerCase()}" aria-label="Copy the ${k.toLowerCase()}">${I(IC.copy, 12)}</button>` : ""}</div>`;
-  const others = (d.contacts || []).filter(c => c.name && c.email);
   /* The borrower's Financing advisor card, layout and all [Tanya, 30 Nov:
      "reuse this layout here"]: .bbroker gives the 46 avatar row, the clamped
      bio, and the two contact rows with no rule between them. Message stays in
@@ -26002,27 +25935,6 @@ function lSubmitterCard(r, d) {
         ${s.about ? `<p class="bhint bclamp lrsub__bio">${esc(s.about)}</p>` : ""}
         <div class="crows">${row(IC.mail, "Email", s.email, true)}${s.phone ? row(IC.phone, "Phone", s.phone, true) : ""}</div>
       </div>
-      ${/* Each other contact is a person, drawn as the broker above is: the
-          name with the role beside it, then the same Email and Phone rows
-          with their copy buttons, 1 Dec [Tanya, on Dana Reyes's row: "improve
-          layut here"]. Until then it was a label-and-value row, the name in
-          the muted label track and "role · email · phone" as one value, which
-          broke inside the phone number in a narrow card and gave the second
-          person an underlined mailto where the first has a copy button. The
-          broker's own block, avatar and all [Tanya, the same day, on Bruno's
-          block: "should it look somolar to this?"]: the same .bid with
-          initials in the 46 avatar, the role as the second line. A first
-          pass that day had the name and role on one line with no avatar.
-          Since 2 Dec the caption "Also on this deal" is a hairline
-          (.lrsub). [💡 rec] On 3 Dec a caption came back under the
-          hairline, once, above the first other contact: "Also working this
-          deal", the broker's deal form's own label for the section, as Tanya
-          drew it in Lender Figma 604:15471 ["add 'Also working this deal'
-          text line to prototype"]. */ ""}
-      ${others.length ? `${others.map((c, i) => `<div class="lrsub__p">
-        ${i ? "" : `<p class="lrsub__cap">Also working this deal</p>`}
-        <div class="bid"><span class="bav bav--md">${esc(c.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span><div><b>${esc(c.name)}</b>${c.role ? `<span>${esc(c.role)}</span>` : ""}</div></div>
-        <div class="crows">${row(IC.mail, "Email", c.email, true)}${c.phone ? row(IC.phone, "Phone", c.phone, true) : ""}</div></div>`).join("")}` : ""}
     </div>`;
 }
 /* the Contact card's Message button, on the lender's deal page and on the
@@ -34782,7 +34694,7 @@ document.addEventListener("click", e => {
   if (t.closest("[data-bemadd]")) {
     S.bem = { v: "", err: "" }; render();
     /* the field is new and empty - land in it, or the click costs a second
-       one, the call data-ctadd already makes */
+       one */
     const f = document.getElementById("bem_new"); if (f) f.focus();
     return;
   }
@@ -34892,17 +34804,6 @@ document.addEventListener("click", e => {
     render(); return;
   }
 
-  const ctAdd = t.closest("[data-ctadd]");
-  if (ctAdd) {
-    S.draft.contacts.push({ name: "", role: "", email: "", phone: "" });
-    render();
-    /* the row is new and empty — land in it, or the click costs a second one */
-    const f = document.getElementById("f_ct" + (S.draft.contacts.length - 1) + "n");
-    if (f) f.focus();
-    return;
-  }
-  const ctRm = t.closest("[data-ctrm]");
-  if (ctRm) { S.draft.contacts.splice(Number(ctRm.dataset.ctrm), 1); render(); return; }
   const seg = t.closest("[data-seg]");
   if (seg) { S.draft[seg.dataset.seg] = seg.dataset.segval; render(); return; }
   const useNm = t.closest("[data-usename]");
@@ -34931,19 +34832,13 @@ document.addEventListener("click", e => {
             propValue: parseFloat(d.propValue) || null, balance: parseFloat(d.balance) || null, projCost: null, shovel: "" }
         : { price: null, underContract: "", closeDate: "",
             propValue: null, balance: null, projCost: parseFloat(d.projCost) || null, shovel: d.shovel };
-    /* a row nobody typed into is scaffolding, not data — dropped. A row with
-       something in it saves as typed, even if thin: silently discarding a name
-       somebody entered is worse than carrying an incomplete contact. */
-    const cts = d.contacts
-      .map(c => ({ name: c.name.trim(), role: c.role, email: c.email.trim(), phone: c.phone.trim() }))
-      .filter(c => c.name || c.role || c.email || c.phone);
     if (editing) {
       Object.assign(editing, { name: d.name.trim(), amt: parseFloat(d.amt), property: d.property,
         financing: d.financing, txType: d.txType, ...tx, city: d.city.trim(), state: d.state, zip: d.zip.trim(),
         summary: d.summary.trim(), docs: { ...d.docs }, files: d.files.slice(),
         addr: d.addr.trim(), units: parseFloat(d.units) || null, sf: parseFloat(d.sf) || null,
         built: parseFloat(d.built) || null, occupancy: parseFloat(d.occupancy) || null,
-        photos: d.photos.slice(), contacts: cts, updated: now });
+        photos: d.photos.slice(), updated: now });
       if (!editing.fromReq) chkDocs(editing);
       location.hash = "/deal/" + editing.id;
     } else {
@@ -34954,7 +34849,7 @@ document.addEventListener("click", e => {
         summary: d.summary.trim() || "No overview yet — add one from Edit deal.", docs: { ...d.docs }, files: d.files.slice(),
         addr: d.addr.trim(), units: parseFloat(d.units) || null, sf: parseFloat(d.sf) || null,
         built: parseFloat(d.built) || null, occupancy: parseFloat(d.occupancy) || null,
-        photos: d.photos.slice(), contacts: cts });
+        photos: d.photos.slice() });
       chkDocs(DEALS[DEALS.length - 1]);
       S.status[id] = "Leads";
       /* the trial band's button has been satisfied, so the band retires */

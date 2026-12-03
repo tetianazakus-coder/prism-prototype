@@ -25,7 +25,12 @@
   // booking page opens it in the site's own dialog, Calendly's inline embed inside, so Escape, focus and the backdrop
   // behave as every other dialog's here. Calendly's script loads on the first click only; if it fails, the booking page
   // opens in this tab. A click meant for a new tab, and no scripts, keep the plain link.
-  const CALL = 'https://calendly.com/tony_talamas/work-with-lenderprism';
+  // Two booking pages since 3 Dec (Tony, Slack: "The 'book a call' links for Broker and Borrower are identical but should be
+  // separate and unique. The borrower page is correct: calendly.com/tony_talamas/30min. The broker page should be:
+  // calendly.com/tony_talamas/lenderprism-investorprism-demo-intro"): borrower pages and home book the 30-minute call,
+  // broker pages and pricing book the demo intro. Each link carries its own address; the dialog embeds whichever was clicked.
+  // Was one event, work-with-lenderprism, which the live site no longer links.
+  const CALLS = ['https://calendly.com/tony_talamas/30min', 'https://calendly.com/tony_talamas/lenderprism-investorprism-demo-intro'];
   let calendly, callDialog;
   const loadCalendly = () => calendly ??= new Promise((resolve, reject) => {
     const css = Object.assign(document.createElement('link'), {rel: 'stylesheet', href: 'https://assets.calendly.com/assets/external/widget.css'});
@@ -36,7 +41,7 @@
   }).catch(error => { calendly = undefined; throw error; });
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href]');
-    if (!link || link.href !== CALL || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!link || !CALLS.includes(link.href) || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (!callDialog) {
       callDialog = document.createElement('dialog');
@@ -53,8 +58,8 @@
       });
     }
     openDialog(callDialog);
-    const parentElement = $('.call-embed', callDialog);
-    loadCalendly().then(() => { parentElement.replaceChildren(); Calendly.initInlineWidget({url: CALL, parentElement}); }, () => location.assign(CALL));
+    const parentElement = $('.call-embed', callDialog), url = link.href;
+    loadCalendly().then(() => { parentElement.replaceChildren(); Calendly.initInlineWidget({url, parentElement}); }, () => location.assign(url));
   });
   function notice(title, message) {
     $('#notice-title').textContent = title;
