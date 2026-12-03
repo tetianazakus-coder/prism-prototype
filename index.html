@@ -755,6 +755,14 @@
      560 px", then "change to 500px"]: in a 607 card it ran the full width
      and left two words alone on the second line */
   .lrsub__bio { margin: 12px 0 4px; max-width: 500px; }
+  /* Lender Figma's Contact card type (432:6702, 431:6726): name 16/24,
+     role line and bio 14/20, where .bid and .bhint draw 15, 13 and 12.5/1.45
+     for the borrower's advisor card. The gaps already matched [Tanya, 4 Dec:
+     "check if layout and gaps size in prototype and explainer on card here
+     same as in figma, if no - align to figma"]. */
+  .lrsub .bid > div > b { font-size: 16px; line-height: 24px; }
+  .lrsub .bid > div > span { font-size: 14px; line-height: 20px; }
+  .lrsub .lrsub__bio { font-size: 14px; line-height: 20px; }
   /* the copy buttons are the borrower advisor card's own (.cp, 26 with a 13
      glyph, beside the value: .bbroker) [Tanya, 30 Nov: "reuse same icon size
      as here"]. The Documents rows' 32 button with a 15 glyph was tried here
@@ -25919,7 +25927,7 @@ function lSubmitter(r) {
    the product does today; question 233 asks whether that should change. */
 function lSubmitterCard(r, d) {
   const s = lSubmitter(r);
-  const row = (ic, k, v, cp) => `<div class="crow">${I(ic, 15)}<span class="v">${esc(v)}</span>${cp
+  const row = (ic, k, v, cp) => `<div class="crow">${I(ic, 16)}<span class="v">${esc(v)}</span>${cp
     ? `<button class="cp" type="button" data-copy="${esc(v)}" data-copyw="${k}" data-tip="Copy the ${k.toLowerCase()}" aria-label="Copy the ${k.toLowerCase()}">${I(IC.copy, 12)}</button>` : ""}</div>`;
   /* The borrower's Financing advisor card, layout and all [Tanya, 30 Nov:
      "reuse this layout here"]: .bbroker gives the 46 avatar row, the clamped

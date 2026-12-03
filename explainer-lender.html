@@ -727,22 +727,43 @@
      "labelled" rows named above are not labelled any more), the glyph in
      foreground, 14 under the name row, two 24px rows 4 apart, 23 under the
      last row. The copy glyph is foreground there too. */
+  /* Email and Phone on one line, 16 apart, as Tanya redrew Lender Figma
+     432:7773 and 487:8243 on 3 Dec ["use this layout in figma and
+     prototype"]. They wrap to two lines, 4 apart, when the card is too
+     narrow for both. Back to two rows, Phone 4 under Email, later on 3 Dec
+     [Tanya: "put phone below the email as before figma and prototype"]. */
   .lrsub.bbroker .crows { margin-top: 14px; display: grid; gap: 4px; }
-  .lrsub.bbroker .crow { padding: 0; min-height: 24px; }
+  /* 12 under a bio, the card's own gap, with no extra 2 [Tanya, 3 Dec, on
+     Lender Figma's reach frame: "remove 2 px top padding"]. The bio's 4 below
+     collapses into it. Under the name row it stays 14. */
+  .lrsub.bbroker .lrsub__bio + .crows { margin-top: 12px; }
+  /* + .crow too: .bbroker .crow + .crow (the borrower card's 4 between its
+     stacked rows) comes later at the same weight and sat Phone 2px under
+     Email once the two shared a line [Tanya, 3 Dec: "align properly"] */
+  .lrsub.bbroker .crow, .lrsub.bbroker .crow + .crow { padding: 0; min-height: 24px; }
   .lrsub .crow > svg, .lrsub .crow .cp { color: var(--foreground); }
+  /* the copy button is Lender Figma's Contact row Copy: 24 with a 12 glyph,
+     the row's own height, so it needs no -3 margins [Tanya, 3 Dec: "use 24/12
+     like figma"]. The borrower advisor card keeps the 26 / 13 it was matched
+     to on 30 Nov. */
+  .lrsub .crow .cp { width: 24px; height: 24px; margin-block: 0; }
   .lrduo .card__ct.lrsub { padding-bottom: 22px; }
   .lrsub__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .lrsub__top > .lrmsg { flex: none; }
   /* the role line wraps balanced, so "Houston, / TX" cannot happen */
   .lrsub .bid > div > span { text-wrap: balance; }
-  /* the rule between people is the deal card's section rule (.lpvsec,
-     --brand-border-100), not --border [Tanya, 2 Dec, on the two rules side
-     by side: "make divider lighter colot, like here"] */
-  .lrsub__p + .lrsub__p { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--brand-border-100); }
   /* the bio's line is capped at 500 [Tanya, 2 Dec: "limit text width here to
      560 px", then "change to 500px"]: in a 607 card it ran the full width
      and left two words alone on the second line */
   .lrsub__bio { margin: 12px 0 4px; max-width: 500px; }
+  /* Lender Figma's Contact card type (432:6702, 431:6726): name 16/24,
+     role line and bio 14/20, where .bid and .bhint draw 15, 13 and 12.5/1.45
+     for the borrower's advisor card. The gaps already matched [Tanya, 4 Dec:
+     "check if layout and gaps size in prototype and explainer on card here
+     same as in figma, if no - align to figma"]. */
+  .lrsub .bid > div > b { font-size: 16px; line-height: 24px; }
+  .lrsub .bid > div > span { font-size: 14px; line-height: 20px; }
+  .lrsub .lrsub__bio { font-size: 14px; line-height: 20px; }
   /* the copy buttons are the borrower advisor card's own (.cp, 26 with a 13
      glyph, beside the value: .bbroker) [Tanya, 30 Nov: "reuse same icon size
      as here"]. The Documents rows' 32 button with a 15 glyph was tried here
@@ -3375,6 +3396,17 @@
   .nm-cell > .lrnm + span,
   .nm-cell > b + span,
   .nm-cell > a > b + span { margin-top: 2px; }
+  /* A saved lender's pass (savedTab): the badge and its date on the name
+     line since 2 Dec, the reason under the meta line. The reason is the
+     lender's words, so it reads in foreground at the meta line's size, not
+     muted; two lines, then data-tip. .nm-cell span blocks every span, so the
+     pair and its badge get their inline-flex back; the date keeps the meta
+     line's muted size. */
+  .nm-cell .nml .slpass { display: inline-flex; align-items: center; gap: 8px; align-self: center; }
+  .nm-cell .slpass .badge { display: inline-flex; }
+  .nm-cell .slpass__why .slpass__k { display: inline; font-size: inherit; color: var(--muted-foreground); }
+  .nm-cell .slpass__why { margin-top: 6px; max-width: 360px; color: var(--foreground);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .nm-cell a { color: inherit; text-decoration: none; }
   .nm-cell a:hover b { text-decoration: underline; color: var(--primary); }
   /* a plain cell at rest, like State beside it — Tanya, 24 Sep: at 600 the
@@ -3530,7 +3562,7 @@
     width: 24px; height: 24px; margin-left: 4px; padding: 0; border: 0; border-radius: var(--radius-sm);
     background: none; cursor: pointer; color: var(--muted-foreground); }
   .zipbtn:hover, .zipbtn:focus-visible { color: var(--primary); background: var(--muted); }
-  /* an icon button with no label says what it does on hover — the .ctrm rule.
+  /* an icon button with no label says what it does on hover.
      Anchored above-right so the tip never covers the count it belongs to. */
   .zipbtn .tt { bottom: calc(100% + 6px); right: -4px; padding: 6px 9px; font-size: 12px; line-height: 1.35; white-space: nowrap; }
   .zipbtn:hover .tt, .zipbtn:focus-visible .tt { opacity: 1; visibility: visible; }
@@ -5658,33 +5690,14 @@
   .errmsg { font-size: 12px; color: var(--destructive); margin-top: 5px; }
   .chleft { font-size: 12px; color: var(--muted-foreground); margin-top: 5px; }
   /* Contacts. The profile line is the read-only "lenders will reach you at"
-     the improvement plan asked for; the rows under it are the per-deal override
-     it said to build only once multi-broker teams turned out to exist. */
+     the improvement plan asked for. The per-deal rows that sat under it went
+     on 3 Dec (question 338; see the form's ctCard). */
   .youline { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 14px; }
   .youline .dt { color: var(--muted-foreground); font-size: 13px; }
   /* the link rides the same line as the details it edits — the sentence that
      used to sit under it explaining where they come from is in the header
      tooltip now, and a link is an action, not prose */
   .youline .uselink { margin-left: 2px; }
-  .ctsep { height: 1px; background: var(--border); margin: 16px 0; }
-  /* 2×2, not one row of four: "Transaction manager" wraps inside a quarter of
-     this column and takes the row's baseline with it. The remove button is
-     placed explicitly at row 1 / column 3, which is also what pushes the third
-     and fourth fields onto the second line. Fields drop their own margin —
-     the grid gap and the row rule carry the spacing. */
-  .ctrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px; gap: 12px; align-items: end; }
-  .ctrow .fld { margin-bottom: 0; }
-  .ctrow .ctrm { grid-row: 1; grid-column: 3; }
-  .ctrow + .ctrow { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
-  .ctrm { position: relative; height: 36px; border: 0; background: none; cursor: pointer; color: var(--muted-foreground); font-size: 17px; line-height: 1; padding: 0; }
-  .ctrm:hover { color: var(--destructive); }
-  /* an icon button with no label says what it does on hover. Anchored above and
-     right so it never covers the field the pointer just left, and nowrap because
-     a two-line label on a 24px control reads as a panel, not a tip. */
-  .ctrm .tt { bottom: calc(100% + 6px); right: -4px; padding: 6px 9px; font-size: 12px; line-height: 1.35; white-space: nowrap; color: var(--foreground); }
-  .ctrm:hover .tt, .ctrm:focus-visible .tt { opacity: 1; visibility: visible; }
-  @media (max-width: 640px) { .ctrow { grid-template-columns: minmax(0, 1fr) 24px; } }
-  .ctadd { margin-top: 12px; }
   .mpv .big { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .mpv .sub { font-size: 12.5px; color: var(--muted-foreground); margin-top: 2px; }
   .mpv .bands { display: flex; gap: 12px; margin-top: 10px; font-size: 12.5px; }
@@ -5921,9 +5934,13 @@
      the band turned it into a checklist and put a second, louder voice above a
      page whose whole claim is that it shows one thing. */
 
-  /* narrower than the product's pages. A lender opens one deal and reads it
-     top to bottom; nothing here is a table being scanned across. */
-  .lpvwrap { max-width: 880px; margin: 0 auto; padding: 22px 20px 40px; }
+  /* The lender's page width since 30 Nov [Tanya: "do recommended"]. Until then
+     this was an 880 column holding one sheet ("a lender opens one deal and
+     reads it top to bottom"). The lender's own deal page was relaid that day
+     on the broker's deal page, so a narrow sheet here showed a page no lender
+     gets. 1290 is that page's content width in a 1600 window (rail 224, page
+     padding 24 a side) [~]. */
+  .lpvwrap { max-width: 1330px; margin: 0 auto; padding: 22px 20px 40px; }
   /* the cover is the sparse-card finding's answer, and it carries the two
      things the shipped lender card has neither of — the picture and the
      headline facts — before a single collapsible section is reached
@@ -5954,43 +5971,22 @@
   .lpvsec--plain + .lpvsec--plain { border-top: 0; }
   /* the header and body keep .card__hd / .card__ct, so section spacing is the
      card's own 14/18 and cannot drift from the rest of the file */
-  .lpvhero { overflow: hidden; }
-  .lpvhero__ph { display: block; position: relative; width: 100%; padding: 0; border: 0;
-    background: none; cursor: zoom-in; }
-  .lpvhero__ph img { display: block; width: 100%; height: 260px; object-fit: cover; }
-  .lpvhero .mapbox { aspect-ratio: auto; height: 260px; border: 0; border-radius: 0; }
-  .lpvhero__ct { padding: 16px 18px; }
-  .lpvhero__ct h1 { margin: 0 0 4px; font-size: 21px; font-weight: 600; letter-spacing: -0.015em; }
-  .lpvhero__sub { font-size: 13px; color: var(--muted-foreground); }
-  .lpvhero__sub b { color: var(--foreground); font-weight: 600; font-variant-numeric: tabular-nums; }
 
   /* .lpvdoc--none styled the "Not provided" rows and went with them on 21 Sep
      — the preview lists the files a deal has and says nothing about the ones
      it does not. See the note on lpvDocs. */
 
-  /* Express interest / Not interested are the lender's only two controls and
-     the reason the page is read at all, so they are drawn at the foot exactly
-     where the lender meets them — and inert, because the broker is not the
-     lender and pressing them would answer their own deal. [T] Tony wants a
-     reason captured on the decline and a question back on the interest
-     (5 Aug, 6 Aug); both are named in the tips, neither is wired. */
-  /* The sentence that sat left of them — "A lender answers here, and the
-     answer reaches you on the deal" — came off on 21 Sep (Tanya). It was
-     captioning the two buttons for a reader who is looking at the two
-     buttons, and the bar above already says the whole page is a preview; a
-     broker who has read "as a lender sees it" does not need to be told the
-     controls belong to the lender. The per-button tips still carry what each
-     one opens, which is the part that is not obvious.
-     flex-end replaces the margin-right:auto the note was providing — the
-     buttons were only at the right edge because something else was pushing
-     them there, and that is now the bar's own rule. */
-  .lpvacts { display: flex; align-items: center; justify-content: flex-end; gap: 10px;
-    padding: 16px 18px; border-top: 1px solid var(--brand-border-100); }
+  /* Pass and Interested sit in the title row, where the lender meets them
+     (renderLReq's .lrhead), and are inert here: the broker is not the lender,
+     and a press would answer their own deal. Until 30 Nov they were "Not
+     interested" and "Express interest" at the foot of the sheet, labels the
+     lender's page no longer uses. The row is the lender's .lrhead without
+     the sticking: the navy bar above already holds the top of the window. */
+  .lpvhead { margin: 0 0 16px; padding: 8px 0 14px; }
+  .lpvhead h1 { margin-bottom: 4px; }
   @media (max-width: 640px) {
     .lpvwrap { padding: 16px 12px 32px; }
     .lpvbar { padding: 10px 14px; }
-    .lpvacts { flex-wrap: wrap; }
-    .lpvacts .btn { flex: 1 1 auto; justify-content: center; }
   }
 
   /* ---------- Sign up / log in (#/auth) ---------- */
@@ -9456,9 +9452,6 @@ const ME = {
   get email() { return prof().email; },
   get phone() { return prof().mobile || prof().office; }
 };
-/* Who else works a deal. Not free text: these are the words that route work,
-   and a lender reading "transaction manager" knows who they have reached. [~] */
-const CONTACT_ROLES = ["Assistant", "Transaction manager", "Analyst", "Co-broker", "Other"];
 
 /* Sample deal photos [~]. Real photographs (Anna, 8 Sep) replacing the
    drawn SVG stand-ins that shipped 28 Aug; the stand-in rationale — an
@@ -9486,8 +9479,6 @@ const DEALS = [
     amt:4.5, property:"Multifamily", city:"Austin", state:"TX", zip:"78701", addr:"1804 Riverside Dr",
     financing:"Agency (Fannie Mae)", ltv:70, status:"Outreach",
     created:"4 Aug", updated:"4 Aug", txType:"Acquisition",
-    /* one seeded contact so the deal page has the case to show — sample [~] */
-    contacts:[{ name:"Dana Reyes", role:"Transaction Manager", email:"dana@sandboxcapital.com", phone:"(602) 555-0148" }],
     /* Riverside is the one deal seeded with photos [~], so the rail's
        photo-above-map arrangement is visible without uploading anything
        first — every other deal shows the map alone, which is the common
@@ -10005,11 +9996,29 @@ const NETWORK = [
 
 /* saved lenders — a (deal, lender) pair carries the status, not the lender.
    Midtown / Sandbox Debt Fund is the one pair observed in the sandbox:
-   the shipped row reads Not a Fit with disposition Has Not Responded. */
+   the shipped row reads Not a Fit with disposition Has Not Responded.
+   That is the product's gap, not a choice: the lender's pass
+   (LoanRequestMatch#mark_as_not_a_fit!) sets status alone and leaves the
+   broker's Outreach where it was, so the row said Passed beside "Has not
+   responded". Since 2 Dec both passed pairs read Not a fit
+   (not_a_fit_disposition, the product's own value and red tone) [Tanya: "fix
+   the outreach status for passed lenders"]. The rule this draws, for Chris:
+   a lender's pass moves an Outreach still at Not yet contacted or Has not
+   responded to Not a fit; a value the broker picked stays [💡 rec]. */
 const SAVED = [
-  { deal:"midtown",   lender:1,  status:"not_a_fit",    disp:"has_not_responded",       observed:true, seen:"17 Aug", sent:"12 Aug" },
+  { deal:"midtown",   lender:1,  status:"not_a_fit",    disp:"not_a_fit_disposition",   observed:true, seen:"17 Aug", sent:"12 Aug",
+    /* the lender's typed pass reason, which the product returns to the broker
+       as `feedback` (Broker::LoanRequestMatchSerializer). Wording sample [~],
+       read off her pitch: Midtown is multi-tenant retail, she leads with
+       multifamily and industrial. */
+    why:"Multi-tenant retail is outside our box right now. We're focused on multifamily and industrial." },
   { deal:"riverside", lender:1,  status:"interested",   disp:"interested_under_review", seen:"2 days ago" },
-  { deal:"riverside", lender:2,  status:"under_review", disp:"has_not_responded",       seen:"6 days ago" },
+  /* under_review until 30 Nov; now the pass the Broker Figma Selected lenders
+     frames draw (314:3458, 443:3474, 536:4098), so Riverside shows the new row
+     in both places. Gulf keeps an under_review pair for the feed. Reason
+     sample [~], read off her pitch: two years of stabilised history. */
+  { deal:"riverside", lender:2,  status:"not_a_fit",    disp:"not_a_fit_disposition",   seen:"6 days ago",
+    why:"We need two years of stabilised operating history, and this package doesn't show it yet." },
   { deal:"riverside", lender:6,  status:"pending",      disp:"not_yet_contacted",       seen:"—" },
   { deal:"northside", lender:8,  status:"interested",   disp:"quoted",                  seen:"3 days ago", sent:"6 Oct" },
   { deal:"northside", lender:13, status:"pending",      disp:"not_yet_contacted",       seen:"—" },
@@ -13517,15 +13526,10 @@ function selCtl(key, opts, cur, label, ph, withLbl, q) {
     </div>` : ""}`;
 }
 
-/* contacts is the only list the draft carries, so its controls address a path
-   (contacts.0.email) where every other field is a bare key. One setter keeps
-   the text inputs and the role select on the same write path. */
-function setDraft(path, v) {
-  const p = path.split(".");
-  if (p.length === 1) { S.draft[path] = v; return; }
-  const row = S.draft[p[0]][Number(p[1])];
-  if (row) row[p[2]] = v;
-}
+/* One setter keeps the text inputs and the selects on the same write path.
+   Every draft field is a bare key since the contact rows went (3 Dec); they
+   were the only list, addressed as contacts.0.email. */
+function setDraft(path, v) { S.draft[path] = v; }
 
 /* One place a deal's status changes, 16 Sep. There were three writers and the
    screen-14 trigger sat on exactly one of them — the select, which serves the
@@ -14453,11 +14457,10 @@ function initDraft() {
         files: (d.files || []).slice(), photos: (d.photos || []).slice(),
         addr: d.addr || "", units: d.units != null ? String(d.units) : "", sf: d.sf != null ? String(d.sf) : "",
         built: d.built != null ? String(d.built) : "", occupancy: d.occupancy != null ? String(d.occupancy) : "",
-        contacts: (d.contacts || []).map(c => ({ ...c })),
         summary: d.summary || "", docs: { ...d.docs } }
     : { name: "", amt: "", property: "", financing: "", txType: "Acquisition", city: "", state: "", zip: "",
         price: "", underContract: "", closeDate: "", propValue: "", balance: "", projCost: "", shovel: "", files: [],
-        addr: "", units: "", sf: "", built: "", occupancy: "", photos: [], contacts: [],
+        addr: "", units: "", sf: "", built: "", occupancy: "", photos: [],
         summary: "", docs: {} };
   S.formTried = false; S.formWarned = false;
 }
@@ -14730,51 +14733,22 @@ function renderDealForm() {
       </div>
     </div>`;
 
-  /* Contacts. Two things at once: the read-only profile line the form has never
-     shown, and the per-deal addition it has never allowed. The line matters —
-     without it an added contact reads as a replacement for the broker rather
-     than an extra, which is exactly what "the form never asks again" promises
-     it is not. Optional, never gated: a deal with no assistant is the norm.
-     [💡 rec] ours, not raised with Tony. */
-  /* no empty option: an unset role draws selCtl's greyed placeholder, the same
-     unset state Property type has, rather than a pickable row reading "Select…" */
-  const roleOpts = CONTACT_ROLES.map(v => ({ v, label: v }));
-  const started = c => Boolean(c.name.trim() || c.role || c.email.trim() || c.phone.trim());
-  const ctThin = S.formTried && d.contacts.some(c => started(c) && !(c.name.trim() && c.email.trim()));
+  /* Contacts: the read-only profile line, "Lenders reach you at". Until 3 Dec
+     the card also took the other people working the deal ("Also working this
+     deal": name, role, email and phone per person, + Add a contact), our idea
+     [💡 rec] that LEN-223 put in the product on 12 Nov. Removed on Tony's
+     answer to question 338, Figma comment on Lender 487:8243, 3 Dec: "I think
+     I wanted it because sometimes people have team members working a deal
+     together and we need to add team members. But, we really don't need that.
+     So, you can remove it." */
   const ctCard = `
     <div class="card" style="margin-bottom:16px">
-      <div class="card__hd"><div class="hd__grp"><h2>Contacts</h2><button type="button" class="infoq" aria-label="Who lenders can reach about this deal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg><span class="tt" role="tooltip">Who a lender can reach about this deal.<br><b>You</b> — name, email and phone come from your profile, so the form never asks for them again.<br><b>Anyone else</b> — an assistant, transaction manager or co-broker a lender can reach without going through you.<br>A name and an email are the minimum: without both, a contact is on the deal but nobody can act on it.</span></button></div></div>
+      <div class="card__hd"><div class="hd__grp"><h2>Contacts</h2><button type="button" class="infoq" aria-label="Who lenders can reach about this deal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg><span class="tt" role="tooltip">Who a lender can reach about this deal: you. Your name, email and phone come from your profile, so the form never asks for them again.</span></button></div></div>
       <div class="card__ct">
         <div class="fld">
           <label>Lenders reach you at</label>
           <div class="youline"><span>${esc(ME.name)}</span><span class="dt">${esc(ME.email)} · ${esc(ME.phone)}</span>
             <a class="uselink" href="#/profile">Edit in profile</a></div>
-        </div>
-        <div class="ctsep"></div>
-        <div class="fld">
-          <label>Also working this deal</label>
-          ${d.contacts.length ? d.contacts.map((c, i) => `
-            <div class="ctrow">
-              <div class="fld">
-                <label for="f_ct${i}n">Full name</label>
-                <input class="inp" id="f_ct${i}n" data-df="contacts.${i}.name" autocomplete="off" value="${esc(c.name)}" placeholder="Alex Moreno">
-              </div>
-              <div class="fld">
-                <label>Role</label>
-                <div class="fld__sel">${selCtl("nd:contacts." + i + ".role", roleOpts, c.role, "Role")}</div>
-              </div>
-              <div class="fld">
-                <label for="f_ct${i}e">Email</label>
-                <input class="inp" id="f_ct${i}e" data-df="contacts.${i}.email" autocomplete="off" value="${esc(c.email)}" placeholder="alex@sandboxcapital.com">
-              </div>
-              <div class="fld">
-                <label for="f_ct${i}p">Phone</label>
-                <input class="inp" id="f_ct${i}p" data-df="contacts.${i}.phone" autocomplete="off" value="${esc(c.phone)}" placeholder="(602) 555-0192">
-              </div>
-              <button type="button" class="ctrm" data-ctrm="${i}" aria-label="Remove ${esc(c.name.trim() || "contact " + (i + 1))}">×<span class="tt" role="tooltip">Remove ${esc(c.name.trim() || "this contact")}</span></button>
-            </div>`).join("") : ""}
-          <button type="button" class="btn btn--outline btn--sm ctadd" data-ctadd>+ Add a contact</button>
-          ${ctThin ? `<div class="errmsg">A name and an email are what a lender needs to reach someone. A contact without both is still saved, but nobody can act on it.</div>` : ""}
         </div>
       </div>
     </div>`;
@@ -16999,8 +16973,7 @@ function acceptOpp(o) {
     propValue: o.propValue || null, balance: o.balance || null, projCost: null, shovel: "",
     summary: o.summary, docs: {}, files: [],
     addr: "", units: o.units || null, sf: o.sf || null, built: o.built || null,
-    occupancy: o.occupancy != null ? o.occupancy : null, photos: [],
-    contacts: [{ name: b.name || "", role: "Borrower", email: b.email || "", phone: b.phone || "" }] };
+    occupancy: o.occupancy != null ? o.occupancy : null, photos: [] };
   if (o.req) dealFromReq(deal, o, now); else chkDocs(deal);
   DEALS.push(deal);
   S.status[id] = "Leads";
@@ -17083,7 +17056,6 @@ function dealFromReq(dl, o, now) {
   if (r.su) dl.su = { sources: r.su.sources.map(x => x.slice()), uses: r.su.uses.map(x => x.slice()) };
   /* the request's optional terms card, in the deal's own shape (bTermsOf) */
   if (r.terms) dl.terms = JSON.parse(JSON.stringify(r.terms));
-  (r.coSponsors || []).forEach(c => dl.contacts.push({ name: c.name || "", role: "Co-sponsor", email: c.email || "", phone: "" }));
   /* the borrower is on the platform already - they sent the request */
   dl.bor = { name: b.name || "", email: b.email || "", st: "accepted", since: now };
   /* the deal's slots are the request's own checklist, so a file files under
@@ -20393,8 +20365,27 @@ function savedTab(d) {
     return `<tr class="${S.spicked.has(l.id) ? "sel" : ""}" data-go="${lpHref(l.acct, l.id, d.id)}">
       <td class="pick-cell"><span class="chk"><input type="checkbox" data-spick="${l.id}" aria-label="Select ${esc(l.ct)}" ${S.spicked.has(l.id) ? "checked" : ""}><span class="bx">${CHKTICK}</span></span></td>
       <td class="nm-cell" style="white-space:normal">
-        <span class="nml"><b><a href="${lpHref(l.acct, l.id, d.id)}">${esc(l.ct)}</a></b>${srcBadge(l)}${isShort(l.id) ? `<span class="bmkmark" data-tip="On your shortlist">${BOOKMARKF}</span>` : ""}</span>
+        <span class="nml"><b><a href="${lpHref(l.acct, l.id, d.id)}">${esc(l.ct)}</a></b>${srcBadge(l)}${isShort(l.id) ? `<span class="bmkmark" data-tip="On your shortlist">${BOOKMARKF}</span>` : ""}${
+          /* the badge and its date beside the name since 2 Dec [Tanya: "where
+             it's better to place this, maybe near titile/name?", then "do
+             recommended"]: the name line already holds the row's badges, and
+             the lender's deal page puts its status after the title the same
+             way. Until then they had a line of their own under the meta line. */
+          s.status === "not_a_fit" ? `<span class="slpass"><span class="badge tone-muted">Passed</span>${s.seen && s.seen !== "—" ? `<span class="slpass__on">${esc(s.seen)}</span>` : ""}</span>` : ""}</span>
         <span>${esc(l.role)} · <a href="${lpHref(l.acct, null, d.id)}">${esc(l.co)}</a> · ${esc(l.inst)}${sentOn(d.id, l.id) ? " · Request sent " + esc(sentOn(d.id, l.id)) : ""}</span>
+        ${/* A lender's pass, with their reason, on the row the email points to
+             [Tanya's suggestion on Lender Figma 38:1429, 30 Nov, points 1–2:
+             "The reason shows on the broker's deal, next to the lender, marked
+             Passed. No email carries it." Tony: "Thank you"]. Read as no
+             objection, not a yes [~]; question 336. "Passed" and tone-muted are
+             the lender side's own badge (LRST), so both sides say one word for
+             one event. The reason is the lender's words, quoted; two lines,
+             then the full text on hover. */
+          /* led by a muted "Reason:" since 2 Dec [Tanya: "is that a pass
+             reason? where is better place to show it?", then "do
+             recommended"]: a bare quote under the meta line read as anyone's
+             note. It stays on the row, where the pass email will point. */
+          s.status === "not_a_fit" && s.why ? `<span class="slpass__why" data-tip="${esc(s.why)}"><span class="slpass__k">Reason:</span> “${esc(s.why)}”</span>` : ""}
       </td>
       <td class="num" data-l="Loan range" style="white-space:nowrap">${money(l.lo)} – ${money(l.hi)}</td>
       <td class="chips-cell" data-l="Property type" style="white-space:normal;max-width:200px" data-total="${l.prop.length}">
@@ -21455,7 +21446,7 @@ const docSize = (file, seed) => fileMeta(file, seed).split(" &middot; ").pop();
 /* "Uploaded 16 Oct": the day only. Who uploaded it was shown by role for
    an hour on 3 Dec and taken off [Tanya: "remove uploaded by info"]. */
 const docUp = (on, seed) => docDay(on, seed) ? `Uploaded ${docDay(on, seed)}` : "";
-function lpvDocs(d, lender, on) {
+function lpvDocs(d, on) {
   /* An icon button, the file's own .rowkebab idiom with a data-tip caption
      [Tanya, 21 Sep]. The word was the widest thing on the row and it repeated
      down every line saying what the arrow says once; a list of files whose
@@ -21466,11 +21457,11 @@ function lpvDocs(d, lender, on) {
   /* on the lender's deal page a row opens with the file glyph, as every
      other document row in the product does (.docrow__ic: the broker's
      Documents tab, the borrower's wizard) [Tanya, 30 Nov: "align layout with
-     this", "go"]. The broker's Lender preview keeps its rows as they were. */
+     this", "go"]. The broker's Lender preview draws the same rows since later that day. */
   const row = (label, file, seed, nm = docNm(label, file)) => `<div class="docrow">
-          ${lender ? `<span class="docrow__ic">${DOCIC}</span>` : ""}
-          ${lender && isPdf(file) ? `<button type="button" class="docrow__nm lrprev" data-full="${esc(nm)}" data-lprev="${esc(nm)}" data-lprevf="${esc(file)}" data-lpreven="${docUp(on, seed) ? docUp(on, seed) + " \u00b7 " : ""}${esc(docSize(file, seed))}" data-tip="Preview">${esc(nm)}</button>`
-            : `<span class="docrow__nm"${lender ? ` data-full="${esc(nm)}"` : ""}>${esc(nm)}</span>`}
+          <span class="docrow__ic">${DOCIC}</span>
+          ${isPdf(file) ? `<button type="button" class="docrow__nm lrprev" data-full="${esc(nm)}" data-lprev="${esc(nm)}" data-lprevf="${esc(file)}" data-lpreven="${docUp(on, seed) ? docUp(on, seed) + " \u00b7 " : ""}${esc(docSize(file, seed))}" data-tip="Preview">${esc(nm)}</button>`
+            : `<span class="docrow__nm" data-full="${esc(nm)}">${esc(nm)}</span>`}
           <span class="docrow__note">${docUp(on, seed) ? `${docUp(on, seed)} &middot; ` : ""}${docSize(file, seed)}</span>
           <button class="rowkebab" type="button" data-tip="Download" aria-label="Download ${esc(nm)}" data-inert="Download is wired to the existing upload endpoint.">${DLIC}</button>
         </div>`;
@@ -21484,52 +21475,18 @@ function lpvDocs(d, lender, on) {
   return `<div class="card__ct doclist">${rows}${extra}</div>`;
 }
 
-/* The deal form calls this card "Who a lender can reach about this deal", so
-   who appears on it was settled when the form was built: the broker off the
-   profile, and anyone else they added. A contact with no email is dropped —
-   the form's own rule is that a name and an email are the minimum, "without
-   both, a contact is on the deal but nobody can act on it", and this is the
-   page where acting on it is the whole point. */
-function lpvContacts(d) {
-  const line = (nm, sub, email, phone) => `<dt>${esc(nm)}</dt><dd>${[
-      sub ? esc(sub) : "",
-      email ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : "",
-      phone ? esc(phone) : ""].filter(Boolean).join(" &middot; ")}</dd>`;
-  const others = (d.contacts || []).filter(c => c.name && c.email)
-    .map(c => line(c.name, c.role, c.email, c.phone)).join("");
-  return `<div class="card__ct">
-      <dl class="fkv">
-        ${line(ME.name, ME.firm, ME.email, ME.phone)}
-        ${others}
-      </dl>
-    </div>`;
-}
-
 /* The package a lender receives, 19 Oct: the hero and the sections, split out
    of renderLenderPreview so the broker's preview and the lender's own request
    page (renderLReq, tracker 04.1) draw ONE body. The start-order note asked
    for exactly this - "Reuse it; do not fork it" - so what a broker previews
    and what a lender opens cannot drift. Each frame passes what differs:
-   o.contact, the Contact section's body (the broker's lpvContacts, or the
-   lender's submitter card); o.meta, a line under the hero's subtitle (the
-   lender's status, received date and Selected by); o.lender, which keeps the
-   Documents section when it is empty and adds Download all [sheet 04.4].
-   The broker's preview renders the same markup it did before the split,
-   checked by hash on six deals. */
+   o.contact, the Contact section's body, and o.contactNote, the control in
+   its header. The two did fork on 30 Nov, when the lender's page was relaid
+   and the preview kept its one sheet; they are one again since later that
+   day [Tanya: "do recommended"]. The sheet's 260 cover, its hero title and
+   the preview's own Documents and Contact rows went with the fork. */
 function lpvBody(d, o = {}) {
   brTagsOn = false; /* a lender never sees where a value came from */
-  /* the cover answers the two things the shipped lender card has neither of.
-     Photo when the deal has one, the map when it does not — the same choice
-     the Deal summary rail makes, and for the same reason: location is the one
-     thing every deal has, and photos are usually absent. */
-  const cover = hasPhotos(d)
-    ? `<button type="button" class="lpvhero__ph" data-lbopen aria-label="View ${d.photos.length === 1 ? "the photo" : "all " + d.photos.length + " photos"}">
-        <img src="${d.photos[0].url}" alt="${esc(d.photos[0].name)}">
-        ${d.photos.length > 1 ? `<span class="omcount">${d.photos.length} photos</span>` : ""}
-      </button>`
-    : mapBox(d);
-  const heroSub = [money(d.amt), esc(d.property), esc(d.txType), esc(locFull(d))].filter(Boolean);
-
   const dc = docCounts(d);
   /* These four stay four, and the page does not reuse finBody. Collapsing
      them into a single Details section — the deal tab's own function, called
@@ -21581,21 +21538,14 @@ function lpvBody(d, o = {}) {
         <div><div class="sw__k">Strengths</div><p class="sw__v">${d.sw.strengths ? esc(d.sw.strengths) : "—"}</p></div>
         <div><div class="sw__k">Weaknesses &amp; mitigating factors</div><p class="sw__v">${d.sw.weaknesses ? esc(d.sw.weaknesses) : "—"}</p></div>
       </div></div>`) : "",
-    /* the count is the number of files, not a score out of the slots: "3 of 4"
-       is the same grading the rows carried, phrased once more in the header.
-       And the card goes altogether when there is nothing in it, which is the
-       rule every other section on this page already follows. */
-    o.lender
-      ? lpvSect("Documents", dc.have ? lpvDocs(d, true, o.on)
+    lpvSect("Documents", dc.have ? lpvDocs(d, o.on)
           /* Prism Empty/Page, Size=sm, no actions [Tanya, 30 Nov: "use empty
              state from library"]: the lender cannot fill this card, so it
              states the fact and says what would change it */
           : `<div class="empty empty--sm lrempty"><b>No documents shared yet</b><p>Files the broker adds to this deal will appear here.</p></div>`,
         /* no "N documents" beside the button on the lender's page [Tanya,
            30 Nov: "remove this"]: the rows under it are the count */
-        dc.have ? `<button class="btn btn--outline btn--sm lrdlall" type="button" data-inert="Download all is a zip of every file on the request.">${DLIC}Download all</button>` : "")
-      : dc.have ? lpvSect("Documents", lpvDocs(d),
-      `${dc.have} ${dc.have === 1 ? "document" : "documents"}`) : "",
+        dc.have ? `<button class="btn btn--outline btn--sm lrdlall" type="button" data-inert="Download all is a zip of every file on the request.">${DLIC}Download all</button>` : ""),
     /* only where a photo holds the cover. Without one the map IS the cover, and
        an unconditional section drew the same map a second time — every deal but
        Riverside, since Riverside is the only one seeded with photos [Tanya, 21
@@ -21611,7 +21561,7 @@ function lpvBody(d, o = {}) {
        like here"]. 2 Dec had moved it into the broker's band. One button for
        the card, not one per person, so a second contact on the deal does not
        raise who it writes to [~]. */
-    lpvSect("Contact", o.contact, o.contactNote || `<button class="btn btn--outline btn--sm lrmsg" type="button" disabled data-tip="Messages is coming soon">${BIC.msg}Message</button>`)
+    lpvSect("Contact", o.contact, o.contactNote || lMsgBtn())
   ];
   /* No tabs and no section links on this page [Tanya, 1 Dec: "should we
      reuse tabls as in broker?"]. A lender reads the package once and
@@ -21629,15 +21579,14 @@ function lpvBody(d, o = {}) {
      cards side by side under that. The 260px cover band is gone from this
      page: without a photo it was a map placeholder the width of the page,
      and it pushed the deal's name three headers down. The page title is
-     renderLReq's. The broker's Lender preview keeps the one-sheet layout
-     below; it is its own decision [Broker Figma 2376:3586]. */
-  if (o.lender) {
-    const rail = hasPhotos(d)
+     renderLReq's. The broker's Lender preview draws this same layout since
+     later that day [Broker Figma 2376:3586]. */
+  const rail = hasPhotos(d)
       ? `<button type="button" class="railph" data-lbopen aria-label="View ${d.photos.length === 1 ? "the photo" : "all " + d.photos.length + " photos"}">
           <img src="${d.photos[0].url}" alt="${esc(d.photos[0].name)}">
           ${d.photos.length > 1 ? `<span class="omcount">${d.photos.length} photos</span>` : ""}
         </button>` : mapBox(d);
-    return `<div class="lpvsheet lrcard">
+  return `<div class="lpvsheet lrcard">
         <div class="card__hd"><h2>Deal summary</h2></div>
         <div class="sumgrid">
           <div class="r">${rail}</div>
@@ -21653,22 +21602,20 @@ function lpvBody(d, o = {}) {
         <div class="lpvsheet lrcard">${parts[7]}</div>
         <div class="lpvsheet lrcard">${parts[9]}</div>
       </div>`;
-  }
-  const cards = parts.join("");
-
-  return `<div class="lpvhero">
-        ${cover}
-        <div class="lpvhero__ct">
-          <h1>${esc(d.name)}</h1>
-          <div class="lpvhero__sub"><b>${heroSub[0]}</b> &middot; ${heroSub.slice(1).join(" &middot; ")}</div>
-          ${o.meta || ""}
-        </div>
-      </div>
-      ${cards}`;
 }
 
 function renderLenderPreview(d) {
-  const body = lpvBody(d, { contact: lpvContacts(d) });
+  /* The lender's deal page under the preview bar, 30 Nov [Tanya, on Broker
+     Figma 2376:3586 beside Lender Figma 431:6320: "do recommended"]. The
+     title row is renderLReq's without what belongs to one lender's session:
+     no "Deals" crumb, no status badge, no Received or Picked by, no Save.
+     Both decisions are drawn and neither is wired; data-inert is this file's
+     marker for exactly that. The Contact card is the submitter's, which for
+     a broker's own deal is the broker. [💡 rec] */
+  const facts = [money(d.amt), esc(d.property), esc(d.txType), esc(locLabel(d))].filter(Boolean);
+  /* the files carry the day they came in, as on the lender's page: the day
+     the deal reached the lender is the lender record's own (lpvDocs) */
+  const body = lpvBody(d, { contact: lSubmitterCard({ by: "bruno" }, d), on: (LREQS.find(x => x.ref === "deal" && x.id === d.id) || {}).on });
 
   /* The bar carries one sentence and one way out, and that is the whole of the
      chrome. A second band naming what the deal is missing stood under it for a
@@ -21683,19 +21630,15 @@ function renderLenderPreview(d) {
       <span class="lpvbar__tx">Preview &mdash; <b>${esc(d.name)}</b> as a lender sees it</span>
     </div>
     <div class="lpvwrap">
-      <div class="lpvsheet">
+      <div class="head lpvhead">
+        <div class="lrhead__tx"><h1>${esc(d.name)}</h1>
+          <div class="lrmeta"><span><b>${facts[0]}</b>${facts.length > 1 ? " · " + facts.slice(1).join(" · ") : ""}</span></div></div>
+        <div class="head__acts">
+          <button class="btn btn--outline" type="button" data-inert="Pass opens a dialog that asks the lender for a reason. The lender's answer, not yours, so it is inert in the preview.">Pass</button>
+          <button class="btn" type="button" data-inert="Interested tells you at once and shows the lender your contact details. The lender's answer, not yours, so it is inert in the preview.">Interested</button>
+        </div>
+      </div>
       ${body}
-      ${/* Both controls are drawn and neither is wired. The broker is not the
-           lender, and a press here would answer their own deal — data-inert is
-           this file's marker for exactly that. [T] Tony wants a reason captured
-           on the decline and a question back on the interest (5 Aug, 6 Aug);
-           both are named in the tips and neither is designed yet. Outline
-           first, filled last — the modal footer's own order. */""}
-      <div class="lpvacts">
-        <button class="btn btn--outline" type="button" data-inert="Not interested opens a short reason &mdash; [T] Tony wants the decline to say why. The lender's answer, not yours, so it is inert in the preview.">Not interested</button>
-        <button class="btn" type="button" data-inert="Express interest opens a question back to you &mdash; [T] Tony wants interest to carry one. The lender's answer, not yours, so it is inert in the preview.">Express interest</button>
-      </div>
-      </div>
     </div>`;
 }
 
@@ -26042,14 +25985,14 @@ function lSubmitter(r) {
 /* 04.5. The borrower's advisor card rows (.crow with a copy button), since
    the job is the same: reach a broker outside the product. Role reads Broker
    for everyone, because every submitter is one (lexicon fact 2). Message is
-   drawn and disabled until Messages ships [sheet]. The deal's other
-   contacts follow, as on the preview. Shown in full before Interested, as
+   drawn and disabled until Messages ships [sheet]. The broker is the only
+   person on it since 3 Dec: the deal's other contacts ("Also working this
+   deal") went with the form's section, question 338 [T]. Shown in full before Interested, as
    the product does today; question 233 asks whether that should change. */
 function lSubmitterCard(r, d) {
   const s = lSubmitter(r);
-  const row = (ic, k, v, cp) => `<div class="crow">${I(ic, 15)}<span class="v">${esc(v)}</span>${cp
-    ? `<button class="cp" type="button" data-copy="${esc(v)}" data-copyw="${k}" data-tip="Copy the ${k.toLowerCase()}" aria-label="Copy the ${k.toLowerCase()}">${I(IC.copy, 13)}</button>` : ""}</div>`;
-  const others = (d.contacts || []).filter(c => c.name && c.email);
+  const row = (ic, k, v, cp) => `<div class="crow">${I(ic, 16)}<span class="v">${esc(v)}</span>${cp
+    ? `<button class="cp" type="button" data-copy="${esc(v)}" data-copyw="${k}" data-tip="Copy the ${k.toLowerCase()}" aria-label="Copy the ${k.toLowerCase()}">${I(IC.copy, 12)}</button>` : ""}</div>`;
   /* The borrower's Financing advisor card, layout and all [Tanya, 30 Nov:
      "reuse this layout here"]: .bbroker gives the 46 avatar row, the clamped
      bio, and the two contact rows with no rule between them. Message stays in
@@ -26064,24 +26007,12 @@ function lSubmitterCard(r, d) {
         ${s.about ? `<p class="bhint bclamp lrsub__bio">${esc(s.about)}</p>` : ""}
         <div class="crows">${row(IC.mail, "Email", s.email, true)}${s.phone ? row(IC.phone, "Phone", s.phone, true) : ""}</div>
       </div>
-      ${/* Each other contact is a person, drawn as the broker above is: the
-          name with the role beside it, then the same Email and Phone rows
-          with their copy buttons, 1 Dec [Tanya, on Dana Reyes's row: "improve
-          layut here"]. Until then it was a label-and-value row, the name in
-          the muted label track and "role · email · phone" as one value, which
-          broke inside the phone number in a narrow card and gave the second
-          person an underlined mailto where the first has a copy button. The
-          broker's own block, avatar and all [Tanya, the same day, on Bruno's
-          block: "should it look somolar to this?"]: the same .bid with
-          initials in the 46 avatar, the role as the second line. A first
-          pass that day had the name and role on one line with no avatar.
-          Since 2 Dec the caption "Also on this deal" is a hairline
-          (.lrsub). [💡 rec] */ ""}
-      ${others.length ? `${others.map(c => `<div class="lrsub__p">
-        <div class="bid"><span class="bav bav--md">${esc(c.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span><div><b>${esc(c.name)}</b>${c.role ? `<span>${esc(c.role)}</span>` : ""}</div></div>
-        <div class="crows">${row(IC.mail, "Email", c.email, true)}${c.phone ? row(IC.phone, "Phone", c.phone, true) : ""}</div></div>`).join("")}` : ""}
     </div>`;
 }
+/* the Contact card's Message button, on the lender's deal page and on the
+   broker's preview of it: in the card's header (lpvBody), back there on
+   3 Dec after a day in the broker's band */
+const lMsgBtn = () => `<button class="btn btn--outline btn--sm lrmsg" type="button" disabled data-tip="Messages is coming soon">${BIC.msg}Message</button>`;
 /* The pager walks the list the lender came from, with its filters, frozen on
    arrival: deciding a request takes it out of Needs decision, and a live
    list would renumber under the reader [lender triage research, 04.1].
@@ -26269,7 +26200,7 @@ function renderLReq() {
         <div class="mdl__ft"><button class="btn btn--outline" type="button" data-lrqx>Cancel</button><button class="btn" type="button" data-lrqsend disabled>Send to ${esc(sub.first)}</button></div>
       </div>
     </div>` : "";
-  return `${bar}${note}${lpvBody(d, { lender: true, contact: lSubmitterCard(r, d), on: r.on })}${other}${wd}${qd}${lDocPrev()}`;
+  return `${bar}${note}${lpvBody(d, { contact: lSubmitterCard(r, d), on: r.on })}${other}${wd}${qd}${lDocPrev()}`;
 }
 /* Cancel and Escape on the question dialog: focus goes back to the button
    that opened it */
@@ -32372,7 +32303,10 @@ function renderHome() {
          pair carries the flag, so the stock feed is unchanged. */
       : s.status === "interested" ? { av: l.ct, ph: l.ctPhoto, tx: s.was === "not_a_fit" ? `${who} passed on ${what} earlier and is now interested` : `${who} is interested in ${what}`, when: s.seen, href }
       : s.status === "under_review" ? { av: l.ct, ph: l.ctPhoto, tx: `${who} is reviewing ${what}`, when: s.seen, href }
-      : s.status === "not_a_fit" ? { av: l.ct, ph: l.ctPhoto, tx: `${who} marked ${what} not a fit`, when: s.seen, href }
+      /* "passed on", the lender's own word since 23 Nov, and no reason: the
+         feed points to the Selected lenders row that holds it, as the email
+         does [Tanya's suggestion on Lender Figma 38:1429, 30 Nov] [~] */
+      : s.status === "not_a_fit" ? { av: l.ct, ph: l.ctPhoto, tx: `${who} passed on ${what}`, when: s.seen, href: href + "/saved" }
       : null;
   }).filter(Boolean).concat(
     /* "returned your credit" was the last live sentence in the file still
@@ -34832,7 +34766,7 @@ document.addEventListener("click", e => {
   if (t.closest("[data-bemadd]")) {
     S.bem = { v: "", err: "" }; render();
     /* the field is new and empty - land in it, or the click costs a second
-       one, the call data-ctadd already makes */
+       one */
     const f = document.getElementById("bem_new"); if (f) f.focus();
     return;
   }
@@ -34942,17 +34876,6 @@ document.addEventListener("click", e => {
     render(); return;
   }
 
-  const ctAdd = t.closest("[data-ctadd]");
-  if (ctAdd) {
-    S.draft.contacts.push({ name: "", role: "", email: "", phone: "" });
-    render();
-    /* the row is new and empty — land in it, or the click costs a second one */
-    const f = document.getElementById("f_ct" + (S.draft.contacts.length - 1) + "n");
-    if (f) f.focus();
-    return;
-  }
-  const ctRm = t.closest("[data-ctrm]");
-  if (ctRm) { S.draft.contacts.splice(Number(ctRm.dataset.ctrm), 1); render(); return; }
   const seg = t.closest("[data-seg]");
   if (seg) { S.draft[seg.dataset.seg] = seg.dataset.segval; render(); return; }
   const useNm = t.closest("[data-usename]");
@@ -34981,19 +34904,13 @@ document.addEventListener("click", e => {
             propValue: parseFloat(d.propValue) || null, balance: parseFloat(d.balance) || null, projCost: null, shovel: "" }
         : { price: null, underContract: "", closeDate: "",
             propValue: null, balance: null, projCost: parseFloat(d.projCost) || null, shovel: d.shovel };
-    /* a row nobody typed into is scaffolding, not data — dropped. A row with
-       something in it saves as typed, even if thin: silently discarding a name
-       somebody entered is worse than carrying an incomplete contact. */
-    const cts = d.contacts
-      .map(c => ({ name: c.name.trim(), role: c.role, email: c.email.trim(), phone: c.phone.trim() }))
-      .filter(c => c.name || c.role || c.email || c.phone);
     if (editing) {
       Object.assign(editing, { name: d.name.trim(), amt: parseFloat(d.amt), property: d.property,
         financing: d.financing, txType: d.txType, ...tx, city: d.city.trim(), state: d.state, zip: d.zip.trim(),
         summary: d.summary.trim(), docs: { ...d.docs }, files: d.files.slice(),
         addr: d.addr.trim(), units: parseFloat(d.units) || null, sf: parseFloat(d.sf) || null,
         built: parseFloat(d.built) || null, occupancy: parseFloat(d.occupancy) || null,
-        photos: d.photos.slice(), contacts: cts, updated: now });
+        photos: d.photos.slice(), updated: now });
       if (!editing.fromReq) chkDocs(editing);
       location.hash = "/deal/" + editing.id;
     } else {
@@ -35004,7 +34921,7 @@ document.addEventListener("click", e => {
         summary: d.summary.trim() || "No overview yet — add one from Edit deal.", docs: { ...d.docs }, files: d.files.slice(),
         addr: d.addr.trim(), units: parseFloat(d.units) || null, sf: parseFloat(d.sf) || null,
         built: parseFloat(d.built) || null, occupancy: parseFloat(d.occupancy) || null,
-        photos: d.photos.slice(), contacts: cts });
+        photos: d.photos.slice() });
       chkDocs(DEALS[DEALS.length - 1]);
       S.status[id] = "Leads";
       /* the trial band's button has been satisfied, so the band retires */
