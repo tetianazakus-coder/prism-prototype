@@ -23,9 +23,21 @@
     if (grid) {
       const [lead, ...cells] = grid.children;
       const title = lead.querySelector('h3');
+      const art = lead.querySelector('.ops-key');
       const trigger = {trigger: grid, start: 'top 88%', once: true};
-      gsap.fromTo([...lead.children].filter(part => part !== title), {opacity: 0, y: 22},
+      // The title's siblings reveal, not the cell's children: since 7 Dec the title and its line sit in one wrapper
+      // under the key drawing, and revealing the wrapper moved the title twice (with its own line-by-line rise).
+      const text = title ? [...title.parentElement.children].filter(part => part !== title)
+        : [...lead.children].filter(part => part !== art);
+      gsap.fromTo(text, {opacity: 0, y: 22},
         {opacity: 1, y: 0, duration: .9, ease, stagger: .1, clearProps: 'opacity,transform', scrollTrigger: trigger});
+      // The key rises out of its own frame as the title rises out of its mask (Tanya, 8 Dec: "make animation simpler,
+      // maybe animate same way as 'A track record.' text"; it replaces the 7 Dec pen-drawing of ring, building and key).
+      // The drawing's group moves, not the <svg>: an inline <svg> clips its contents, so the svg box is the mask. It
+      // starts just below that box (its top at the box's foot) and rises with the title's 1.05s expo.out.
+      const drawing = art && art.querySelector('g');
+      if (drawing) gsap.fromTo(drawing, {y: () => art.viewBox.baseVal.height - drawing.getBBox().y, opacity: 0},
+        {y: 0, opacity: 1, duration: 1.05, ease, clearProps: 'opacity,transform', scrollTrigger: trigger});
       if (title) SplitText.create(title, {type: 'lines', mask: 'lines', aria: 'none', autoSplit: true, onSplit(split) {
         split.masks.forEach(mask => Object.assign(mask.style, {padding: '0 .22em .14em', margin: '0 -.22em -.14em'}));
         return gsap.fromTo(split.lines, {yPercent: 110, opacity: 0}, {yPercent: 0, opacity: 1, duration: 1.05, ease,
@@ -94,7 +106,7 @@
     const fin = document.querySelector('.fin');
     if (fin) {
       fin.classList.add('rules-drawn');
-      const blocks = [...fin.querySelectorAll('.fin-col, .maybe-row')];
+      const blocks = [...fin.querySelectorAll('.fin-col')];
       const yes = fin.querySelector('.fin-col.yes');
       blocks.forEach(block => {
         const rule = document.createElement('span');
@@ -104,7 +116,7 @@
         const besideYes = block.matches('.fin-col.no') && yes && Math.abs(block.offsetTop - yes.offsetTop) < 2;
         const play = gsap.timeline({delay: besideYes ? .15 : 0, scrollTrigger: {trigger: block, start: 'top 85%', once: true}});
         play.fromTo(rule, {scaleX: 0}, {scaleX: 1, duration: .6, ease: 'power3.out'}, 0);
-        play.fromTo(block.querySelector('h3, .maybe-head'), rise, risen, .25);
+        play.fromTo(block.querySelector('h3'), rise, risen, .25);
         play.fromTo(block.querySelectorAll('li'), rise, {...risen, stagger: .04}, .4);
       });
     }

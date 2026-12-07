@@ -1711,7 +1711,13 @@
      width for it and is where a reader goes for a quote's history. */
   .qcmp th.qk { font-size: 12.5px; font-weight: 500; color: var(--muted-foreground); text-align: left; white-space: nowrap; width: 150px; }
   :where(.app--borrower) .qcmp th.qk { font-size: 12px; }  /* ramp:b */
-  .qcmp th.qcol { vertical-align: top; text-align: left; width: 320px; min-width: 240px; height: auto; padding: 14px 12px 12px; white-space: normal; }
+  /* Column 360 wide, was 320 [Tanya, 7 Dec: asked for Ask your advisor "into the row with the others"]. The three
+     actions need 316px (Select 67, View details 104, Ask your advisor 133, two 6px gaps) and a 320 column leaves 295
+     inside its padding, so the third button always dropped to a second line. 360 leaves 335. A first try at 344 left 3px
+     to spare, which headless Chromium kept and Tanya's Chrome did not: the buttons render a few px wider there. "View details" keeps its
+     full label [Tanya, 7 Dec: "'view' is consisitent with other buttons naming so we should leave it"]. With three
+     quotes the row is one line from a 1366 viewport up; narrower, the table squeezes the columns and it wraps as before. */
+  .qcmp th.qcol { vertical-align: top; text-align: left; width: 360px; min-width: 240px; height: auto; padding: 14px 12px 12px; white-space: normal; }
   .qcmp th.qfill, .qcmp td.qfill { width: auto; }
   .qcol__hd b { display: block; font-size: 13.5px; color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   :where(.app--borrower) .qcol__hd b { font-size: 14px; line-height: 20px; }  /* ramp:b */

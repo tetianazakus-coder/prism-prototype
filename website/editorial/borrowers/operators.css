@@ -20,6 +20,10 @@
    screenshot: "make it like this"). Tuned to this copy in DM Sans 16: line 1 is 466 wide and 499 with "first";
    line 2 is 485 and 513 with "the". Re-measure if the copy changes. */
 .ops .section-heading>.lede{max-width:490px}
+/* Tony's heading (Figma, 4 Dec: "For experienced owner-operators and developers.") is longer than the one it
+   replaced. On desktop the heading keeps its two lines and the lede takes the room that is left; below 1200 the
+   heading wraps to three. */
+@media(min-width:1200px){.ops .section-heading h2{flex:none}}
 .section-heading>.lede p+p{margin-top:14px}
 
 /* 2 · Built for operators. Corso's grid (Tony, Slack, 3 Dec: "refer to the copy … (not the design)") drawn in this
@@ -31,13 +35,22 @@
 .ops-grid li:nth-child(4){grid-column:2}
 .ops-grid h3{font:400 30px/1.2 var(--serif)}
 .ops-grid li:first-child h3{font-size:clamp(40px,3.4vw,54px);line-height:1.08}
-.ops-grid p{font-size:16px;line-height:1.7;color:var(--muted);max-width:420px}
-/* Live eyebrow on a light band: 12 / 600 / 1.32px tracking, #7a6040. */
-.ops-grid p.eyebrow,.size-label{margin-bottom:auto;font-size:12px;line-height:1.35;font-weight:600;letter-spacing:1.32px;color:#7a6040}
+/* 7 Dec 2026, ours: key illustration at the top of the first cell, text block held at the foot (space-between).
+   vector-effect is not inherited from <g>, so it is set on every shape: lines stay 1px at any size. */
+.ops-grid li:first-child{justify-content:space-between;gap:32px}
+.ops-grid li:first-child>div{display:flex;flex-direction:column;gap:12px}
+.ops-key{display:block;width:100%;max-width:330px;height:auto;color:var(--bronze)}
+.ops-key *{vector-effect:non-scaling-stroke}
+.ops-grid h3 em{font-style:italic;color:var(--bronze)}
+.ops-grid p{font-size:16px;line-height:1.7;color:var(--muted);max-width:420px;text-wrap:pretty}
+/* Live eyebrow on a light band: 12 / 600 / 1.32px tracking, #7a6040. The grid's first cell carried one ("Built for
+   operators") until 7 Dec 2026 (Tony, Figma, 4 Dec: "Remove this"); the scale's label still uses the style. */
+.size-label{margin-bottom:auto;font-size:12px;line-height:1.35;font-weight:600;letter-spacing:1.32px;color:#7a6040}
 .size-label{margin-bottom:18px}
 
-/* 3 · Loan size as a scale. The segments are not to scale; the ticks carry the numbers (question 339 is open on the
-   ceiling: $75M+ financed, above $100M case by case). */
+/* 3 · Loan size as a scale. The segments are not to scale; the ticks carry the numbers. Since 7 Dec the bands are
+   Tony's (Figma, 4 Dec): under $2M, $2M to $5M, $5M to $75M, over $75M. That closes the gap question 339 asked about
+   (it was "$75M+ financed, above $100M case by case"). */
 .size{margin:0 0 56px}
 .size-bar{display:grid;grid-template-columns:1fr 1fr 3.2fr 1fr;gap:4px;margin:0;padding:0;list-style:none}
 .size-bar li{position:relative;display:flex;flex-direction:column;gap:6px}
@@ -50,8 +63,8 @@
 .size-bar .tick{position:absolute;top:-24px;right:-2px;transform:translateX(50%);font-size:12px;font-weight:600;font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink)}
 .size-bar .tick::after{content:"";position:absolute;left:50%;top:20px;width:1px;height:18px;background:var(--ink)}
 
-/* 4 · What we finance and what we don't: yes and no carry the weight; case by case is one open row under them, its
-   top rule the tan of the case-by-case bars (it was folded until Tanya's "ok", 3 Dec). */
+/* 4 · What we finance and what we don't: two lists, yes and no. A Case by case row sat under them (folded, then open
+   from 3 Dec) until 7 Dec, when it went with its styles by Tony's Figma comment of 4 Dec: "remove this block". */
 .fin{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .fin-col{padding:32px 36px 28px;background:var(--white);border:1px solid var(--line)}
 /* Top rules in the icons' green and red (Tanya, 3 Dec: "add color codding to this lines as well"). */
@@ -65,27 +78,32 @@
    style here same as other items"; "remove dividers"; "add diamond icons"). */
 .fin-col.yes h3 svg{stroke:#2f6b23}
 .fin-col.no h3 svg{stroke:#9b2c2c}
-.fin-col ul,.maybe-row ul{margin:0;list-style:none}
-.fin-col ul{padding:10px 0 0}
-.fin-col li,.maybe-row li{position:relative;padding:7px 0 7px 22px;font-size:16px;line-height:1.5}
-.fin-col li::before,.maybe-row li::before{content:"";position:absolute;left:1px;top:calc(7px + .75em - 3px);width:6px;height:6px;background:var(--bronze);transform:rotate(45deg)}
+.fin-col ul{margin:0;list-style:none;padding:10px 0 0}
+.fin-col li{position:relative;padding:7px 0 7px 22px;font-size:16px;line-height:1.5}
+.fin-col li::before{content:"";position:absolute;left:1px;top:calc(7px + .75em - 3px);width:6px;height:6px;background:var(--bronze);transform:rotate(45deg)}
 /* operators-motion.js draws the top rules: it adds .rules-drawn and a .fin-rule span per block, so the border is
    painted only when the script runs. The span sits over the 2px border, side borders included. */
-.fin-col,.maybe-row{position:relative}
+.fin-col{position:relative}
 .fin-rule{position:absolute;top:-2px;left:-1px;right:-1px;height:2px;transform-origin:left center}
-.rules-drawn :is(.fin-col,.maybe-row){border-top-color:transparent}
+.rules-drawn .fin-col{border-top-color:transparent}
 .fin-col.yes .fin-rule{background:#2f6b23}
 .fin-col.no .fin-rule{background:#9b2c2c}
-.maybe-row .fin-rule{background:#c9b597}
-.maybe-row{grid-column:1/-1;background:var(--white);border:1px solid var(--line);border-top:2px solid #c9b597}
-/* The head's rule sits inside the padding, like the yes / no headings' (Tanya, 3 Dec: "make same divider style"). */
-.maybe-head{margin:0 36px;padding:22px 0 16px;border-bottom:1px solid var(--line)}
-.maybe-head h3{font:400 24px/1.25 var(--serif)}
-.maybe-head p{font-size:15px;color:var(--muted);margin-top:2px}
-.maybe-row ul{display:grid;grid-template-columns:1fr 1fr;column-gap:48px;padding:10px 36px 24px}
 .fin-note{grid-column:1/-1;font-size:14px;color:var(--muted)}
+/* "income-producing" stays whole [Tanya, 7 Dec]: at 1440 the browser broke the line at its own hyphen, which read
+   as a word split by mistake. */
+.fin-col .nobr{white-space:nowrap}
 
 /* 6 · Closing band: two buttons and the log-in line under them. */
+/* Tony's line above the buttons (Figma, 4 Dec) takes the band's shared paragraph style; pretty wrapping keeps its
+   last line from ending on one word at the widths where it wraps. */
+.final-ops .final-grid p{text-wrap:pretty}
+/* Two lines on desktop [Tanya, 7 Dec: "write this into 2 lines"]: the line ran as one ~100-character row across the
+   band. A 60ch measure, centred, with balanced wrapping, splits it into two near-equal lines. */
+.final-ops .final-grid p{max-width:60ch;margin-inline:auto;text-wrap:balance}
+/* Heading on one line [Tanya, 7 Dec: "make this one line"]: the bronze "next deal." stays italic but runs inline after
+   "Bring us your" instead of dropping to its own line (editorial.css sets h2 em to display:block). Narrow screens
+   still wrap naturally. */
+.final-ops h2 em{display:inline}
 .final-ops .closing-actions{justify-content:center}
 .final-ops .button.ghost{background:transparent;border-color:#5a6a88;color:var(--paper)}
 .final-ops .button.ghost:hover{background:rgba(246,243,237,.1)}
@@ -99,7 +117,6 @@
 }
 @media(max-width:850px){
   .fin{grid-template-columns:1fr}
-  .maybe-row ul{grid-template-columns:1fr}
 }
 @media(max-width:600px){
   .section-heading{gap:20px}
@@ -108,12 +125,49 @@
   .fin-col h3{font-size:24px}
   .ops-grid h3{font-size:26px}
   .fin-col{padding:24px 22px 18px}
-  .maybe-head{margin:0 22px;padding:18px 0 14px}
-  .maybe-row ul{padding:12px 22px 18px}
   /* The scale turns into four rows, each with its own short bar, so no label is squeezed. */
   .size-bar{grid-template-columns:1fr;gap:14px}
   .size-bar li{display:grid;grid-template-columns:56px 1fr;column-gap:16px;align-items:start}
   .size-bar .bar{grid-row:span 2;margin-top:6px}
   .size-bar b{padding-top:0}
   .size-bar .tick{display:none}
+}
+
+/* Hero headline size, 7 Dec 2026. Tony's headline of 4 Dec, "Middle-market financing for multifamily and commercial
+   real estate" [T], is nine long words; at the shared 60 to 76px it ran five lines in the 598px column and made the
+   hero 135px taller. These sizes are measured, not derived: three lines from 1151 up and from 601 to 850, four lines
+   from 851 to 1150 and on phones [rec]. Only this page loads this file, so the shared hero sizes are untouched. */
+.hero h1{font-size:clamp(42px,3.75vw,54px)}
+@media(max-width:1150px){.hero h1{font-size:4.5vw}}
+@media(max-width:850px){.hero h1{font-size:min(54px,8vw)}}
+@media(max-width:600px){.hero h1{font-size:9.2vw}}
+
+/* Hero screen scale, 7 Dec 2026. The shared .hero-screen is 1080px wide and runs off the figure's right edge, which
+   suited the My deals table but showed one quote column of three. Tony's point is the quotes side by side [T], so
+   here the screen is sized from the figure: 970 of the capture's 1200px sit inside it, which is the row labels, two
+   whole quotes and the start of the third [rec]. At 390 the screen text is small; the three columns still read.
+   Later on 7 Dec the screen moved up, from 84px (52 and 40 on narrower screens) to 24px at every width, the same as
+   its left inset (Tanya: "move browert image up, to show structure section"). At 1440 the figure now shows the
+   comparison down to the Prepayment row and the start of Costs; the capture is 960px tall, was 750, so the screen
+   does not end above the figure's lower edge. */
+.hero-screen{top:24px;left:24px;width:calc((100% - 24px)*1.237)}
+
+/* Trust strip in motion, 7 Dec 2026 (Tony, Figma, 4 Dec: "Trust Strip, scrolling like Home page"). The shared
+   .trust-strip (components.css, also on Lenders) is a wrapping list with the rule and the padding on the <ul>. Here the
+   <ul> slides, so the rule and the padding move up to .trust-run, which stands still; the clear space is the same
+   (23px over the text, 31 under). Still state (no script, reduced motion): seven sentences wrap from the left, not
+   spread edge to edge, which left ragged holes in the short last row. Moving state (.moving, set by
+   shared/marquee.js): one line, faded at both edges as Home's row is. The space between items is padding on each
+   item, not a flex gap: the track slides by half its width, and a gap would leave the seam between the two copies
+   32px short. */
+.trust-run{padding:23px 0 31px;border-top:1px solid var(--line)}
+.trust-run .trust-strip{justify-content:flex-start;padding:0;border-top:0}
+.trust-run.moving .trust-rail{overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+.trust-run.moving.held .trust-rail{cursor:grabbing}
+.trust-run.moving .trust-track{display:flex;width:max-content;will-change:transform}
+.trust-run.moving .trust-strip{flex-flow:row nowrap;gap:0}
+.trust-run.moving .trust-strip li{padding-right:56px;white-space:nowrap}
+@media(max-width:700px){
+  .trust-run.moving .trust-strip li{padding-right:40px}
+  .trust-run.moving .trust-rail{-webkit-mask-image:linear-gradient(90deg,#000,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000,#000 calc(100% - 40px),transparent)}
 }
