@@ -3520,7 +3520,11 @@
   .sel__q .inp { width: 100%; }
   .sel__none { margin: 0; padding: 6px 8px; font-size: 14px; color: var(--muted-foreground); }
   .sel__item .d { width: 8px; height: 8px; border-radius: 9999px; flex: none; }
-  .sel__item .nm { flex: 1; }
+  /* a name too long for the list ends in an ellipsis, and only then carries
+     its full text as a tooltip (set on hover, see "selTip"). Every row had a
+     title, so a short one showed its own name again ("Alabama" over
+     Alabama) [Tanya, 10 Dec: screenshots of Property type and State]. */
+  .sel__item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .sel__tick { position: absolute; right: 8px; display: grid; place-items: center; width: 14px; height: 14px; color: var(--foreground); }
   .rowkebab { width: 32px; height: 32px; flex: none; border: 0; background: none; border-radius: var(--radius-sm); cursor: pointer; color: var(--muted-foreground); display: grid; place-items: center; }
   .rowkebab:hover, .rowkebab[aria-expanded="true"] { background: var(--accent); color: var(--foreground); }
@@ -8942,11 +8946,16 @@
      card [Tanya, 10 Dec: "make cards responsive, set the minimum width for
      card, so on big screens one row contains more cards"]. The minimum is
      what four facts in one line need, so the facts never wrap and a row drops
-     a card instead: 580 = 18+18 card padding, 14+14 strip padding, three 16
-     gaps and four 114 columns, the width of "Equity – preferred", the longest
-     fixed value [Tanya, 10 Dec: "don't wrap this part ... if there's no space
-     for 4 items in the row - just show 2 cards instead of 3"]. */
-  .mkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(580px, 100%), 1fr)); gap: 16px; }
+     a card instead: 554 = 18+18 card padding, 10+10 strip padding, three 10
+     gaps and four 117 columns, the width of "Equity – preferred" (116.3
+     measured in Chromium), the longest fixed value [Tanya, 10 Dec: "don't wrap this part ... if there's no space
+     for 4 items in the row - just show 2 cards instead of 3"]. It was 580
+     (14 strip padding, 16 gaps, 114 columns), which at 1440 with the rail
+     open (a 1130 grid) left one card to a row while the collapsed rail had
+     two; 554 x 2 + 16 = 1124 fits, so 1440 shows two either way [Tanya, 10 Dec: "in 1440
+     when nav sidebar open can 2 cards fit same way in the row, as with
+     sidebar colapsed?"]. */
+  .mkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(554px, 100%), 1fr)); gap: 16px; }
   .mkgrid .mkcard { display: flex; flex-direction: column; }
   /* the empty card spans the grid, so it is as wide as the feed it stands in
      for, across every column [Tanya, 10 Dec:
@@ -8960,6 +8969,15 @@
   .mkcard__who { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
   .mkcard__who b { color: var(--foreground); font-weight: 600; }
   .mkcard__who span { display: block; }
+  /* name and company as the comment rows write them: a 6px gap, no dot.
+     A post's date has no "Posted": it can only mean that, where a closing's
+     card also says "Closed" [Tanya, 10 Dec: "how to improve font styles,
+     color and components/layout here?"]. The topic is an outline badge on
+     the date line, 8 after it, no dot [Tanya, 10 Dec: "can it be a badge?"];
+     outline, because the muted badge already marks "Author" in a thread. */
+  .mkcard__co { font-style: normal; margin-left: 6px; }
+  .mkcard__who .mkcard__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
+  .mkcard__who .mkcard__meta .badge { display: inline-flex; }
   /* the poster's Edit and Remove show on hover, as the lender's Requests rows
      (.lracts__in): opacity, not visibility, so :focus-within can still reveal
      them from the keyboard; always on where there is no hover [Tanya, 10 Dec:
@@ -8984,7 +9002,7 @@
      the numbers read as one block; the rule moves to the footer, which is a
      different kind of thing [Tanya, 10 Dec: "how to improve layout in this
      part?", "go"] */
-  .mkfacts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--background); }
+  .mkfacts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; margin: 14px 0 0; padding: 10px; border-radius: 8px; background: var(--background); }
   .mkfacts div { min-width: 0; }
   .mkfacts dt { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
   .mkfacts dd { margin: 2px 0 0; font-size: 14px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums;
@@ -9052,6 +9070,74 @@
   #mkcm { scroll-margin-top: 16px; }
   .mkcomp textarea { height: auto; min-height: 72px; padding: 8px 12px; resize: vertical; line-height: 20px; }
   .mkcomp .r { display: flex; justify-content: flex-end; gap: 8px; }
+  /* ---- Market intelligence: Commentary, lender side, 10 Dec ----
+     L8 to L10 of lender-feeds-build-plan.md [Tanya, 10 Dec: "go"]. Closings
+     and Commentary are two addresses under one rail item, so they are page
+     tabs: the underline strip (.sumtabs' numbers, 40 tall, 14px, 24 between,
+     label-width underline, Prism Tabs/Page), as links because each has its
+     own address. The pills under Closings stay a filter inside a tab, so a
+     tab and a filter never look alike [💡 rec]. */
+  .mktabs { display: flex; gap: 24px; margin-bottom: 16px; box-shadow: inset 0 -1px 0 var(--border); overflow-x: auto; }
+  .mktabs a { display: inline-flex; align-items: center; height: 40px; font-size: 14px; font-weight: 500; white-space: nowrap;
+    color: var(--muted-foreground); text-decoration: none; border-bottom: 2px solid transparent; }
+  .mktabs a:hover:not([aria-current]) { color: var(--foreground); }
+  .mktabs a[aria-current] { color: var(--foreground); font-weight: 600; border-bottom-color: var(--primary); }
+  /* The feed is the Closings grid, .mkgrid: as many 580 cards as fit, two at
+     1440, so the two tabs share one layout [Tanya, 10 Dec: "make same layout
+     with 2 cards on the row"]. This replaces the single 760 column. The card
+     is the closing card's byline, hover actions and footer, with the text in
+     place of the facts: four lines on the feed, all of it on the post's page.
+     Cards in a row share a height, so the footer sits at the bottom. */
+  .mkpost { display: flex; flex-direction: column; }
+  /* the topic is the date line's last item, "Posted Dec 9 · Deal appetite",
+     where Reddit (r/sub · 1d), Peerlist (#ask · 2m), Digg (/tech · 1d) and
+     Circle ("Posting in") put a post's channel (Mobbin, 10 Dec). It was an
+     outline badge on a row of its own, the website teaser's tag, which cost
+     every card a line [Tanya, 10 Dec: "where is more logically to move the
+     badge?"]. */
+  .mkpost__txt { margin: 10px 0 14px; font-size: 14px; line-height: 22px; white-space: pre-line;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  .mkpost .mkcard__ft { margin-top: auto; }
+  /* L10, the post and its comments in one card, a rule between: the comments
+     belong to the post, as on LinkedIn, Circle, Whop, Threads, Substack
+     (Mobbin, 10 Dec) [Tanya, 10 Dec: "should it be combined to the one
+     section?"]. A closing's page keeps its own Comments card, because the
+     closing is several cards of facts already. */
+  .mkpdet { max-width: 760px; padding: 0; }
+  .mkpdet .mkpost__txt { display: block; -webkit-line-clamp: none; overflow: visible; }
+  .mkpdet__post { padding: 16px 18px 18px; }
+  /* a post's byline is its heading, since a post has no title: the name at
+     16 semibold, the avatar at 44 (the Prism Avatar step after 32), the
+     company and date line at 14, matching the Comments heading on the
+     post's page [Tanya, 10 Dec: "make this title more accent ... to have
+     similar weight"], then on the feed cards too [Tanya, 10 Dec: "make this
+     section more outstanding? like in details"]. Closing cards tried it
+     too and went back to 32 and 13 [Tanya, 10 Dec: "on Closings revert"]:
+     there the amount is the heading. */
+  .mkpost .mkcard__by { gap: 12px; }
+  .mkpost .mkav { width: 44px; height: 44px; font-size: 14px; }
+  .mkpost .mkcard__who { font-size: 14px; line-height: 20px; }
+  .mkpost .mkcard__who b { font-size: 16px; line-height: 24px; }
+  .mkpdet__cm { padding: 16px 18px 18px; border-top: 1px solid var(--border); scroll-margin-top: 16px; }
+  .mkpdet__cmhd { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; }
+  /* 14 / 600, Prism Body/sm-semibold: at 16 it matched the post author's
+     name above it, so the section label competed with the post [Tanya,
+     10 Dec: "make 'comments' title font smaller"] */
+  .mkpdet__cmhd h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+  .mkpdet__cmhd span { font-size: 14px; color: var(--muted-foreground); }
+  /* L9, writing a post, is a dialog over the tab: two fields, as LinkedIn,
+     Threads, Circle, Glassdoor, Peerlist and Deputy (10 of 12 composers on
+     Mobbin, 10 Dec) [Tanya, 10 Dec: "should we make it as a modal"]. The
+     closing stays a page: 21 fields. 640 wide for long text; the topic list
+     drops past the body, so the body does not clip (.mdl--clo's rule). */
+  .mdl--mkp { max-width: 640px; }
+  .mdl--mkp .mdl__bd { overflow: visible; }
+  .mdl--mkp .mkby { margin-bottom: 16px; }
+  .mdl--mkp .mdl__ft .mkaud { display: inline-flex; align-items: center; gap: 6px; margin-right: auto;
+    font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  /* the shared .fld textarea.inp sets 96 at (0,2,1), so the post box names
+     its field to keep its 200 */
+  .fld textarea.inp.mkp__inp { height: auto; min-height: 200px; padding: 8px 12px; resize: vertical; line-height: 22px; }
   @media (max-width: 900px) {
     .mkdet { grid-template-columns: minmax(0, 1fr); }
     .mkkv { grid-template-columns: 140px minmax(0, 1fr); }
@@ -13586,8 +13672,20 @@ function srchBox(id, val, ph, label, style) {
    you type (the borrower form's state, 16 Nov: the task doc's "Searchable
    select (type to filter)"). Filtering hides rows in place, no re-render, so
    the box keeps its focus; Enter picks the first row left, Down moves into
-   the list. Every other caller passes no q and is unchanged. */
+   the list.
+   Since 10 Dec every list longer than SEL_Q_MIN gets the box, so the rule
+   lives here and not in each caller: past 12 the list scrolls (about eight
+   rows show) and the reader knows the value by name - a state (51), a
+   property type (24), a document category (37), a country (13), a deal or
+   an entity once there are many. 12 and under stays a list to scan: month,
+   statuses, sorts, the closing form's short lists. The 26 Aug Deals filter
+   drew the same line, 24 with type-ahead and 8 without [Tanya, 10 Dec:
+   "check dropdowns, in what cases we should add search inside dropdown",
+   "go"]. Callers with a known list pass their own words ("Search states");
+   the rest read "Search". */
+const SEL_Q_MIN = 12;
 function selCtl(key, opts, cur, label, ph, withLbl, q) {
+  if (!q && opts.length > SEL_Q_MIN) q = "Search";
   const open = S.selOpen === key;
   /* an empty cur draws a placeholder instead of silently claiming opts[0] —
      the form selects start unset; every pre-existing caller passes a set cur */
@@ -13601,7 +13699,7 @@ function selCtl(key, opts, cur, label, ph, withLbl, q) {
     ${open ? `<div class="sel__pop" role="listbox" aria-label="${esc(label)}">
       ${q ? `<div class="sel__q"><input class="inp" type="text" data-selq="${esc(key)}" placeholder="${esc(q)}" aria-label="${esc(q)}" autocomplete="off" spellcheck="false"></div><p class="sel__none" hidden>No matches</p>` : ""}
       ${opts.map((o, i) => `${o.lvl === 0 && i ? `<div class="sel__sep" role="separator"></div>` : ""}<button type="button" role="option" aria-selected="${o.v === cur}"
-        class="sel__item${o.lvl === 0 ? " sel__item--top" : o.grp ? " sel__item--grp" : ""}" data-selopt="${esc(key)}" data-selval="${esc(o.v)}" title="${esc(o.label)}"${o.lvl ? ` style="padding-left:${8 + o.lvl * 16}px"` : ""}>
+        class="sel__item${o.lvl === 0 ? " sel__item--top" : o.grp ? " sel__item--grp" : ""}" data-selopt="${esc(key)}" data-selval="${esc(o.v)}"${o.lvl ? ` style="padding-left:${8 + o.lvl * 16}px"` : ""}>
         ${o.tone ? `<span class="d d-${o.tone}"></span>` : ""}
         <span class="nm">${esc(o.label)}</span>
         ${o.v === cur ? `<span class="sel__tick" aria-hidden="true">${TICK}</span>` : ""}
@@ -13673,6 +13771,7 @@ function applySel(key, v) {
   if (kind === "clo") { if (S.clo) S.clo.f[id] = v; return; }
   /* the closing form's selects; a new index drops the old one's term */
   if (kind === "mk") { if (S.mk) { if (id === "idx" && S.mk.f.idx !== v) S.mk.f.ten = ""; S.mk.f[id] = v; } return; }
+  if (kind === "mkp") { if (S.mkp) S.mkp.f[id] = v; return; }
   if (kind === "bpf") {
     /* a US state means nothing once the country is not the US, and a typed
        province means nothing once it is, so crossing that line clears it */
@@ -14700,7 +14799,7 @@ function renderDealForm() {
         <div class="fldrow fldrow--2">
           <div class="fld ${miss.property ? "err" : ""}">
             <label>Property type <span class="req">*</span></label>
-            <div class="fld__sel">${selCtl("nd:property", propOpts, d.property, "Property type")}</div>
+            <div class="fld__sel">${selCtl("nd:property", propOpts, d.property, "Property type", undefined, false, "Search property types")}</div>
             ${miss.property ? `<div class="errmsg">Pick a property type. Matching scores on it.</div>` : ""}
           </div>
           <div class="fld">
@@ -14733,7 +14832,7 @@ function renderDealForm() {
           </div>
           <div class="fld ${miss.state ? "err" : ""}">
             <label>State <span class="req">*</span></label>
-            <div class="fld__sel">${selCtl("nd:state", stOpts, d.state, "State")}</div>
+            <div class="fld__sel">${selCtl("nd:state", stOpts, d.state, "State", undefined, false, "Search states")}</div>
             ${miss.state ? `<div class="errmsg">Matching scores on state.</div>` : ""}
           </div>
           <div class="fld ${miss.zip ? "err" : ""}">
@@ -19632,7 +19731,7 @@ function addBkModal() {
           </div>
           <div class="fld ${miss.st ? "err" : ""}">
             <label>State <span class="req">*</span></label>
-            <div class="fld__sel">${selCtl("ab:st", stOpts, f.st, "State")}</div>
+            <div class="fld__sel">${selCtl("ab:st", stOpts, f.st, "State", undefined, false, "Search states")}</div>
             ${miss.st ? `<div class="errmsg">Pick a state. It is the only geography this record carries.</div>` : ""}
           </div>
         </div>
@@ -23112,7 +23211,7 @@ function profContact(sec = "contact") {
         </div>
         <div class="fldrow fldrow--2">
           <div class="fld"><label>State you are based in <span class="req">*</span></label>
-            <div class="fld__sel">${/* "Choose a state" is the product's own (IdentityForm.tsx); a new lender sees it, see lSetupCard */""}${selCtl("pf:state", stOpts, P.state, "State you are based in", "Choose a state")}</div></div>
+            <div class="fld__sel">${/* "Choose a state" is the product's own (IdentityForm.tsx); a new lender sees it, see lSetupCard */""}${selCtl("pf:state", stOpts, P.state, "State you are based in", "Choose a state", false, "Search states")}</div></div>
           <div class="fld"><label for="p_city">City${OPT}</label>
             <input class="inp" id="p_city" data-pf="city" autocomplete="off" value="${esc(P.city)}" placeholder="Austin"></div>
         </div>
@@ -23291,7 +23390,7 @@ function cloModal() {
              housing / mobile home park") ellipsised in the half column. -->
         <div class="fld ${miss.type ? "err" : ""}">
           <label>Property type <span class="req">*</span></label>
-          <div class="fld__sel">${selCtl("clo:type", typeOpts, f.type, "Property type", "Select a property type")}</div>
+          <div class="fld__sel">${selCtl("clo:type", typeOpts, f.type, "Property type", "Select a property type", false, "Search property types")}</div>
           ${err("type", "Choose a property type.")}
         </div>
         <div class="fldrow fldrow--2">
@@ -23302,7 +23401,7 @@ function cloModal() {
           </div>
           <div class="fld ${miss.st ? "err" : ""}">
             <label>State <span class="req">*</span></label>
-            <div class="fld__sel">${selCtl("clo:st", stOpts, f.st, "State", "Select a state")}</div>
+            <div class="fld__sel">${selCtl("clo:st", stOpts, f.st, "State", "Select a state", false, "Search states")}</div>
             ${err("st", "Choose a state.")}
           </div>
         </div>
@@ -28367,7 +28466,7 @@ function renderLoanNew() {
       ${inp("name", "Property name", { req: 1, ph: "e.g. Lakeview Flats", err: "Name the property. It is what the deal is called." })}
       <div class="fldrow fldrow--2">
         <div class="fld${m("property")}"><label>Property type <span class="req">*</span></label>
-          <div class="fld__sel">${selCtl("lf:property", PROPERTY_TYPES.map(v => ({ v, label: v })), d.property, "Property type", "Pick a type")}</div>${err("property", "Pick a property type.")}</div>
+          <div class="fld__sel">${selCtl("lf:property", PROPERTY_TYPES.map(v => ({ v, label: v })), d.property, "Property type", "Pick a type", false, "Search property types")}</div>${err("property", "Pick a property type.")}</div>
         ${/* "Units (or rooms if hotel)" [T, Figma comment on 251:4063]. Said in
               the label rather than swapped on Property type = Hotel, so the
               one field covers both without a relabel the borrower has to
@@ -28387,7 +28486,7 @@ function renderLoanNew() {
       <div class="fldrow fldrow--2">${inp("addr", "Street address", { req: 1, ac: 1, ph: "2201 S Lamar Blvd" })}${inp("city", "City", { req: 1, ph: "Austin" })}</div>
       <div class="fldrow fldrow--2">
         <div class="fld${m("state")}"><label>State <span class="req">*</span></label>
-          <div class="fld__sel">${selCtl("lf:state", US_STATES.map(([a, n]) => ({ v: a, label: `${n} (${a})` })), d.state, "State", "Pick a state")}</div>${err("state", "Pick a state.")}</div>
+          <div class="fld__sel">${selCtl("lf:state", US_STATES.map(([a, n]) => ({ v: a, label: `${n} (${a})` })), d.state, "State", "Pick a state", false, "Search states")}</div>${err("state", "Pick a state.")}</div>
         ${inp("zip", "Zip", { req: 1, num: 1, ph: "78704", err: "Five digits. The zip decides which advisors can take it." })}</div>
       ${/* Other addresses and the tax-parcel questions [T, Figma comment on
             15:396, 8 Oct: "Refer to this form ... All optional fields"]. They
@@ -30934,7 +31033,7 @@ function bUpModal() {
      sentence under the dropzone throughout. Nothing above is withdrawn; the
      list is simply a second way to say what the subtitle already says in the
      space the dialog has. Do not re-raise it without a new reason. */
-  const bd = `${cur.id === "new" ? `<div class="fld"><label>Category</label><div class="fld__sel">${selCtl("bup:cat", BDOC_CATS.map(c => ({ v: c, label: c })), S.bupCat, "Category")}</div></div>`
+  const bd = `${cur.id === "new" ? `<div class="fld"><label>Category</label><div class="fld__sel">${selCtl("bup:cat", BDOC_CATS.map(c => ({ v: c, label: c })), S.bupCat, "Category", undefined, false, "Search categories")}</div></div>`
       : `${/* the broker's instruction is an Alert, not a quoted block [Tanya,
              5 Oct: "this should be info banner alert"]. Same argument as the
              dropzone two blocks down and the .fkv above it: the pattern
@@ -32031,7 +32130,7 @@ function renderBProfile() {
   const fld = (k, lbl, ph, req, hint) => `<div class="fld"><label for="bp_${k}">${lbl}${req ? ` <span class="req">*</span>` : optTag}</label>
       <input class="inp" id="bp_${k}" data-pf="${k}" autocomplete="off" value="${esc(P[k] || "")}" placeholder="${ph}"${hint ? ` aria-describedby="bp_${k}_h"` : ""}>${hint ? `<div class="hint" id="bp_${k}_h">${hint}</div>` : ""}</div>`;
   const stSel = (k, lbl) => `<div class="fld"><label>${lbl}${optTag}</label>
-      <div class="fld__sel">${selCtl("bpf:" + k, (P[k] ? [{ v: "", label: "\u2014" }] : []).concat(US_STATES.map(([a, n]) => ({ v: a, label: `${n} (${a})` }))), P[k], lbl, "Pick a state")}</div></div>`;
+      <div class="fld__sel">${selCtl("bpf:" + k, (P[k] ? [{ v: "", label: "\u2014" }] : []).concat(US_STATES.map(([a, n]) => ({ v: a, label: `${n} (${a})` }))), P[k], lbl, "Pick a state", false, "Search states")}</div></div>`;
   let body;
   if (sec.k === "person") body = `<div class="card"><div class="card__ct">
       <div class="bid" style="margin-bottom:16px"><span class="bav bav--lg">${profAv()}</span>
@@ -32052,7 +32151,7 @@ function renderBProfile() {
       <div class="fldrow">${fld("email", "Email", "you@company.com", 1)}${fld("mobile", "Mobile phone", "(555) 123-4567")}${fld("office", "Office phone", "(555) 123-4500")}</div>
       <div class="fldrow">${fld("city", "City", "Austin")}${P.country === "United States" ? stSel("state", "State")
         : fld("state", "State or province", "Ontario")}<div class="fld"><label>Country${optTag}</label>
-        <div class="fld__sel">${selCtl("bpf:country", BP_COUNTRIES.map(c => ({ v: c, label: c })), P.country, "Country")}</div></div></div>
+        <div class="fld__sel">${selCtl("bpf:country", BP_COUNTRIES.map(c => ({ v: c, label: c })), P.country, "Country", undefined, false, "Search countries")}</div></div></div>
     </div><div class="card__ft">${profSaveBtns("bperson")}</div></div>`;
   /* A "Every field here is optional." line stood over Company and over Sponsor
      until 28 Sep (Tanya), and both are gone. What carries it instead is the
@@ -33041,7 +33140,13 @@ const MKT = [
   { id: "c5", by: 4, at: "2026-11-14", mo: "2026-11", type: "Office-multi tenant", city: "Charlotte", st: "NC", amt: 12750000,
     tx: "Refinance", inv: "Equity – preferred", invX: "", ltv: "70", ltvS: "", ltc: "", dy: "", dyS: "", dscr: "", dscrS: "", yb: "1998",
     rate: "Fixed", idx: "Fixed Coupon—No Index Quoted", ten: "", idxX: "", idxR: "", spr: "", allin: "11.50", rec: "Non-recourse",
-    term: "5", amort: "", io: "5", exec: "Other", execX: "Recapitalization", note: "", cm: [] }
+    term: "5", amort: "", io: "5", exec: "Other", execX: "Recapitalization", note: "", cm: [] },
+  /* a sixth closing, so the feed fills two full rows of three at the widths
+     that show three [Tanya, 10 Dec: "show 6 cards here"]. Sample values [~]. */
+  { id: "c6", by: 2, at: "2026-11-10", mo: "2026-10", type: "Self-storage", city: "Atlanta", st: "GA", amt: 6750000,
+    tx: "Refinance", inv: "Senior debt", invX: "", ltv: "60", ltvS: "", ltc: "", dy: "", dyS: "", dscr: "1.45", dscrS: "", yb: "2015",
+    rate: "Fixed", idx: "U.S. Treasury Yield", ten: "5 years", idxX: "", idxR: "", spr: "", allin: "6.40", rec: "Non-recourse",
+    term: "5", amort: "30", io: "", exec: "Stabilized permanent financing", execX: "", note: "", cm: [] }
 ];
 const mkMine = c => c.by === 1;
 const mkAll = () => MKT.filter(c => !(S.lFresh && c.seed));
@@ -33089,7 +33194,7 @@ function mkCard(c) {
   const facts = [["Investment type", mkOther(c.inv, c.invX)], ["As-is LTV", mkPct(c.ltv)], ["LTC", mkPct(c.ltc)],
     ["Going-in DSCR", mkX(c.dscr)], ["All-in rate", mkRate(c.allin)], ["Term", mkYrs(c.term)]].filter(f => f[1]).slice(0, 4);
   return `<article class="card mkcard">
-    <div class="mkcard__by">${mkAv(p)}<div class="mkcard__who"><b>${esc(p.name)}</b> · ${esc(p.co)}<span>Posted ${mkDay(c.at)}</span></div>
+    <div class="mkcard__by">${mkAv(p)}<div class="mkcard__who"><b>${esc(p.name)}</b><em class="mkcard__co">${esc(p.co)}</em><span>Posted ${mkDay(c.at)}</span></div>
       ${p.me ? `<div class="mkcard__acts">
         <a class="btn btn--ghost btn--sm btn--ico" href="#/market/c/${c.id}/edit" data-tip="Edit" aria-label="Edit closing, ${esc(c.city)}, ${mkMo(c.mo)}">${MK_PEN}</a>
         <button class="btn btn--ghost btn--sm btn--ico mkdel" type="button" data-mkrm="${c.id}" data-tip="Remove" aria-label="Remove closing, ${esc(c.city)}, ${mkMo(c.mo)}">${MK_TRASH}</button>
@@ -33102,12 +33207,22 @@ function mkCard(c) {
       <a class="btn btn--ghost btn--sm mkcard__go" href="#/market/c/${c.id}" aria-label="View closing, ${esc(c.city)}, ${mkMo(c.mo)}">View closing${MK_CHEV}</a></div>
   </article>`;
 }
+/* the page tabs, Closings and Commentary (Polls joins in step 5); each tab
+   changes the header's line and button, since each is its own address */
+function mkHead(tab) {
+  const p = tab === "p";
+  return `<div class="head"><div><h1>Market intelligence</h1>
+      <p>${p ? "Your posts, for Pro brokers only. Other lenders and the public site don't see them."
+        : "Closings lenders post on LenderPrism. Pro brokers see every field you add; the public site shows only the required ones."}</p></div>
+    <div class="head__acts">${p ? `<button class="btn" type="button" data-mkpnew>Write a post</button>` : `<a class="btn" href="#/market/new">Post a closing</a>`}</div></div>
+    <nav class="mktabs" aria-label="Market intelligence">${[["c", "Closings", "#/market"], ["p", "Commentary", "#/market/commentary"]].map(([k, l, h]) =>
+      `<a href="${h}"${tab === k ? ` aria-current="page"` : ""}>${l}</a>`).join("")}</nav>`;
+}
 function renderMarket() {
+  if (S.mkTab === "p") return renderMkp();
   const all = mkAll(), mine = all.filter(mkMine), v = S.mkView === "mine" ? "mine" : "all";
   const rows = (v === "mine" ? mine : all).slice().sort((a, b) => b.at.localeCompare(a.at));
-  const head = `<div class="head"><div><h1>Market intelligence</h1>
-      <p>Closings lenders post on LenderPrism. Pro brokers see every field you add; the public site shows only the required ones.</p></div>
-    <div class="head__acts"><a class="btn" href="#/market/new">Post a closing</a></div></div>`;
+  const head = mkHead("c");
   const seg = `<div class="seg mkseg" role="group" aria-label="Closings">${[["all", "All closings", all.length], ["mine", "Yours", mine.length]].map(([k, l, n]) =>
     `<button type="button" class="${v === k ? "on" : ""}" data-mkview="${k}" aria-pressed="${v === k}">${l} <span class="ct">${n}</span></button>`).join("")}</div>`;
   const body = rows.length ? `<div class="mkgrid">${rows.map(mkCard).join("")}</div>`
@@ -33156,8 +33271,8 @@ function renderMktForm() {
   const back = edit ? "#/market/c/" + s.id : "#/market";
   const err = k => e[k] ? `<div class="errmsg">${e[k]}</div>` : "";
   const lbl = (k, t, req) => `<label for="mk_${k}">${t}${req ? ` <span class="req">*</span>` : ""}</label>`;
-  const sel = (k, opts, t, ph, req) => `<div class="fld ${e[k] ? "err" : ""}"><label>${t}${req ? ` <span class="req">*</span>` : ""}</label>
-      <div class="fld__sel">${selCtl("mk:" + k, opts.map(o => typeof o === "string" ? { v: o, label: o } : o), f[k], t, ph)}</div>${err(k)}</div>`;
+  const sel = (k, opts, t, ph, req, q) => `<div class="fld ${e[k] ? "err" : ""}"><label>${t}${req ? ` <span class="req">*</span>` : ""}</label>
+      <div class="fld__sel">${selCtl("mk:" + k, opts.map(o => typeof o === "string" ? { v: o, label: o } : o), f[k], t, ph, false, q)}</div>${err(k)}</div>`;
   const txt = (k, t, ph, req) => `<div class="fld ${e[k] ? "err" : ""}">${lbl(k, t, req)}
       <input class="inp" id="mk_${k}" data-mk="${k}" autocomplete="off" value="${esc(f[k])}" placeholder="${esc(ph)}">${err(k)}</div>`;
   const unit = (k, t, u, ph) => `<div class="fld ${e[k] ? "err" : ""}">${lbl(k, t)}
@@ -33175,8 +33290,8 @@ function renderMktForm() {
         <div class="fld ${e.mo ? "err" : ""}"><label>Date closed <span class="req">*</span></label>
           <div class="mkdate"><div class="fld__sel">${selCtl("mk:mon", MKT_MONTHS.map((m, i) => ({ v: String(i + 1), label: m })), f.mon, "Month closed", "Month")}</div>
             <div class="fld__sel">${selCtl("mk:yr", MKT_YEARS.map(y => ({ v: y, label: y })), f.yr, "Year closed", "Year")}</div></div>${err("mo")}</div>
-        ${sel("type", PROPERTY_TYPES, "Property type", "Select a property type", true)}
-        <div class="fldrow fldrow--2">${txt("city", "City", "", true)}${sel("st", US_STATES.map(([a, n]) => ({ v: a, label: n })), "State", "Select a state", true)}</div>
+        ${sel("type", PROPERTY_TYPES, "Property type", "Select a property type", true, "Search property types")}
+        <div class="fldrow fldrow--2">${txt("city", "City", "", true)}${sel("st", US_STATES.map(([a, n]) => ({ v: a, label: n })), "State", "Select a state", true, "Search states")}</div>
         <div class="fld ${e.amt ? "err" : ""}">${lbl("amt", "Loan amount", true)}
           <div class="amtwrap"><span>$</span><input id="mk_amt" data-mk="amt" inputmode="numeric" autocomplete="off" value="${usdFmt(f.amt)}" aria-label="Loan amount in dollars"></div>${err("amt")}</div>
         <div class="fldrow fldrow--2">${sel("tx", MKT_TX, "Transaction type", "Select a type", true)}${sel("inv", MKT_INV, "Investment type", "Select a type", true)}</div>
@@ -33213,12 +33328,13 @@ function renderMktForm() {
    Prism has no reply glyph yet, so Figma draws it locally [Tanya, 10 Dec:
    "add icon to comments reply button"] */
 const MK_REPLY = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 18v-2a4 4 0 0 0-4-4H4"/><path d="m9 17-5-5 5-5"/></svg>`;
-function renderMktC() {
-  const c = MKT.find(x => x.id === S.mkId);
-  if (!c) return renderNotFound(S.nf);
-  const p = mkBy(c);
-  const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
-  const sec = (t, rows) => rows.trim() ? `<section class="mksec"><h3>${t}</h3><dl class="mkkv">${rows}</dl></section>` : "";
+/* the comment thread, shared by a closing's page and a post's page (L7,
+   L10): the same flat list, one reply level, Author mark and reply box.
+   c is the closing or the post; none is the line when nobody has commented.
+   inCard puts it inside the post's own card, under a rule, rather than in a
+   card of its own (L10) [Tanya, 10 Dec: "should it be combined to the one
+   section?"]. */
+function mkThread(c, none, inCard) {
   /* Reply under every comment and every reply, one box at the end of the
      thread: replies stay one level deep, as LinkedIn (question 369). A reply
      to a reply starts with the name of the person answered, plain text since
@@ -33235,6 +33351,21 @@ function renderMktC() {
         <div class="r"><button class="btn btn--outline btn--sm" type="button" data-mkrex>Cancel</button><button class="btn btn--sm" type="button" data-mkrepost="${m.id}">Reply</button></div></li>` : ""}</ul>` : ""}
     </div></li>`; };
   const n = mkCount(c);
+  const body = `${c.cm.length ? `<ul class="mkcm">${c.cm.map(m => cmRow(m, true)).join("")}</ul>` : `<p class="mkcm__none">${none}</p>`}
+            <div class="mkcomp mkcomp--top"><textarea class="inp" data-mkdraft aria-label="Add a comment" placeholder="Add a comment">${esc(S.mkDraft || "")}</textarea>
+              <div class="r"><button class="btn btn--sm" type="button" id="mkPost">Comment</button></div></div>`;
+  if (inCard) return `<section class="mkpdet__cm" id="mkcm"><div class="mkpdet__cmhd"><h2>Comments</h2><span>${n}</span></div>${body}</section>`;
+  return `<section class="card" id="mkcm"><div class="card__hd"><h2>Comments</h2><span class="r">${n}</span></div>
+          <div class="card__ct mkdet__ct">
+            ${body}
+          </div></section>`;
+}
+function renderMktC() {
+  const c = MKT.find(x => x.id === S.mkId);
+  if (!c) return renderNotFound(S.nf);
+  const p = mkBy(c);
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
+  const sec = (t, rows) => rows.trim() ? `<section class="mksec"><h3>${t}</h3><dl class="mkkv">${rows}</dl></section>` : "";
   return `<div class="crumb"><a href="#/market">Market intelligence</a></div>
     <div class="head"><div><h1>${mkUsd(c.amt)} ${esc(c.tx.toLowerCase())}</h1>
       <p>${esc(c.type)} · ${esc(c.city)}, ${esc(c.st)} · Closed ${mkMo(c.mo)}</p></div>
@@ -33252,17 +33383,153 @@ function renderMktC() {
           ${sec("Execution", row("Execution type", mkOther(c.exec, c.execX)))}
           ${c.note ? `<section class="mksec"><h3>Note to brokers</h3><p class="mknote">${esc(c.note)}</p></section>` : ""}
         </div></div>
-        <section class="card" id="mkcm"><div class="card__hd"><h2>Comments</h2><span class="r">${n}</span></div>
-          <div class="card__ct mkdet__ct">
-            ${c.cm.length ? `<ul class="mkcm">${c.cm.map(m => cmRow(m, true)).join("")}</ul>` : `<p class="mkcm__none">No comments yet. Brokers can comment and ask questions here.</p>`}
-            <div class="mkcomp mkcomp--top"><textarea class="inp" data-mkdraft aria-label="Add a comment" placeholder="Add a comment">${esc(S.mkDraft || "")}</textarea>
-              <div class="r"><button class="btn btn--sm" type="button" id="mkPost">Comment</button></div></div>
-          </div></section>
+        ${mkThread(c, "No comments yet. Brokers can comment and ask questions here.")}
       </div>
       <aside class="card mkdet__side"><div class="card__hd"><h2>Financed by</h2></div>
         <div class="card__ct mkdet__ct"><div class="mkby">${mkAv(p)}<div><b>${esc(p.name)}</b><span>${esc(p.co)}</span></div></div>
           <p class="mkside__posted">Posted ${mkDay(c.at)}</p></div></aside>
     </div>`;
+}
+
+/* ===== Market intelligence: Commentary, the lender's side, 10 Dec =====
+   Step 4 of lender-feeds-build-plan.md, screens L8 to L10 [Tanya, 10 Dec:
+   "go"]. Tony's brief: "a section in which lenders can write a post about
+   anything as you would on LinkedIn ... appetite for deals, underwriting
+   guidelines, market conditions", "Only visible to Pro brokers" [T]; and on
+   question 365, "only Pro Brokers. Not other lenders" [T]. So a lender's
+   Commentary tab holds their own posts only: no All / Yours filter, and
+   another lender's post is a 404 here. Brokers read and comment from their
+   side (step 6).
+
+   A post is text and an optional topic. No title: a LinkedIn post has none
+   [T: "as you would on LinkedIn"]. The topic is the website teaser's tag
+   ("Bridge lending") [~]; its three options are the brief's three subjects,
+   nothing more, so a post that fits none goes without [💡 rec]. */
+const MKP_TOPICS = ["Deal appetite", "Underwriting guidelines", "Market conditions"];
+/* Sample posts [~]. Lena's carry seed, as her closings, so a fresh lender has
+   written nothing. p3 is another lender's (NETWORK 2): it is in the data for
+   the broker's side and must never show on this one. */
+const MKP = [
+  { id: "p1", by: 1, seed: true, at: "2026-12-09", topic: "Deal appetite",
+    txt: "We're quoting more multifamily refinances in Texas than at any point this year. The sweet spot is $5M to $20M at up to 65% LTV, for sponsors with two or more stabilized assets.\n\nWe're passing on office for now, unless it's medical or fully leased to a credit tenant. Happy to look at anything in Houston, Dallas or Austin.",
+    cm: [
+      { id: "m11", who: "bruno", at: "2026-12-09", txt: "Does that include value-add deals under 85% occupancy?",
+        re: [{ id: "m12", who: "me", at: "2026-12-10", txt: "Yes, with a funded capex plan. We'd size on in-place income." }] },
+      { id: "m13", who: "jordan", at: "2026-12-10", txt: "Good to know on office. Thanks for sharing.", re: [] }
+    ] },
+  { id: "p2", by: 1, seed: true, at: "2026-11-24", topic: "Underwriting guidelines",
+    txt: "Our DSCR floor for bridge loans is now 1.15x on in-place income, down from 1.20x. Rate caps are still required on every floating-rate loan.", cm: [] },
+  /* four more of Lena's, so the grid shows rows [Tanya, 10 Dec: "add 4
+     cards"]: one with no topic, and comment counts of 0, 1 and 2 */
+  { id: "p4", by: 1, seed: true, at: "2026-12-04", topic: "Market conditions",
+    txt: "Agency debt is still the cheapest money for stabilized multifamily, but the gap to bank debt is down to about 40 bps. For deals under $10M, banks are winning on speed and on flexibility around recourse.",
+    cm: [{ id: "m14", who: "jordan", at: "2026-12-05", txt: "Seeing the same with regional banks in the Southeast.", re: [] }] },
+  { id: "p5", by: 1, seed: true, at: "2026-11-30", topic: "",
+    txt: "We'll be at the CREF conference in February. If you have a deal you'd like to walk through in person, send it ahead and we'll set time aside.", cm: [] },
+  { id: "p6", by: 1, seed: true, at: "2026-11-18", topic: "Deal appetite",
+    txt: "Industrial is back on our list: small-bay and flex, $3M to $12M, in Sun Belt metros. We'll go to 70% LTC on light value-add with a clear lease-up plan.",
+    cm: [{ id: "m15", who: "bruno", at: "2026-11-19", txt: "Would you look at a 60% occupied flex building in Charlotte?",
+      re: [{ id: "m16", who: "me", at: "2026-11-19", txt: "Yes, if the sponsor has leased up in that market before." }] }] },
+  { id: "p7", by: 1, seed: true, at: "2026-11-10", topic: "Underwriting guidelines",
+    txt: "We now size construction loans on a 7% stressed rate rather than the forward curve. Expect proceeds 5 to 10 points lower than last quarter.", cm: [] },
+  { id: "p3", by: 2, at: "2026-12-07", topic: "Market conditions",
+    txt: "Bridge spreads have tightened about 25 bps since September, but only for deals with a clear exit.", cm: [] }
+];
+const mkpTopic = c => c.topic ? `<span class="badge badge--outline">${esc(c.topic)}</span>` : "";
+const mkpAll = () => MKP.filter(p => mkMine(p) && !(S.lFresh && p.seed));
+const mkItem = id => MKT.find(x => x.id === id) || MKP.find(x => x.id === id);
+
+/* L8, the lender's posts, newest first, in the Closings grid [Tanya, 10 Dec:
+   "make same layout with 2 cards on the row"] */
+function mkPostCard(c) {
+  const p = mkBy(c), n = mkCount(c), d = mkDay(c.at);
+  return `<article class="card mkcard mkpost">
+    <div class="mkcard__by">${mkAv(p)}<div class="mkcard__who"><b>${esc(p.name)}</b><em class="mkcard__co">${esc(p.co)}</em><span class="mkcard__meta">${d}${mkpTopic(c)}</span></div>
+      <div class="mkcard__acts">
+        <button class="btn btn--ghost btn--sm btn--ico" type="button" data-mkpedit="${c.id}" data-tip="Edit" aria-label="Edit post, ${d}">${MK_PEN}</button>
+        <button class="btn btn--ghost btn--sm btn--ico mkdel" type="button" data-mkrm="${c.id}" data-tip="Remove" aria-label="Remove post, ${d}">${MK_TRASH}</button>
+      </div></div>
+    <p class="mkpost__txt">${esc(c.txt)}</p>
+    <div class="mkcard__ft">${n ? `<a href="#/market/p/${c.id}/comments">${BIC.msg}${n} comment${n === 1 ? "" : "s"}</a>`
+      : `<a class="mkcard__none" href="#/market/p/${c.id}/comments">No comments yet</a>`}
+      <a class="btn btn--ghost btn--sm mkcard__go" href="#/market/p/${c.id}" aria-label="View post, ${d}">View post${MK_CHEV}</a></div>
+  </article>`;
+}
+function renderMkp() {
+  const rows = mkpAll().sort((a, b) => b.at.localeCompare(a.at));
+  return mkHead("p") + `<div class="mkgrid">${rows.length ? rows.map(mkPostCard).join("")
+    : `<div class="card mkempty"><div class="empty"><b>You haven't written a post yet</b>
+        <p>Write about what you see in the market: deal appetite, underwriting guidelines, market conditions. Only Pro brokers see your posts.</p>
+        <div class="acts"><button class="btn" type="button" data-mkpnew>Write a post</button></div></div></div>`}</div>`;
+}
+
+/* L9, writing a post: a dialog over the page it was opened from, the tab or
+   the post [Tanya, 10 Dec: "should we make it as a modal"; Mobbin: 10 of 12
+   composers are dialogs]. State-owned, as cloModal: no address of its own.
+   Who posts (the profile, not editable), the topic, then the text [Tanya, 10
+   Dec: "move topic to the top"]: the topic frames what follows, as Glassdoor's
+   "Posting in" and Deputy's "Share with" sit above the box. Who sees it sits
+   in the footer, beside Post. Only the text is required, checked on Post.
+   The scrim does not close it, so a click outside never loses a long draft
+   [💡 rec]; Cancel, the close and Escape do. */
+const MKP_NEW = () => ({ id: null, tried: false, fresh: true, f: { topic: "", txt: "" } });
+function mkpModal() {
+  const s = S.mkp, f = s.f, edit = Boolean(s.id), e = s.tried && !f.txt.trim();
+  const me = mkBy({ by: 1 }), lock = OPP_LOCK.replace(/"15"/g, '"14"'), ttl = edit ? "Edit post" : "Write a post";
+  return `<div class="mov" role="dialog" aria-modal="true" aria-label="${ttl}">
+    <div class="mdl mdl--ab mdl--mkp">
+      <div class="mdl__hd"><div class="mdl__ttl"><h2>${ttl}</h2></div>
+        <button type="button" class="x" data-mkpx aria-label="Close">${XCLOSE}</button></div>
+      <div class="mdl__bd">
+        <div class="mkby">${mkAv(me)}<div><b>${esc(me.name)}</b><span>${esc(me.co)} · From your profile</span></div></div>
+        <div class="fld"><label>Topic <span class="opt">(optional)</span></label>
+          <div class="fld__sel">${selCtl("mkp:topic", [{ v: "", label: "No topic" }].concat(MKP_TOPICS.map(t => ({ v: t, label: t }))), f.topic, "Topic", "Select a topic")}</div></div>
+        <div class="fld ${e ? "err" : ""}"><label for="mkp_txt">Post <span class="req">*</span></label>
+          <textarea class="inp mkp__inp" id="mkp_txt" data-mkp="txt" data-mfocus placeholder="What are you seeing in the market?">${esc(f.txt)}</textarea>
+          ${e ? `<div class="errmsg">Write your post.</div>` : ""}</div>
+      </div>
+      <div class="mdl__ft"><span class="mkaud">${lock}Pro brokers only</span>
+        <button class="btn btn--outline" type="button" data-mkpx>Cancel</button>
+        <button class="btn" type="button" id="mkpSave">${edit ? "Save changes" : "Post"}</button></div>
+    </div></div>`;
+}
+/* the dialog closes and the page under it re-renders in place: a new post
+   lands first in the tab, an edit shows on the post's page or card */
+function mkpSave() {
+  const s = S.mkp; if (!s) return;
+  if (!s.f.txt.trim()) { s.tried = true; render(); document.getElementById("mkp_txt")?.focus(); return; }
+  const rec = { topic: s.f.topic, txt: s.f.txt.trim() };
+  S.mkp = null; S.open = null; S.oq = "";
+  if (s.id) {
+    Object.assign(MKP.find(x => x.id === s.id), rec);
+    S.undo = { msg: "Post updated." };
+    render();
+  } else {
+    const id = "p" + Date.now().toString(36);
+    MKP.push(Object.assign({ id, by: 1, at: isoToday(), cm: [] }, rec));
+    const u = { msg: "Post published. Pro brokers see it now.", go: { href: "#/market/p/" + id, label: "View" } };
+    if (S.route === "mkt" && S.mkTab === "p") { S.undo = u; render(); } else { S.undoNext = u; location.hash = "#/market/commentary"; }
+  }
+}
+
+/* L10, a post's page: one card, the whole post, a rule, then the thread the
+   closing's page uses. The lender sees only their own posts, so the title
+   says so. */
+function renderMkpC() {
+  const c = MKP.find(x => x.id === S.mkId);
+  if (!c) return renderNotFound(S.nf);
+  const p = mkBy(c);
+  return `<div class="crumb"><a href="#/market/commentary">Market intelligence</a></div>
+    <div class="head"><div><h1>Your post</h1><p>Pro brokers see it. Other lenders and the public site don't.</p></div>
+      <div class="head__acts"><button class="btn btn--ghost mkdel" type="button" data-mkrm="${c.id}">${MK_TRASH}Remove</button>
+        <button class="btn btn--outline" type="button" data-mkpedit="${c.id}">${MK_PEN}Edit</button></div></div>
+    <article class="card mkpost mkpdet">
+      <div class="mkpdet__post">
+        <div class="mkcard__by">${mkAv(p)}<div class="mkcard__who"><b>${esc(p.name)}</b><em class="mkcard__co">${esc(p.co)}</em><span class="mkcard__meta">${mkDay(c.at)}${mkpTopic(c)}</span></div></div>
+        <p class="mkpost__txt">${esc(c.txt)}</p>
+      </div>
+      ${mkThread(c, "No comments yet. Pro brokers can comment and ask questions here.", true)}
+    </article>`;
 }
 
 function mkSave() {
@@ -33290,11 +33557,13 @@ function mkSave() {
     S.mkView = "all"; S.mk = null; location.hash = "#/market";
   }
 }
+/* a closing or a post; from its own page the removal lands on its tab */
 function mkRemove(id) {
-  const i = MKT.findIndex(x => x.id === id); if (i < 0) return;
-  const c = MKT[i]; MKT.splice(i, 1);
-  const u = { msg: "Closing removed.", fn: () => { MKT.splice(i, 0, c); } };
-  if (S.route === "mktc") { S.undoNext = u; location.hash = "#/market"; } else { S.undo = u; render(); }
+  const post = MKP.some(x => x.id === id), list = post ? MKP : MKT;
+  const i = list.findIndex(x => x.id === id); if (i < 0) return;
+  const c = list[i]; list.splice(i, 1);
+  const u = { msg: post ? "Post removed." : "Closing removed.", fn: () => { list.splice(i, 0, c); } };
+  if (S.route === "mktc" || S.route === "mkpc") { S.undoNext = u; location.hash = post ? "#/market/commentary" : "#/market"; } else { S.undo = u; render(); }
 }
 
 document.addEventListener("click", e => {
@@ -33305,17 +33574,24 @@ document.addEventListener("click", e => {
   const rm = t.closest("[data-mkrm]");
   if (rm) { mkRemove(rm.dataset.mkrm); return; }
   if (t.closest("#mkSave")) { mkSave(); return; }
+  if (t.closest("#mkpSave")) { mkpSave(); return; }
+  if (t.closest("[data-mkpnew]")) { S.mkp = MKP_NEW(); render(); return; }
+  const pe = t.closest("[data-mkpedit]");
+  if (pe) { const c = MKP.find(x => x.id === pe.dataset.mkpedit);
+    if (c) { S.mkp = Object.assign(MKP_NEW(), { id: c.id, f: { topic: c.topic, txt: c.txt } }); render(); } return; }
+  /* the topic list is the shared S.open, so it shuts with the dialog */
+  if (t.closest("[data-mkpx]")) { S.mkp = null; S.open = null; S.oq = ""; render(); return; }
   const re = t.closest("[data-mkre]");
   if (re) {
     const th = re.dataset.mkre, to = re.dataset.mkreto, same = S.mkRe === th && S.mkReTo === to;
-    const top = (MKT.find(x => x.id === S.mkId)?.cm || []).find(x => x.id === th);
+    const top = (mkItem(S.mkId)?.cm || []).find(x => x.id === th);
     S.mkRe = same ? null : th; S.mkReTo = same ? null : to;
     S.mkReDraft = !same && top && to !== top.who && to !== "me" ? mkWho(to).name + " " : "";
     render();
     const ta = document.querySelector("[data-mkredraft]");
     if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
   if (t.closest("[data-mkrex]")) { S.mkRe = null; S.mkReTo = null; S.mkReDraft = ""; render(); return; }
-  const c = MKT.find(x => x.id === S.mkId);
+  const c = mkItem(S.mkId);
   const rp = t.closest("[data-mkrepost]");
   if (rp && c) {
     const txt = (S.mkReDraft || "").trim(); if (!txt) return;
@@ -33334,6 +33610,7 @@ document.addEventListener("input", e => {
   if (!(t instanceof Element)) return;
   if (t.matches("[data-mkdraft]")) { S.mkDraft = t.value; return; }
   if (t.matches("[data-mkredraft]")) { S.mkReDraft = t.value; return; }
+  if (t.matches("[data-mkp]")) { if (S.mkp) S.mkp.f[t.dataset.mkp] = t.value; return; }
   const k = t.dataset && t.dataset.mk;
   if (!k || !S.mk) return;
   /* digits only for the whole-number fields, digits and one point for the
@@ -33430,6 +33707,8 @@ function render() {
     view.innerHTML = renderMktForm();
   } else if (S.route === "mktc") {
     view.innerHTML = renderMktC();
+  } else if (S.route === "mkpc") {
+    view.innerHTML = renderMkpC();
   } else if (S.route === "lreqs") {
     view.innerHTML = renderLRequests();
   } else if (S.route === "lparams") {
@@ -33594,6 +33873,11 @@ function render() {
     view.insertAdjacentHTML("beforeend", cloModal());
     if (S.clo.fresh) { S.clo.fresh = false; const f0 = view.querySelector(".mdl--clo [data-mfocus]"); if (f0) f0.focus(); }
   }
+  /* the post dialog, the same once-on-open focus, on the text box */
+  if (S.mkp) {
+    view.insertAdjacentHTML("beforeend", mkpModal());
+    if (S.mkp.fresh) { S.mkp.fresh = false; view.querySelector(".mdl--mkp [data-mfocus]")?.focus(); }
+  }
   if (S.bdel) view.insertAdjacentHTML("beforeend", bDelModal());
   if (S.bwd) view.insertAdjacentHTML("beforeend", bWdModal());
   if (S.binv) view.insertAdjacentHTML("beforeend", bInvModal());
@@ -33616,7 +33900,7 @@ function render() {
       /* Lending parameters lights Requests since its rail item went, 2 Nov:
          the form's standing door is the Requests header, and the parameters
          decide that list [~] */
-      : S.route === "mkt" || S.route === "mktnew" || S.route === "mktc" ? a.dataset.nav === "market"
+      : /^mk(t|tnew|tc|pc)$/.test(S.route) ? a.dataset.nav === "market"
       : S.route === "lreqs" || S.route === "lreq" || S.route === "lparams" ? a.dataset.nav === "requests"
       : S.route === "profile" && isB() ? a.dataset.nav === "bprofile"
       : S.route === "account" ? a.dataset.nav === "account"
@@ -34191,8 +34475,10 @@ function route() {
   /* Market intelligence, 10 Dec: the feed, the form (new and edit), and a
      closing's page. A fresh visit to the form starts blank; coming back to
      it from a pick list keeps the draft. Edit is the poster's own only. */
-  if (/^\/market\/?$/.test(h)) {
-    S.route = "mkt"; S.dealId = null; S.mk = null; S.mkRe = null;
+  /* Commentary is the second tab, at its own address [step 4, 10 Dec] */
+  const mkt = h.match(/^\/market(\/commentary)?\/?$/);
+  if (mkt) {
+    S.route = "mkt"; S.mkTab = mkt[1] ? "p" : "c"; S.dealId = null; S.mk = null; S.mkp = null; S.mkRe = null;
     S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
     render(); return;
   }
@@ -34201,6 +34487,24 @@ function route() {
     S.route = "mktnew"; S.dealId = null;
     S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
     render(); window.scrollTo(0, 0); return;
+  }
+  /* a post's page and its comments; only the lender's own posts resolve, so
+     another lender's address is a 404 (question 365). Writing and editing a
+     post is a dialog with no address of its own (mkpModal). */
+  const mkpm = h.match(/^\/market\/p\/([a-z0-9]+)(\/comments)?\/?$/);
+  if (mkpm) {
+    const c = mkpAll().find(x => x.id === mkpm[1]);
+    if (!c) {
+      S.route = "notfound"; S.dealId = null; S.nf = { kind: "route", at: h };
+      S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
+      render(); return;
+    }
+    if (S.route !== "mkpc" || S.mkId !== c.id) { S.mkRe = null; S.mkReDraft = ""; S.mkDraft = ""; }
+    S.route = "mkpc"; S.mkId = c.id; S.mkp = null;
+    S.dealId = null; S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
+    render(); window.scrollTo(0, 0);
+    if (mkpm[2] === "/comments") document.getElementById("mkcm")?.scrollIntoView({ block: "start" });
+    return;
   }
   /* /comments opens the closing's page scrolled to its comments, from the
      card's comment count [Tanya, 10 Dec: "when I click on comment cta -
@@ -34532,6 +34836,10 @@ function showTip(el) {
 }
 function hideTip() { tipFor = null; tipbox.classList.remove("on"); }
 document.addEventListener("mouseover", e => {
+  /* selTip: a select row carries the app tooltip only while its name is cut
+     off, measured at hover because the list's width is only known then */
+  const si = e.target.closest(".sel__item");
+  if (si) { const nm = si.querySelector(".nm"); if (nm && nm.scrollWidth > nm.clientWidth) si.dataset.tip = nm.textContent; else delete si.dataset.tip; }
   const t = e.target.closest("[data-tip]");
   /* a keyboard-focused tip survives stray mouseovers — rerenders re-fire
      them under a pointer that never moved */
@@ -38216,6 +38524,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && S.addBk) { S.addBk = null; render(); return; }
   /* an open Execution type list takes Escape first (the S.open branch below) */
   if (e.key === "Escape" && S.clo && !S.selOpen && !S.open) { S.clo = null; render(); return; }
+  if (e.key === "Escape" && S.mkp && !S.selOpen && !S.open) { S.mkp = null; render(); return; }
   if (S.lb != null) {
     if (e.key === "Escape") { S.lb = null; render(); return; }
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
