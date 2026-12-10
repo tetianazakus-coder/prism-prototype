@@ -8922,6 +8922,140 @@
      rules that only style text leaves, so containers keep handing their
      children the line height they always did. Generated from measured routes
      by the cascade-true finder; grep ramp:b for the list. [~] */
+  /* ---- Market intelligence: Closings, lender side, 10 Dec ----
+     L1 to L7 of lender-feeds-build-plan.md. Built from the file's own parts:
+     .head, .card, .fld, .amtwrap, selCtl, .seg, .empty, .bav, .badge. The
+     feed is one column at 760, a post's width on LinkedIn, which Tony names
+     [T: "as you see posts on LinkedIn"]; the form keeps the same column. */
+  .mkseg { margin-bottom: 16px; }
+  .mkfeed { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+  /* two closings to a row where they fit: a closing is short, numeric and the
+     same shape every time, the website's .closing-grid tile, so the single
+     LinkedIn column left half of a 1440 screen empty. Exactly two, filling the
+     page so the grid ends under the header's Post a closing; below 1280 the
+     four facts stop fitting a half-width card ("Equity – preferred" clips), so
+     it falls back to the 760 column. Cards in a row share a height and the
+     comment line sits on the bottom edge. Commentary keeps one column: it is
+     long text [Tanya, 10 Dec: "can we place it 2 in a row?", "go"].
+     Since then the row is not fixed at two: the row takes as many cards as
+     fit, so a wide screen gets three and a narrow one a single full-width
+     card [Tanya, 10 Dec: "make cards responsive, set the minimum width for
+     card, so on big screens one row contains more cards"]. The minimum is
+     what four facts in one line need, so the facts never wrap and a row drops
+     a card instead: 580 = 18+18 card padding, 14+14 strip padding, three 16
+     gaps and four 114 columns, the width of "Equity – preferred", the longest
+     fixed value [Tanya, 10 Dec: "don't wrap this part ... if there's no space
+     for 4 items in the row - just show 2 cards instead of 3"]. */
+  .mkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(580px, 100%), 1fr)); gap: 16px; }
+  .mkgrid .mkcard { display: flex; flex-direction: column; }
+  /* the empty card spans the grid, so it is as wide as the feed it stands in
+     for, across every column [Tanya, 10 Dec:
+     "make empty state full width"] */
+  .mkgrid > .mkempty { grid-column: 1 / -1; }
+  .mkgrid .mkcard__ft { margin-top: auto; }
+  .mkgrid .mkfacts { margin-bottom: 14px; }
+  .mkcard { padding: 16px 18px; }
+  .mkav { width: 32px; height: 32px; font-size: 12px; }
+  .mkcard__by { display: flex; align-items: center; gap: 10px; }
+  .mkcard__who { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  .mkcard__who b { color: var(--foreground); font-weight: 600; }
+  .mkcard__who span { display: block; }
+  /* the poster's Edit and Remove show on hover, as the lender's Requests rows
+     (.lracts__in): opacity, not visibility, so :focus-within can still reveal
+     them from the keyboard; always on where there is no hover [Tanya, 10 Dec:
+     "show actions on hover"] */
+  .mkcard__acts { display: flex; gap: 2px; flex: none; opacity: 0; pointer-events: none; }
+  .mkcard__acts .btn--ico { width: 32px; padding: 0; }
+  /* Remove in red, on the card and the closing's page, as a note's delete
+     (.lnact--del): red ink, a 10% red wash on hover. It takes the closing and
+     its comments off the feed, so it is a real removal; Undo stays in the
+     toast [Tanya, 10 Dec: "use red buttons here"] */
+  .btn--ghost.mkdel { color: var(--destructive); }
+  .btn--ghost.mkdel:hover { background: color-mix(in srgb, var(--destructive) 10%, transparent); color: var(--destructive); }
+  .mkcard:hover .mkcard__acts, .mkcard:focus-within .mkcard__acts { opacity: 1; pointer-events: auto; }
+  @media (hover: none) { .mkcard__acts { opacity: 1; pointer-events: auto; } }
+  .mkcard__amt { display: flex; align-items: baseline; gap: 8px; margin: 12px 0 2px; font-size: 20px; line-height: 28px; font-weight: 600;
+    letter-spacing: -0.01em; color: var(--foreground); text-decoration: none; font-variant-numeric: tabular-nums; }
+  .mkcard__amt span { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted-foreground); }
+  .mkcard__sub { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+  /* inner rules are --brand-border-100, as .lpvsec: an inner rule divides, the
+     card's own --border encloses [Tanya, 10 Dec: "make dividers color lighter"] */
+  /* the facts in a tinted strip on --background (Prism background), no rule:
+     the numbers read as one block; the rule moves to the footer, which is a
+     different kind of thing [Tanya, 10 Dec: "how to improve layout in this
+     part?", "go"] */
+  .mkfacts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--background); }
+  .mkfacts div { min-width: 0; }
+  .mkfacts dt { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+  .mkfacts dd { margin: 2px 0 0; font-size: 14px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mkcard__ft { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--brand-border-100); font-size: 13px; line-height: 18px; }
+  /* the amount is plain text and View closing is the card's one way in, a
+     ghost button; the card itself is not a link, it holds Edit, Remove and the
+     comment count [Tanya, 10 Dec: "remove interaction from this", "use text
+     button here - ghost or link"]. The negative margins pull the button's
+     padding into the card's, so its label ends on the content edge and the
+     row keeps the text's height. */
+  .mkcard__ft .btn.mkcard__go { margin: -7px -12px -7px 0; gap: 4px; font-weight: 500; color: var(--foreground); text-decoration: none; }
+  .mkcard__ft .btn.mkcard__go:hover { color: var(--accent-foreground); }
+  .mkcard__ft .btn.mkcard__go svg { transform: none; }
+  /* the count as the quote's question count (.qbr__q): the bubble, primary
+     ink, Medium [Tanya, 10 Dec: "add icon here and use color for text and
+     icon, find what color we already use for comments in other flows"]; none
+     yet is italic, no icon, in Prism text/600 (globals.css), the nearest step
+     the library has to .noact's prototype-only --brand-text-400, so Figma can
+     bind the same value [Tanya, 10 Dec: "make this text lighter and italic"] */
+  .mkcard__ft a { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 500; text-decoration: none; }
+  .mkcard__ft a svg { flex: none; transform: translateY(1px); }
+  .mkcard__ft a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .mkcard__ft a.mkcard__none { color: rgb(156, 163, 175); font-weight: 400; font-style: italic; }
+  .mkform { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+  /* 16 under the last field, the gap between fields [Tanya, 10 Dec: "fix bottom gap"] */
+  .mkform .card__ct.mkform__ct { padding: 12px 18px 16px; }
+  .mkform .mkby { margin-bottom: 0; }
+  .mkdate { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 8px; max-width: 360px; }
+  .mknote__inp { height: auto; min-height: 88px; padding: 8px 12px; resize: vertical; line-height: 20px; }
+  /* who sees a card's fields: a globe for the public site, the lock the file
+     uses for what Pro or a step unlocks (OPP_LOCK) [💡 rec; Tanya, 10 Dec:
+     "should we add some icons here or make in badges"] */
+  .card__hd .r.mkaud { display: inline-flex; align-items: center; gap: 6px; }
+  .mkaud svg { flex: none; }
+  .mkform__ft { display: flex; justify-content: flex-end; gap: 8px; padding-bottom: 8px; }
+  .mkby { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; margin-bottom: 14px; }
+  .mkby b { display: block; font-weight: 600; }
+  .mkby span { color: var(--muted-foreground); font-size: 13px; line-height: 18px; }
+  .mkdet { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; max-width: 1080px; }
+  .mkdet__main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .card__ct.mkdet__ct { padding: 16px 18px; }
+  .card__hd + .card__ct.mkdet__ct { padding-top: 10px; }
+  .mksec + .mksec { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--brand-border-100); }
+  .mksec h3 { margin: 0 0 10px; font-size: 14px; line-height: 20px; font-weight: 600; }
+  .mkkv { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 24px; margin: 0; font-size: 14px; line-height: 20px; }
+  .mkkv dt { color: var(--muted-foreground); }
+  .mkkv dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .mknote { margin: 0; font-size: 14px; line-height: 22px; white-space: pre-line; }
+  .mkdet__side .mkby { margin-bottom: 10px; }
+  .mkside__posted { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  .mkcm { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .mkcm__row { display: flex; gap: 10px; }
+  .mkcm__body { flex: 1; min-width: 0; }
+  .mkcm__who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  .mkcm__who b { color: var(--foreground); font-weight: 600; }
+  .mkcm__txt { margin: 2px 0 0; font-size: 14px; line-height: 20px; }
+  .mkcm__act { margin-top: 4px; font-size: 13px; gap: 6px; }
+  .mkcm__re { list-style: none; margin: 12px 0 0; padding: 0 0 0 16px; border-left: 2px solid var(--brand-border-100); display: flex; flex-direction: column; gap: 12px; }
+  .mkcm__none { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+  .mkcomp { display: flex; flex-direction: column; gap: 8px; }
+  /* no rule above the box: the card already ends the thread [Tanya, 10 Dec:
+     "remove this bottom divider in comments section"] */
+  .mkcomp--top { margin-top: 16px; }
+  #mkcm { scroll-margin-top: 16px; }
+  .mkcomp textarea { height: auto; min-height: 72px; padding: 8px 12px; resize: vertical; line-height: 20px; }
+  .mkcomp .r { display: flex; justify-content: flex-end; gap: 8px; }
+  @media (max-width: 900px) {
+    .mkdet { grid-template-columns: minmax(0, 1fr); }
+    .mkkv { grid-template-columns: 140px minmax(0, 1fr); }
+  }
 </style>
 
 <!-- Product view (?as=<role>), 25 Nov: flagged here, ahead of the bar, so the
@@ -9007,6 +9141,13 @@
         <a href="#/requests" class="l-only" data-nav="requests" title="Deals">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
           <span class="nm">Deals</span></a>
+        <!-- Market intelligence, 10 Dec [lender-feeds-build-plan.md, step 3]:
+             the lender's Closings, with Commentary and Polls to follow as
+             tabs. The website's name for the same content [~]. Lender only
+             until the broker's half is built. -->
+        <a href="#/market" class="l-only" data-nav="market" title="Market intelligence">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 7 13.5 15.5l-5-5L2 17"/><path d="M16 7h6v6"/></svg>
+          <span class="nm">Market intelligence</span></a>
         <!-- No Lending parameters item since 2 Nov [Tanya: "we remove 'Lending
              parameters' from nav sidebar, so CTA should be prominent enough"].
              Its door is the outline button in the Requests header; Home's
@@ -13530,6 +13671,8 @@ function applySel(key, v) {
   if (kind === "bup") { S.bupCat = v; return; }
   if (kind === "bmd") { S.bmsgDeal = v; return; }
   if (kind === "clo") { if (S.clo) S.clo.f[id] = v; return; }
+  /* the closing form's selects; a new index drops the old one's term */
+  if (kind === "mk") { if (S.mk) { if (id === "idx" && S.mk.f.idx !== v) S.mk.f.ten = ""; S.mk.f[id] = v; } return; }
   if (kind === "bpf") {
     /* a US state means nothing once the country is not the US, and a typed
        province means nothing once it is, so crossing that line clears it */
@@ -32829,6 +32972,387 @@ function renderMonetization() {
    stack a second timer on the same toast. */
 let undoTimer = null, undoTimerFor = null;
 
+/* ===== Market intelligence: Closings, the lender's side, 10 Dec =====
+   Step 3 of lender-feeds-build-plan.md, screens L1 to L7 [Tanya, 10 Dec:
+   "make a plan how to build this all", "go"]. Tony's 6 Nov brief: "Lenders
+   can advertise a successful closing ... in a separate, dedicated feed as you
+   see posts on LinkedIn or Instagram" [T]. The template's fields, required
+   set, formats and options are his (lender-feeds-brief-2026-11-06.md); the
+   page, the grouping into cards and every line of copy are ours [💡 rec].
+
+   The rail item is "Market intelligence", the website's name for the same
+   content [~]; Commentary and Polls join it as tabs in steps 4 and 5. Lender
+   only for now: the broker's half (B1-B6) is step 6, and until then the
+   address is a 404 for the other roles, by the guard in route().
+
+   Option lists are in sentence case, as LP_RECOURSE already writes recourse
+   ("Non-recourse"), not Tony's "Non-Recourse" [💡 rec, sentence-case rule];
+   index names are proper nouns and stand as he wrote them. */
+const MKT_TX = ["Purchase", "Refinance", "Construction / development"];
+const MKT_INV = ["Senior debt", "Mezz", "Equity – preferred", "Equity (LP/JV)", "Other"];
+const MKT_EXEC = ["Stabilized permanent financing", "Transitional bridge financing", "Construction-development financing", "Other"];
+const MKT_RATE = ["Fixed", "Floating"];
+const MKT_REC = ["Recourse", "Non-recourse", "Partial recourse"];
+/* Tony's indices table, with its tenors; "Other index" is his highlighted
+   "allow a field for 'Other Index' and allow a write-in" [T] */
+const MKT_IDX = [
+  { v: "U.S. Treasury Yield", t: ["1 year", "2 years", "3 years", "5 years", "7 years", "10 years", "20 years", "30 years"] },
+  { v: "CME Term SOFR", t: ["1 month", "3 months", "6 months", "12 months"] },
+  { v: "SOFR Average—NY Fed", t: ["30 days", "90 days", "180 days"] },
+  { v: "Wall Street Journal Prime Rate", t: [] },
+  { v: "Fixed Coupon—No Index Quoted", t: [] },
+  { v: "Other index", t: [] }
+];
+const MKT_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MKT_YEARS = (() => { const y = new Date().getFullYear(); return [0, 1, 2, 3, 4, 5].map(i => String(y - i)); })();
+/* who comments. The brokers are the file's own sample brokers; a lender is
+   "me" (the signed-in lender, LPROF) or "net:<id>" (a NETWORK record). */
+const MKT_PEOPLE = {
+  bruno: { name: "Bruno Broker", co: "Sandbox Capital Advisors", photo: "brokers/bruno-broker.jpg" },
+  jordan: { name: "Jordan Ellis", co: "Ellis Capital", photo: "brokers/jordan-ellis.jpg" }
+};
+/* Sample closings. Lena's own two carry seed, so a fresh lender (S.lFresh)
+   has posted nothing; what she posts in the session has no seed and stays.
+   The other lenders are NETWORK records 2 to 4. Every figure is a sample [~];
+   the investment types are the brief's five, not the website's four samples
+   (question 280). */
+const MKT = [
+  { id: "c1", by: 1, seed: true, at: "2026-12-08", mo: "2026-11", type: "Multifamily", city: "Houston", st: "TX", amt: 8500000,
+    tx: "Refinance", inv: "Senior debt", invX: "", ltv: "65", ltvS: "", ltc: "", dy: "9", dyS: "", dscr: "1.35", dscrS: "", yb: "2009",
+    rate: "Fixed", idx: "U.S. Treasury Yield", ten: "10 years", idxX: "", idxR: "4.18", spr: "205", allin: "6.23",
+    rec: "Non-recourse", term: "10", amort: "30", io: "2", exec: "Stabilized permanent financing", execX: "",
+    note: "Cash-out refinance for a sponsor we have financed before. Term sheet to close in 38 days.",
+    cm: [
+      { id: "m1", who: "bruno", at: "2026-12-08", txt: "Nice execution. Would you go to 70% LTV on a similar deal in Austin?",
+        re: [{ id: "m2", who: "me", at: "2026-12-09", txt: "Yes, at a slightly wider spread and 1.30x DSCR." }] }
+    ] },
+  { id: "c2", by: 2, at: "2026-12-05", mo: "2026-11", type: "Industrial", city: "Tampa", st: "FL", amt: 14200000,
+    tx: "Purchase", inv: "Senior debt", invX: "", ltv: "60", ltvS: "", ltc: "", dy: "", dyS: "", dscr: "1.40", dscrS: "", yb: "2018",
+    rate: "Floating", idx: "CME Term SOFR", ten: "1 month", idxX: "", idxR: "", spr: "310", allin: "", rec: "Partial recourse",
+    term: "3", amort: "", io: "3", exec: "Transitional bridge financing", execX: "", note: "",
+    cm: [{ id: "m3", who: "jordan", at: "2026-12-06", txt: "What extension options did the borrower get?", re: [] }] },
+  { id: "c3", by: 3, at: "2026-11-28", mo: "2026-10", type: "Build to rent", city: "Phoenix", st: "AZ", amt: 21000000,
+    tx: "Construction / development", inv: "Senior debt", invX: "", ltv: "", ltvS: "", ltc: "65", dy: "", dyS: "8", dscr: "", dscrS: "", yb: "",
+    rate: "Floating", idx: "Wall Street Journal Prime Rate", ten: "", idxX: "", idxR: "", spr: "", allin: "", rec: "Recourse",
+    term: "3", amort: "", io: "", exec: "Construction-development financing", execX: "", note: "", cm: [] },
+  { id: "c4", by: 1, seed: true, at: "2026-11-20", mo: "2026-10", type: "Retail-multi tenant", city: "Dallas", st: "TX", amt: 4200000,
+    tx: "Purchase", inv: "Mezz", invX: "", ltv: "", ltvS: "", ltc: "", dy: "", dyS: "", dscr: "", dscrS: "", yb: "",
+    rate: "", idx: "", ten: "", idxX: "", idxR: "", spr: "", allin: "", rec: "", term: "", amort: "", io: "", exec: "", execX: "", note: "", cm: [] },
+  { id: "c5", by: 4, at: "2026-11-14", mo: "2026-11", type: "Office-multi tenant", city: "Charlotte", st: "NC", amt: 12750000,
+    tx: "Refinance", inv: "Equity – preferred", invX: "", ltv: "70", ltvS: "", ltc: "", dy: "", dyS: "", dscr: "", dscrS: "", yb: "1998",
+    rate: "Fixed", idx: "Fixed Coupon—No Index Quoted", ten: "", idxX: "", idxR: "", spr: "", allin: "11.50", rec: "Non-recourse",
+    term: "5", amort: "", io: "5", exec: "Other", execX: "Recapitalization", note: "", cm: [] }
+];
+const mkMine = c => c.by === 1;
+const mkAll = () => MKT.filter(c => !(S.lFresh && c.seed));
+const mkBy = c => {
+  if (c.by === 1) return { name: LPROF.first + " " + LPROF.last, co: LPROF.company, photo: LPROF.photo, me: true };
+  const n = NETWORK.find(x => x.id === c.by) || {};
+  return { name: n.ct || "", co: n.co || "", photo: n.ctPhoto || "", me: false };
+};
+const mkWho = w => w === "me" ? { name: LPROF.first + " " + LPROF.last, co: LPROF.company, photo: LPROF.photo }
+  : w.startsWith("net:") ? mkBy({ by: Number(w.slice(4)) }) : MKT_PEOPLE[w];
+const mkAuthor = (c, w) => (w === "me" && c.by === 1) || w === "net:" + c.by;
+const mkAv = p => `<span class="bav mkav" aria-hidden="true">${p.photo ? `<img class="bav__img" src="${esc(p.photo)}" alt="" loading="lazy">`
+  : esc(p.name.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase())}</span>`;
+/* the brief's formats [T]: LTV, LTC and DY "as percentage with no decimals",
+   DSCR "0.00x", spread "000 bps", rates "0.00%", years for term, amortization
+   and interest-only. "10 years", not his "10-years" (question 281) [~]. The
+   month closed reads "Nov 2026" (question 370, answered 7 Dec). */
+const mkHas = v => v !== "" && v != null;
+const mkPct = v => mkHas(v) ? Math.round(Number(v)) + "%" : "";
+const mkX = v => mkHas(v) ? Number(v).toFixed(2) + "x" : "";
+const mkBps = v => mkHas(v) ? Math.round(Number(v)) + " bps" : "";
+const mkRate = v => mkHas(v) ? Number(v).toFixed(2) + "%" : "";
+const mkYrs = v => mkHas(v) ? Number(v) + (Number(v) === 1 ? " year" : " years") : "";
+const mkMo = mo => MON3[Number(mo.slice(5, 7)) - 1] + " " + mo.slice(0, 4);
+const mkDay = d => MON3[Number(d.slice(5, 7)) - 1] + " " + Number(d.slice(8, 10));
+const mkUsd = n => "$" + Number(n).toLocaleString("en-US");
+const mkOther = (v, x) => v === "Other" ? (x || "Other") : v;
+const mkIdx = c => !c.idx ? "" : c.idx === "Other index" ? (c.idxX || "Other index") : c.idx + (c.ten ? ", " + c.ten : "");
+const mkCount = c => c.cm.reduce((n, m) => n + 1 + m.re.length, 0);
+
+/* L1 and L2. The broker's closings list (profClosings) is the start: Edit and
+   Remove on the poster's own rows, Remove takes an undo [lender-feeds-research
+   §5]. Cards, not billrows, because a post carries its poster and its facts,
+   the LinkedIn post Tony names. Four facts at most on a card, the first four
+   the lender filled in; the rest is on the closing's page. */
+/* Edit and Remove at Prism's 16, on the card's icon buttons and beside the
+   labels on the closing's page; LNPEN and LNTRASH draw at 12 for notes [Tanya,
+   10 Dec: "use slightly bigger size for icon buttons", "add icons to this
+   actions"] */
+const MK_PEN = LNPEN.replace('width="12" height="12"', 'width="16" height="16"');
+const MK_TRASH = LNTRASH.replace('width="12" height="12"', 'width="16" height="16"');
+const MK_CHEV = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
+function mkCard(c) {
+  const p = mkBy(c), n = mkCount(c);
+  const facts = [["Investment type", mkOther(c.inv, c.invX)], ["As-is LTV", mkPct(c.ltv)], ["LTC", mkPct(c.ltc)],
+    ["Going-in DSCR", mkX(c.dscr)], ["All-in rate", mkRate(c.allin)], ["Term", mkYrs(c.term)]].filter(f => f[1]).slice(0, 4);
+  return `<article class="card mkcard">
+    <div class="mkcard__by">${mkAv(p)}<div class="mkcard__who"><b>${esc(p.name)}</b> · ${esc(p.co)}<span>Posted ${mkDay(c.at)}</span></div>
+      ${p.me ? `<div class="mkcard__acts">
+        <a class="btn btn--ghost btn--sm btn--ico" href="#/market/c/${c.id}/edit" data-tip="Edit" aria-label="Edit closing, ${esc(c.city)}, ${mkMo(c.mo)}">${MK_PEN}</a>
+        <button class="btn btn--ghost btn--sm btn--ico mkdel" type="button" data-mkrm="${c.id}" data-tip="Remove" aria-label="Remove closing, ${esc(c.city)}, ${mkMo(c.mo)}">${MK_TRASH}</button>
+      </div>` : ""}</div>
+    <p class="mkcard__amt">${mkUsd(c.amt)}<span>${esc(c.tx)}</span></p>
+    <p class="mkcard__sub">${esc(c.type)} · ${esc(c.city)}, ${esc(c.st)} · Closed ${mkMo(c.mo)}</p>
+    <dl class="mkfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    <div class="mkcard__ft">${n ? `<a href="#/market/c/${c.id}/comments">${BIC.msg}${n} comment${n === 1 ? "" : "s"}</a>`
+      : `<a class="mkcard__none" href="#/market/c/${c.id}/comments">No comments yet</a>`}
+      <a class="btn btn--ghost btn--sm mkcard__go" href="#/market/c/${c.id}" aria-label="View closing, ${esc(c.city)}, ${mkMo(c.mo)}">View closing${MK_CHEV}</a></div>
+  </article>`;
+}
+function renderMarket() {
+  const all = mkAll(), mine = all.filter(mkMine), v = S.mkView === "mine" ? "mine" : "all";
+  const rows = (v === "mine" ? mine : all).slice().sort((a, b) => b.at.localeCompare(a.at));
+  const head = `<div class="head"><div><h1>Market intelligence</h1>
+      <p>Closings lenders post on LenderPrism. Pro brokers see every field you add; the public site shows only the required ones.</p></div>
+    <div class="head__acts"><a class="btn" href="#/market/new">Post a closing</a></div></div>`;
+  const seg = `<div class="seg mkseg" role="group" aria-label="Closings">${[["all", "All closings", all.length], ["mine", "Yours", mine.length]].map(([k, l, n]) =>
+    `<button type="button" class="${v === k ? "on" : ""}" data-mkview="${k}" aria-pressed="${v === k}">${l} <span class="ct">${n}</span></button>`).join("")}</div>`;
+  const body = rows.length ? `<div class="mkgrid">${rows.map(mkCard).join("")}</div>`
+    : `<div class="mkgrid"><div class="card mkempty"><div class="empty"><b>${v === "mine" ? "You haven't posted a closing yet" : "No closings yet"}</b>
+        <p>Post a closing to show brokers what you finance. The public site shows the required fields; Pro brokers see everything you add.</p>
+        <div class="acts"><a class="btn" href="#/market/new">Post a closing</a></div></div></div></div>`;
+  return head + seg + body;
+}
+
+/* L3 to L5, the form. A page, not the broker's dialog: it starts from
+   cloModal() but holds 21 fields against its 6 [research §5]. Tony's six
+   required fields come first in one card, and that card says they are the
+   public ones, so a lender knows what goes on the website before entering a
+   rate [💡 rec, build plan §3]. Only that card has stars, so only it would tag
+   optional fields, and it has none; the other cards carry no tags (the card
+   decides, 12 Oct). Dropdowns stay dropdowns: they are fields in a long form,
+   not questions [💡 rec, plan §3]. "Financed by" is the poster, from the
+   profile, not editable [T]. */
+const MK_BLANK = () => ({ mon: "", yr: "", type: "", city: "", st: "", amt: "", tx: "", inv: "", invX: "", ltv: "", ltvS: "", ltc: "",
+  dy: "", dyS: "", dscr: "", dscrS: "", yb: "", rate: "", idx: "", ten: "", idxX: "", idxR: "", spr: "", allin: "", rec: "",
+  term: "", amort: "", io: "", exec: "", execX: "", note: "" });
+const mkToForm = c => { const f = MK_BLANK(); Object.keys(f).forEach(k => { if (k in c) f[k] = String(c[k]); });
+  f.mon = String(Number(c.mo.slice(5, 7))); f.yr = c.mo.slice(0, 4); return f; };
+function mkErrs(f) {
+  const e = {}, now = new Date();
+  if (!f.mon || !f.yr) e.mo = "Choose the month and year the loan closed.";
+  else if (Number(f.yr) === now.getFullYear() && Number(f.mon) > now.getMonth() + 1) e.mo = "The closing can't be in the future.";
+  if (!f.type) e.type = "Choose a property type.";
+  if (!f.city.trim()) e.city = "Enter the city.";
+  if (!f.st) e.st = "Choose a state.";
+  if (!f.amt) e.amt = "Enter the loan amount.";
+  if (!f.tx) e.tx = "Choose a transaction type.";
+  if (!f.inv) e.inv = "Choose an investment type.";
+  else if (f.inv === "Other" && !f.invX.trim()) e.invX = "Write the investment type.";
+  if (f.exec === "Other" && !f.execX.trim()) e.execX = "Write the execution type.";
+  if (f.idx === "Other index" && !f.idxX.trim()) e.idxX = "Write the index.";
+  if (f.yb && (f.yb.length !== 4 || Number(f.yb) > now.getFullYear() || Number(f.yb) < 1800)) e.yb = "Enter a four-digit year.";
+  return e;
+}
+/* the numeric fields: whole numbers, or two decimals where the brief's
+   format has them (DSCR 0.00x, rates 0.00%) */
+const MK_INT = ["ltv", "ltvS", "ltc", "dy", "dyS", "spr", "term", "amort", "io", "yb"];
+const MK_DEC = ["dscr", "dscrS", "idxR", "allin"];
+function renderMktForm() {
+  const s = S.mk, f = s.f, e = s.tried ? mkErrs(f) : {}, edit = Boolean(s.id);
+  const back = edit ? "#/market/c/" + s.id : "#/market";
+  const err = k => e[k] ? `<div class="errmsg">${e[k]}</div>` : "";
+  const lbl = (k, t, req) => `<label for="mk_${k}">${t}${req ? ` <span class="req">*</span>` : ""}</label>`;
+  const sel = (k, opts, t, ph, req) => `<div class="fld ${e[k] ? "err" : ""}"><label>${t}${req ? ` <span class="req">*</span>` : ""}</label>
+      <div class="fld__sel">${selCtl("mk:" + k, opts.map(o => typeof o === "string" ? { v: o, label: o } : o), f[k], t, ph)}</div>${err(k)}</div>`;
+  const txt = (k, t, ph, req) => `<div class="fld ${e[k] ? "err" : ""}">${lbl(k, t, req)}
+      <input class="inp" id="mk_${k}" data-mk="${k}" autocomplete="off" value="${esc(f[k])}" placeholder="${esc(ph)}">${err(k)}</div>`;
+  const unit = (k, t, u, ph) => `<div class="fld ${e[k] ? "err" : ""}">${lbl(k, t)}
+      <div class="amtwrap"><input id="mk_${k}" data-mk="${k}" inputmode="${MK_DEC.includes(k) ? "decimal" : "numeric"}" autocomplete="off" value="${esc(f[k])}" placeholder=""><span>${u}</span></div>${err(k)}</div>`;
+  const idx = MKT_IDX.find(x => x.v === f.idx);
+  const MK_GLOBE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`;
+  const aud = r => r === "Shown on the public site" ? MK_GLOBE : r === "Pro brokers only" ? OPP_LOCK.replace(/"15"/g, '"14"') : "";
+  const card = (t, r, inner) => `<section class="card"><div class="card__hd"><h2>${t}</h2>${r ? `<span class="r${aud(r) ? " mkaud" : ""}">${aud(r)}${r}</span>` : ""}</div><div class="card__ct mkform__ct">${inner}</div></section>`;
+  const me = mkBy({ by: 1 });
+  return `<div class="crumb"><a href="#/market">Market intelligence</a></div>
+    <div class="head"><div><h1>${edit ? "Edit closing" : "Post a closing"}</h1>
+      <p>The public site shows the required fields. Pro brokers see everything you add.</p></div></div>
+    <div class="mkform">
+      ${card("The deal", "Shown on the public site", `
+        <div class="fld ${e.mo ? "err" : ""}"><label>Date closed <span class="req">*</span></label>
+          <div class="mkdate"><div class="fld__sel">${selCtl("mk:mon", MKT_MONTHS.map((m, i) => ({ v: String(i + 1), label: m })), f.mon, "Month closed", "Month")}</div>
+            <div class="fld__sel">${selCtl("mk:yr", MKT_YEARS.map(y => ({ v: y, label: y })), f.yr, "Year closed", "Year")}</div></div>${err("mo")}</div>
+        ${sel("type", PROPERTY_TYPES, "Property type", "Select a property type", true)}
+        <div class="fldrow fldrow--2">${txt("city", "City", "", true)}${sel("st", US_STATES.map(([a, n]) => ({ v: a, label: n })), "State", "Select a state", true)}</div>
+        <div class="fld ${e.amt ? "err" : ""}">${lbl("amt", "Loan amount", true)}
+          <div class="amtwrap"><span>$</span><input id="mk_amt" data-mk="amt" inputmode="numeric" autocomplete="off" value="${usdFmt(f.amt)}" aria-label="Loan amount in dollars"></div>${err("amt")}</div>
+        <div class="fldrow fldrow--2">${sel("tx", MKT_TX, "Transaction type", "Select a type", true)}${sel("inv", MKT_INV, "Investment type", "Select a type", true)}</div>
+        ${f.inv === "Other" ? txt("invX", "Other investment type", "e.g. Bridge-to-HUD") : ""}`)}
+      ${card("Leverage", "Pro brokers only", `
+        <div class="fldrow">${unit("ltv", "As-is LTV", "%", "")}${unit("ltvS", "As-stabilized LTV", "%", "")}${unit("ltc", "LTC", "%", "")}</div>
+        <div class="fldrow">${unit("dy", "Going-in DY", "%", "")}${unit("dyS", "Stabilized DY", "%", "")}<div></div></div>
+        <div class="fldrow">${unit("dscr", "Going-in DSCR", "x", "")}${unit("dscrS", "Stabilized DSCR", "x", "")}<div></div></div>`)}
+      ${card("Rate", "Pro brokers only", `
+        <div class="fldrow fldrow--2">${sel("rate", MKT_RATE, "Interest rate", "Fixed or floating")}${sel("idx", MKT_IDX.map(x => x.v), "Index", "Select an index")}</div>
+        ${idx && idx.t.length ? `<div class="fldrow fldrow--2">${sel("ten", idx.t, "Index term", "Select a term")}<div></div></div>` : ""}
+        ${f.idx === "Other index" ? txt("idxX", "Other index", "e.g. 5-year SOFR swap") : ""}
+        <div class="fldrow">${unit("idxR", "Index rate", "%", "")}${unit("spr", "Spread", "bps", "")}${unit("allin", "All-in rate", "%", "")}</div>`)}
+      ${card("Structure", "Pro brokers only", `
+        <div class="fldrow">${sel("rec", MKT_REC, "Recourse", "Select")}${unit("term", "Term", "years", "")}${unit("amort", "Amortization", "years", "")}</div>
+        <div class="fldrow">${unit("io", "Interest-only period", "years", "")}${txt("yb", "Year built", "")}<div></div></div>`)}
+      ${card("Execution and note", "Pro brokers only", `
+        ${sel("exec", MKT_EXEC, "Execution type", "Select an execution type")}
+        ${f.exec === "Other" ? txt("execX", "Other execution type", "e.g. Recapitalization") : ""}
+        <div class="fld"><label for="mk_note">Note to brokers</label>
+          <textarea class="inp mknote__inp" id="mk_note" data-mk="note" placeholder="What made this deal work, and what you would do again">${esc(f.note)}</textarea></div>`)}
+      ${card("Financed by", "", `<div class="mkby">${mkAv(me)}<div><b>${esc(me.name)}</b><span>${esc(me.co)} · From your profile</span></div></div>`)}
+      <div class="mkform__ft"><a class="btn btn--outline" href="${back}">Cancel</a>
+        <button class="btn" type="button" id="mkSave">${edit ? "Save changes" : "Post closing"}</button></div>
+    </div>`;
+}
+
+/* L7, a closing's page. Every field posted, in the form's groups; empty ones
+   are left out, as an empty section is on the lender's deal page. Comments
+   are a flat list with one reply level and the poster marked Author, not the
+   quote thread's bThread() [research §5]: "as you would on a LinkedIn post"
+   [T]. The lender replies here; brokers comment from their side (step 6). */
+/* Lucide "reply", 14 at stroke 2 as the comment count's bubble (BIC.msg);
+   Prism has no reply glyph yet, so Figma draws it locally [Tanya, 10 Dec:
+   "add icon to comments reply button"] */
+const MK_REPLY = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 18v-2a4 4 0 0 0-4-4H4"/><path d="m9 17-5-5 5-5"/></svg>`;
+function renderMktC() {
+  const c = MKT.find(x => x.id === S.mkId);
+  if (!c) return renderNotFound(S.nf);
+  const p = mkBy(c);
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
+  const sec = (t, rows) => rows.trim() ? `<section class="mksec"><h3>${t}</h3><dl class="mkkv">${rows}</dl></section>` : "";
+  /* Reply under every comment and every reply, one box at the end of the
+     thread: replies stay one level deep, as LinkedIn (question 369). A reply
+     to a reply starts with the name of the person answered, plain text since
+     nothing here notifies, and the box says who it answers (Circle "Replying
+     to", Buffer's @name, Mobbin 10 Dec) [Tanya, 10 Dec: "is reply button in
+     the right place here?", "do recommended"] */
+  const cmRow = (m, top, th) => { const w = mkWho(m.who), tid = top ? m.id : th.id;
+    return `<li class="mkcm__row">${mkAv(w)}<div class="mkcm__body">
+      <div class="mkcm__who"><b>${esc(w.name)}</b><span>${esc(w.co)}</span>${mkAuthor(c, m.who) ? `<span class="badge tone-muted">Author</span>` : ""}<span>· ${mkDay(m.at)}</span></div>
+      <p class="mkcm__txt">${esc(m.txt)}</p>
+      <button class="btn btn--link mkcm__act" type="button" data-mkre="${tid}" data-mkreto="${esc(m.who)}" aria-label="Reply to ${esc(w.name)}">${MK_REPLY}Reply</button>
+      ${top && (m.re.length || S.mkRe === m.id) ? `<ul class="mkcm__re">${m.re.map(r => cmRow(r, false, m)).join("")}${S.mkRe === m.id ? `<li class="mkcomp">
+        <textarea class="inp" data-mkredraft aria-label="Reply to ${esc(mkWho(S.mkReTo && S.mkReTo !== "me" ? S.mkReTo : m.who).name)}" placeholder="Reply to ${esc(mkWho(S.mkReTo && S.mkReTo !== "me" ? S.mkReTo : m.who).name)}">${esc(S.mkReDraft || "")}</textarea>
+        <div class="r"><button class="btn btn--outline btn--sm" type="button" data-mkrex>Cancel</button><button class="btn btn--sm" type="button" data-mkrepost="${m.id}">Reply</button></div></li>` : ""}</ul>` : ""}
+    </div></li>`; };
+  const n = mkCount(c);
+  return `<div class="crumb"><a href="#/market">Market intelligence</a></div>
+    <div class="head"><div><h1>${mkUsd(c.amt)} ${esc(c.tx.toLowerCase())}</h1>
+      <p>${esc(c.type)} · ${esc(c.city)}, ${esc(c.st)} · Closed ${mkMo(c.mo)}</p></div>
+      ${p.me ? `<div class="head__acts"><button class="btn btn--ghost mkdel" type="button" data-mkrm="${c.id}">${MK_TRASH}Remove</button>
+        <a class="btn btn--outline" href="#/market/c/${c.id}/edit">${MK_PEN}Edit</a></div>` : ""}</div>
+    <div class="mkdet">
+      <div class="mkdet__main">
+        <div class="card"><div class="card__ct mkdet__ct">
+          ${sec("The deal", row("Date closed", mkMo(c.mo)) + row("Property type", c.type) + row("Location", c.city + ", " + c.st)
+            + row("Loan amount", mkUsd(c.amt)) + row("Transaction type", c.tx) + row("Investment type", mkOther(c.inv, c.invX)))}
+          ${sec("Leverage", row("As-is LTV", mkPct(c.ltv)) + row("As-stabilized LTV", mkPct(c.ltvS)) + row("LTC", mkPct(c.ltc))
+            + row("Going-in DY", mkPct(c.dy)) + row("Stabilized DY", mkPct(c.dyS)) + row("Going-in DSCR", mkX(c.dscr)) + row("Stabilized DSCR", mkX(c.dscrS)))}
+          ${sec("Rate", row("Interest rate", c.rate) + row("Index", mkIdx(c)) + row("Index rate", mkRate(c.idxR)) + row("Spread", mkBps(c.spr)) + row("All-in rate", mkRate(c.allin)))}
+          ${sec("Structure", row("Recourse", c.rec) + row("Term", mkYrs(c.term)) + row("Amortization", mkYrs(c.amort)) + row("Interest-only period", mkYrs(c.io)) + row("Year built", c.yb))}
+          ${sec("Execution", row("Execution type", mkOther(c.exec, c.execX)))}
+          ${c.note ? `<section class="mksec"><h3>Note to brokers</h3><p class="mknote">${esc(c.note)}</p></section>` : ""}
+        </div></div>
+        <section class="card" id="mkcm"><div class="card__hd"><h2>Comments</h2><span class="r">${n}</span></div>
+          <div class="card__ct mkdet__ct">
+            ${c.cm.length ? `<ul class="mkcm">${c.cm.map(m => cmRow(m, true)).join("")}</ul>` : `<p class="mkcm__none">No comments yet. Brokers can comment and ask questions here.</p>`}
+            <div class="mkcomp mkcomp--top"><textarea class="inp" data-mkdraft aria-label="Add a comment" placeholder="Add a comment">${esc(S.mkDraft || "")}</textarea>
+              <div class="r"><button class="btn btn--sm" type="button" id="mkPost">Comment</button></div></div>
+          </div></section>
+      </div>
+      <aside class="card mkdet__side"><div class="card__hd"><h2>Financed by</h2></div>
+        <div class="card__ct mkdet__ct"><div class="mkby">${mkAv(p)}<div><b>${esc(p.name)}</b><span>${esc(p.co)}</span></div></div>
+          <p class="mkside__posted">Posted ${mkDay(c.at)}</p></div></aside>
+    </div>`;
+}
+
+function mkSave() {
+  const s = S.mk; if (!s) return;
+  const f = s.f, e = mkErrs(f);
+  if (Object.keys(e).length) {
+    s.tried = true; render();
+    const bad = document.querySelector(".mkform .fld.err");
+    if (bad) { bad.scrollIntoView({ block: "center" }); const i = bad.querySelector("input, textarea, .sel__trg"); if (i) i.focus({ preventScroll: true }); }
+    return;
+  }
+  const rec = {}; Object.keys(MK_BLANK()).forEach(k => { if (k !== "mon" && k !== "yr") rec[k] = typeof f[k] === "string" ? f[k].trim() : f[k]; });
+  rec.mo = f.yr + "-" + String(f.mon).padStart(2, "0"); rec.amt = Number(f.amt);
+  if (rec.inv !== "Other") rec.invX = ""; if (rec.exec !== "Other") rec.execX = ""; if (rec.idx !== "Other index") rec.idxX = "";
+  if (!(MKT_IDX.find(x => x.v === rec.idx) || { t: [] }).t.includes(rec.ten)) rec.ten = "";
+  if (s.id) {
+    Object.assign(MKT.find(x => x.id === s.id), rec);
+    S.undoNext = { msg: "Closing updated." };
+    S.mk = null; location.hash = "#/market/c/" + s.id;
+  } else {
+    const id = "c" + Date.now().toString(36);
+    MKT.push(Object.assign({ id, by: 1, at: isoToday(), cm: [] }, rec));
+    /* L6: the toast, and the new card at the top of All closings */
+    S.undoNext = { msg: "Closing posted. Pro brokers see it now; the public site shows the required fields.", go: { href: "#/market/c/" + id, label: "View" } };
+    S.mkView = "all"; S.mk = null; location.hash = "#/market";
+  }
+}
+function mkRemove(id) {
+  const i = MKT.findIndex(x => x.id === id); if (i < 0) return;
+  const c = MKT[i]; MKT.splice(i, 1);
+  const u = { msg: "Closing removed.", fn: () => { MKT.splice(i, 0, c); } };
+  if (S.route === "mktc") { S.undoNext = u; location.hash = "#/market"; } else { S.undo = u; render(); }
+}
+
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (!(t instanceof Element) || !isL()) return;
+  const mv = t.closest("[data-mkview]");
+  if (mv) { S.mkView = mv.dataset.mkview; render(); return; }
+  const rm = t.closest("[data-mkrm]");
+  if (rm) { mkRemove(rm.dataset.mkrm); return; }
+  if (t.closest("#mkSave")) { mkSave(); return; }
+  const re = t.closest("[data-mkre]");
+  if (re) {
+    const th = re.dataset.mkre, to = re.dataset.mkreto, same = S.mkRe === th && S.mkReTo === to;
+    const top = (MKT.find(x => x.id === S.mkId)?.cm || []).find(x => x.id === th);
+    S.mkRe = same ? null : th; S.mkReTo = same ? null : to;
+    S.mkReDraft = !same && top && to !== top.who && to !== "me" ? mkWho(to).name + " " : "";
+    render();
+    const ta = document.querySelector("[data-mkredraft]");
+    if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
+  if (t.closest("[data-mkrex]")) { S.mkRe = null; S.mkReTo = null; S.mkReDraft = ""; render(); return; }
+  const c = MKT.find(x => x.id === S.mkId);
+  const rp = t.closest("[data-mkrepost]");
+  if (rp && c) {
+    const txt = (S.mkReDraft || "").trim(); if (!txt) return;
+    const m = c.cm.find(x => x.id === rp.dataset.mkrepost);
+    if (m) m.re.push({ id: "m" + Date.now().toString(36), who: "me", at: isoToday(), txt });
+    S.mkRe = null; S.mkReTo = null; S.mkReDraft = ""; render(); return;
+  }
+  if (t.closest("#mkPost") && c) {
+    const txt = (S.mkDraft || "").trim(); if (!txt) return;
+    c.cm.push({ id: "m" + Date.now().toString(36), who: "me", at: isoToday(), txt, re: [] });
+    S.mkDraft = ""; render(); return;
+  }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (!(t instanceof Element)) return;
+  if (t.matches("[data-mkdraft]")) { S.mkDraft = t.value; return; }
+  if (t.matches("[data-mkredraft]")) { S.mkReDraft = t.value; return; }
+  const k = t.dataset && t.dataset.mk;
+  if (!k || !S.mk) return;
+  /* digits only for the whole-number fields, digits and one point for the
+     two-decimal ones, the amount re-printed with separators as the closing
+     dialog's is, caret held from the end */
+  if (k === "amt") {
+    const digits = t.value.replace(/[^0-9]/g, ""), fromEnd = t.value.length - t.selectionStart;
+    S.mk.f.amt = digits; t.value = digits ? Number(digits).toLocaleString("en-US") : "";
+    const pos = Math.max(0, t.value.length - fromEnd); t.setSelectionRange(pos, pos); return;
+  }
+  if (MK_INT.includes(k)) { const v = t.value.replace(/[^0-9]/g, "").slice(0, k === "yb" ? 4 : 5); if (v !== t.value) t.value = v; S.mk.f[k] = v; return; }
+  if (MK_DEC.includes(k)) {
+    let v = t.value.replace(/[^0-9.]/g, ""); const i = v.indexOf(".");
+    if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, "").slice(0, 2);
+    if (v !== t.value) t.value = v; S.mk.f[k] = v; return;
+  }
+  S.mk.f[k] = t.value;
+});
+
 function render() {
   const view = document.getElementById("view");
   /* the quote form re-renders while open (a pick, an upload finishing): keep
@@ -32900,6 +33424,12 @@ function render() {
     view.innerHTML = b ? renderBroker(b) : renderNotFound(S.nf);
   } else if (S.route === "home" && isL()) {
     view.innerHTML = renderLHome();
+  } else if (S.route === "mkt") {
+    view.innerHTML = renderMarket();
+  } else if (S.route === "mktnew") {
+    view.innerHTML = renderMktForm();
+  } else if (S.route === "mktc") {
+    view.innerHTML = renderMktC();
   } else if (S.route === "lreqs") {
     view.innerHTML = renderLRequests();
   } else if (S.route === "lparams") {
@@ -33086,6 +33616,7 @@ function render() {
       /* Lending parameters lights Requests since its rail item went, 2 Nov:
          the form's standing door is the Requests header, and the parameters
          decide that list [~] */
+      : S.route === "mkt" || S.route === "mktnew" || S.route === "mktc" ? a.dataset.nav === "market"
       : S.route === "lreqs" || S.route === "lreq" || S.route === "lparams" ? a.dataset.nav === "requests"
       : S.route === "profile" && isB() ? a.dataset.nav === "bprofile"
       : S.route === "account" ? a.dataset.nav === "account"
@@ -33623,7 +34154,7 @@ function route() {
     render(); return;
   }
   /* ...and the mirror: the lender's addresses are nobody else's */
-  if (!isL() && /^\/(requests|parameters)(\/|$)/.test(h)) {
+  if (!isL() && /^\/(requests|parameters|market)(\/|$)/.test(h)) {
     S.route = "notfound"; S.dealId = null; S.nf = { kind: "route", at: h };
     S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
     render(); return;
@@ -33656,6 +34187,38 @@ function route() {
     S.route = "lparams"; S.dealId = null;
     S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
     render(); return;
+  }
+  /* Market intelligence, 10 Dec: the feed, the form (new and edit), and a
+     closing's page. A fresh visit to the form starts blank; coming back to
+     it from a pick list keeps the draft. Edit is the poster's own only. */
+  if (/^\/market\/?$/.test(h)) {
+    S.route = "mkt"; S.dealId = null; S.mk = null; S.mkRe = null;
+    S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
+    render(); return;
+  }
+  if (/^\/market\/new\/?$/.test(h)) {
+    if (S.route !== "mktnew" || !S.mk || S.mk.id) S.mk = { id: null, tried: false, f: MK_BLANK() };
+    S.route = "mktnew"; S.dealId = null;
+    S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
+    render(); window.scrollTo(0, 0); return;
+  }
+  /* /comments opens the closing's page scrolled to its comments, from the
+     card's comment count [Tanya, 10 Dec: "when I click on comment cta -
+     details page should open scrolled down to comments section"] */
+  const mkm = h.match(/^\/market\/c\/([a-z0-9]+)(\/edit|\/comments)?\/?$/);
+  if (mkm) {
+    const c = mkAll().find(x => x.id === mkm[1]);
+    if (!c || (mkm[2] === "/edit" && !mkMine(c))) {
+      S.route = "notfound"; S.dealId = null; S.nf = { kind: "route", at: h };
+      S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
+      render(); return;
+    }
+    if (mkm[2] === "/edit") { if (S.route !== "mktnew" || !S.mk || S.mk.id !== c.id) S.mk = { id: c.id, tried: false, f: mkToForm(c) }; S.route = "mktnew"; }
+    else { if (S.route !== "mktc" || S.mkId !== c.id) { S.mkRe = null; S.mkReDraft = ""; S.mkDraft = ""; } S.route = "mktc"; S.mkId = c.id; }
+    S.dealId = null; S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
+    render(); window.scrollTo(0, 0);
+    if (mkm[2] === "/comments") document.getElementById("mkcm")?.scrollIntoView({ block: "start" });
+    return;
   }
   /* the profile's section lives in the hash so a nav item is a link, not a
      handler — and so the banner's "Claim your spot" can address the listing */
