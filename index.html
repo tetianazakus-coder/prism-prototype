@@ -3385,9 +3385,21 @@
      label and the hit in ink, inline — .nm-cell b and span are both block */
   .nm-cell .nhit { margin-top: 4px; font-size: 12px; line-height: 16px;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .nm-cell .nhit b, .nm-cell .nhit .nhit__lab { display: inline; font-size: inherit; color: var(--foreground); }
-  .nm-cell .nhit .nhit__lab { font-weight: 500; }  /* Prism Label/xs */
-  .nm-cell .nhit b { font-weight: 700; }  /* Prism Label/xs-bold; there is no 12px 600 style */
+  .nm-cell .nhit .nhit__lab { display: inline; font-size: inherit; color: var(--foreground); font-weight: 500; }  /* Prism Label/xs */
+  /* The search term, wherever it shows in a Lenders row: the name, the banker,
+     the institution, the role, the note extract, and the firm band when
+     grouped. One mark for every field [Tanya, 10 Dec: "apply both", after
+     lenders-keyword-search-hit-research]. It was bold inside the extract only,
+     which left a name match unmarked and could never have marked the name
+     anyway: the name is already 600, so a bolder hit does not show. A ground
+     does. Prism has no search-highlight token; gold/wash (brand-gold 12% on
+     white, the warning and trial-strip ground) is the library's one yellow
+     wash, and a yellow marker is what nearly every product in the sweep uses.
+     It shares the warning tone's ground, so it carries no glyph and no edge.
+     [💡 rec] */
+  mark.qhit { background: color-mix(in srgb, var(--brand-gold) 12%, #fff); color: var(--foreground);
+              border-radius: 2px; padding: 0 1px; margin: 0 -1px; }
+  .nm-cell mark.qhit, .acctband mark.qhit { display: inline; font: inherit; }
   /* 2px between the name and its meta line, 14 Sep (Tanya: "increase gap
      between contact and company slightly"). Both lines were display: block
      with no margin, so the only thing separating them was leading - a 13px
@@ -9034,10 +9046,22 @@
   /* 24 tall, the outline badge at 4/10 as in Figma (the border takes 1 of each) [Tanya, 10 Dec: "can you find slightly bigger badge size?"] */
   .badge.mkled__tx { padding: 3px 9px; }
   .mkled__amt { margin: 6px 0 16px; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; color: var(--foreground); font-variant-numeric: tabular-nums; }
-  .mkled__rows { margin: 0 0 auto; }
-  .mkled__rows div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--brand-border-100); font-size: 14px; line-height: 20px; }
-  .mkled__rows dt { flex: none; color: var(--muted-foreground); }
-  .mkled__rows dd { margin: 0; min-width: 0; text-align: right; font-weight: 500; color: var(--foreground); font-variant-numeric: tabular-nums;
+  /* one rule under the amount and one over the footer, none between the
+     rows: the two rules make three blocks, and 30 rows read without lines
+     between them [Tanya, 10 Dec: "what dividers we can remove to make cards
+     more compact?", "go"]. Was a rule over every row at 39. */
+  .mkled__rows { margin: 0 0 auto; padding: 6px 0; border-top: 1px solid var(--brand-border-100); }
+  /* values left-aligned in a column 140 from the content edge, the labels'
+     column ("Investment type" is 105): the eye crosses about 35, not the
+     200 a right-aligned value sat from its label at 366 to 477, and the
+     rows mix text with numbers of different units, so a right edge lines
+     nothing up. Mobbin, 10 Dec: 8 of 16 label and value lists put the value
+     in a left-aligned column, 3 right-align it, all three money totals
+     [Tanya, 10 Dec: "is it better to use left alignment for values?",
+     "apply recommended"]. */
+  .mkled__rows div { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; padding: 5px 0; font-size: 14px; line-height: 20px; }
+  .mkled__rows dt { color: var(--muted-foreground); }
+  .mkled__rows dd { margin: 0; min-width: 0; font-weight: 500; color: var(--foreground); font-variant-numeric: tabular-nums;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mkgrid .mkled__ft { margin-top: 0; }
   .mkled__by { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -17563,7 +17587,7 @@ function lth(sort, label, attrs) {
    the answer changes what the search box promises. [~]
 
    A row that survives on a note alone says why, under the name, with the hit
-   in bold. Without that line the broker sees a lender with no visible tie to
+   marked (mark.qhit, the same mark the name and institution get). Without that line the broker sees a lender with no visible tie to
    the word they typed and reads the search as broken. [💡 rec] */
 function lNoteHit(l, q) {
   const firm = ACCTX[l.acct] || {};
@@ -17576,6 +17600,19 @@ function lNoteHit(l, q) {
   return null;
 }
 const lIdHit = (l, q) => (l.co + " " + l.ct + " " + l.role + " " + l.inst).toLowerCase().includes(q);
+/* escapes a visible field and marks every occurrence of the search term in it */
+function qMark(s) {
+  const q = S.lq.trim().toLowerCase();
+  s = s || "";
+  if (!q) return esc(s);
+  const lo = s.toLowerCase();
+  let out = "", i = 0, at;
+  while ((at = lo.indexOf(q, i)) >= 0) {
+    out += esc(s.slice(i, at)) + `<mark class="qhit">${esc(s.slice(at, at + q.length))}</mark>`;
+    i = at + q.length;
+  }
+  return out + esc(s.slice(i));
+}
 
 /* the note line: about forty characters of lead-in and ninety after, cut on
    word boundaries, the matched word bold. Plain text throughout until the one
@@ -17590,7 +17627,7 @@ function lNoteLine(l) {
   if (z < h.txt.length) z = h.txt.lastIndexOf(" ", z) > h.at + q.length ? h.txt.lastIndexOf(" ", z) : z;
   const pre = (a > 0 ? "…" : "") + h.txt.slice(a, h.at), hit = h.txt.slice(h.at, h.at + q.length),
         post = h.txt.slice(h.at + q.length, z) + (z < h.txt.length ? "…" : "");
-  return `<span class="nhit"><span class="nhit__lab">${h.lab}:</span> ${esc(pre)}<b>${esc(hit)}</b>${esc(post)}</span>`;
+  return `<span class="nhit"><span class="nhit__lab">${h.lab}:</span> ${esc(pre)}<mark class="qhit">${esc(hit)}</mark>${esc(post)}</span>`;
 }
 
 function lSurvives(l, skipKey) {
@@ -18139,12 +18176,12 @@ function lenderTable(rows) {
         aria-label="${isShort(l.id) ? "Remove " + esc(l.ct) + " from your shortlist" : "Save " + esc(l.ct) + " to your shortlist"}"
         data-tip="${isShort(l.id) ? "On your shortlist" : "Save to your shortlist"}">${isShort(l.id) ? BOOKMARKF : BOOKMARK}</button></td>
       <td class="nm-cell" style="max-width:300px;white-space:normal">
-        <span class="nml"><b><a href="${sub ? lpHref(l.acct, l.id) : lpHref(l.acct, null)}">${sub ? esc(l.ct) : esc(l.co)}</a></b>${srcBadge(l)}</span>
+        <span class="nml"><b><a href="${sub ? lpHref(l.acct, l.id) : lpHref(l.acct, null)}">${sub ? qMark(l.ct) : qMark(l.co)}</a></b>${srcBadge(l)}</span>
         ${/* the clock came off this line, 14 Sep (Tanya) — see the Profile
              updated column and question 91. A row is for scanning; the warning
              that matters is on the profile and the drawer, where a broker is
              about to act on the contact details. */""}
-        <span>${sub ? esc(l.role) : `<a href="${lpHref(l.acct, l.id)}">${esc(l.ct)}</a> · ` + esc(l.inst)}</span>
+        <span>${sub ? qMark(l.role) : `<a href="${lpHref(l.acct, l.id)}">${qMark(l.ct)}</a> · ` + qMark(l.inst)}</span>
         ${lNoteLine(l)}
       </td>
       ${lOn("range") ? `<td class="num" data-l="Loan range" style="white-space:nowrap">${money(l.lo)} – ${money(l.hi)}</td>` : ""}
@@ -18253,7 +18290,7 @@ function lenderTable(rows) {
       <td class="pick-cell"><span class="chk"><input type="checkbox" data-napick="${g.acct}" aria-label="Select every banker at ${esc(first.co)}" ${picked ? "checked" : ""}><span class="bx">${CHKTICK}</span></span></td>
       <td colspan="${lSpan}" class="acctband" data-acct="${g.acct}"><div class="bw">
       <button class="acctcar${shut ? " shut" : ""}" type="button" aria-expanded="${!shut}" aria-label="${shut ? "Show" : "Hide"} the ${n} ${n === 1 ? "banker" : "bankers"} at ${esc(first.co)}">${CARET}</button>
-      <span class="an"><a href="${lpHref(g.acct, null)}">${esc(first.co)}</a></span>
+      <span class="an"><a href="${lpHref(g.acct, null)}">${qMark(first.co)}</a></span>
       ${/* the banker count came off both spans 14 Sep (Tanya). The band printed
            it twice - once after the institution, once after the loan range -
            and the rows it opens are the count, so the second telling was the
@@ -18261,7 +18298,7 @@ function lenderTable(rows) {
            survives in the caret's aria-label, where the count is the only
            thing a screen reader has. The deal-scoped twin in matchesTab still
            prints both. */""}
-      <span class="am">${esc(first.inst)}${sv ? ` · <span class="ash" data-tip="${sv} on your shortlist">${BOOKMARKF} ${sv}</span>` : ""}</span>
+      <span class="am">${qMark(first.inst)}${sv ? ` · <span class="ash" data-tip="${sv} on your shortlist">${BOOKMARKF} ${sv}</span>` : ""}</span>
       <span class="ar">${money(lo)} – ${money(hi)}</span>
     </div></td></tr>` + (shut ? "" : g.rows.map(l => row(l, true)).join(""));
   }).join("");
