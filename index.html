@@ -3396,10 +3396,16 @@
      white, the warning and trial-strip ground) is the library's one yellow
      wash, and a yellow marker is what nearly every product in the sweep uses.
      It shares the warning tone's ground, so it carries no glyph and no edge.
-     [💡 rec] */
+     [💡 rec] The hit is also medium, 500, on top of the ground [Tanya,
+     10 Dec: "make highlighted font bolder in addition to bg color", then
+     "make it medium"]. Medium only lifts the regular lines (meta, extract,
+     band institution); the name and the firm band are already 600, so their
+     hit keeps 600 rather than drop lighter than the rest of the name
+     (Label/xs, the medium cut, in the note extract in Figma). */
   mark.qhit { background: color-mix(in srgb, var(--brand-gold) 12%, #fff); color: var(--foreground);
               border-radius: 2px; padding: 0 1px; margin: 0 -1px; }
-  .nm-cell mark.qhit, .acctband mark.qhit { display: inline; font: inherit; }
+  .nm-cell mark.qhit, .acctband mark.qhit { display: inline; font: inherit; font-weight: 500; }
+  .nm-cell .nml mark.qhit, .acctband .an mark.qhit { font-weight: inherit; }
   /* 2px between the name and its meta line, 14 Sep (Tanya: "increase gap
      between contact and company slightly"). Both lines were display: block
      with no margin, so the only thing separating them was leading - a 13px
