@@ -9048,10 +9048,16 @@
   .mkgrid.mkgrid--led { grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); }
   .mkled { padding: 16px 20px 14px; }
   .mkled__hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
-  .mkled__when { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); white-space: nowrap; }
+  /* "Closed Nov 2026" in the poster's company line style, 12/16 muted [Tanya, 11 Dec: "use this text style and size"]; was 14/20. The badge sets its own size. */
+  .mkled__when { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--muted-foreground); white-space: nowrap; }
   /* 24 tall, the outline badge at 4/10 as in Figma (the border takes 1 of each) [Tanya, 10 Dec: "can you find slightly bigger badge size?"] */
   .badge.mkled__tx { padding: 3px 9px; }
-  .mkled__amt { margin: 6px 0 16px; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; color: var(--foreground); font-variant-numeric: tabular-nums; }
+  /* Prism Heading/xl, 20/28, -1.1% [Tanya, 10 Dec: "make this font slightly smaller"]; was Heading/2xl, 24/32 */
+  /* 12 to the rule under it [Tanya, 10 Dec: "this gap should be 12 px"]; was 16.
+     6 from the badge's box: the header's own 4 of slack around the 24 badge
+     in its 32 row, plus 2 [Tanya, 11 Dec: "reduce this gap on cards", then
+     "change to 8px", then "make this gap 6px"]; was 6, 10 from the badge */
+  .mkled__amt { margin: 2px 0 12px; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.011em; color: var(--foreground); font-variant-numeric: tabular-nums; }
   /* one rule under the amount and one over the footer, none between the
      rows: the two rules make three blocks, and 30 rows read without lines
      between them [Tanya, 10 Dec: "what dividers we can remove to make cards
@@ -19222,18 +19228,27 @@ function contactRows(l, dealId) {
     if (!on.length) return `<div class="crows">
       ${mkRows(true)}
       <div class="oppnote oppnote--gate">${OPP_LOCK}<span>Unlocks when you save ${first} to a deal.</span></div></div>`;
-    /* The old veil could hold two buttons before it overflowed, because it was
-       absolutely positioned over three rows and had 136px to spend. In flow
-       there is no such ceiling - the card grows - so the cap is now about
-       reading rather than pixels: past three deals a stack of strips stops
-       being an answer and becomes a menu, and the sample tops out at two. [~] */
-    if (on.length > 3) return `<div class="crows">
-      ${mkRows(true)}
-      <div class="oppnote oppnote--gate">${OPP_LOCK}<span>Unlocks on any of the ${on.length} deals ${first} is on.</span></div></div>`;
+    /* One strip, whatever the number of deals. This used to print one strip
+       per deal (and past three, a note with no button at all), asking the
+       broker to pick which deal pays. The pick changed nothing they could
+       see: one reveal opens the contact on every deal, and the strips vanish
+       together. Under the "Contact information" heading the stack of deal
+       names with locks read as contact details - Tony, 10 Dec, on the live
+       product's copy of it: "Should this info be here. It seems out of
+       place?" So the surface makes the choice: the deal the lender was saved
+       to last (a save made this session, else the first in the deal list,
+       which stands in for "last" in a sample with no save dates), named on
+       the strip so the broker still sees what the reveal counts against, and
+       a muted line saying the one reveal covers the rest. [💡 rec, not yet
+       agreed with Tony] */
+    const fresh = on.filter(d => (S.savedNow[d.id] || {})[l.id]);
+    const pick = fresh.length ? fresh[fresh.length - 1] : on[0];
+    const rest = on.length > 2 ? `Opens on all ${on.length} deals ${first} is on`
+      : on.length === 2 ? `Opens on both deals ${first} is on` : "";
     return `<div class="crows">
       ${mkRows(true)}
-      ${on.map(d => strip(esc(d.name), "",
-          `<button class="btn btn--sm" type="button" data-reveal="${esc(d.id + ":" + l.id)}">Unlock</button>`)).join("")}
+      ${strip(esc(pick.name), rest,
+          `<button class="btn btn--sm" type="button" data-reveal="${esc(pick.id + ":" + l.id)}">Unlock</button>`)}
       ${quota}</div>`;
   }
   return `<div class="crows">
