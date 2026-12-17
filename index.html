@@ -321,6 +321,8 @@
   /* Lending parameters stacks three cards in the form column, at Home's
      column gap (.home__col) */
   .lpcol { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  /* the under-review alert spans the form and its rail, as .frm does (1100), not the page [14 Dec] */
+  .alert.lpreview { max-width: 1100px; margin-bottom: 18px; }  /* .alert (~line 6385) sets 14 later in the sheet, hence two classes; the head's own 18, above and below, as Figma's params gap */
   /* the lender's Requests list, 19 Oct. Unread is the dot [06.1], never a
      chip. Every name keeps .nm-cell b's 600, read or not, as the broker's
      Lenders table does [Tanya, 30 Oct: "use same consistent font styles"];
@@ -960,6 +962,18 @@
   .bpart__nm .badge { flex: none; line-height: 16px; }
   /* a fact never splits from its words: "2 of 3 / in" would read as a typo */
   .bpart__sub span { white-space: nowrap; }
+  /* the Borrower card's line, icon + fact (Broker Figma: items 16 apart,
+     glyph 8 from its text, the Contact row's gap) */
+  .bpart__sub--ic { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; }
+  .bpart__sub--ic > span { display: inline-flex; align-items: center; gap: 8px; }
+  .bpart__sub--ic svg { flex: none; }
+  /* the Borrower card's person, larger, 11 Dec [Tanya, Broker Figma 5327:7729
+     "I updated that section layout"]: library Avatar Size=44 (initials 16
+     Semi Bold), 16 from the text, name and line 4 apart, 4 under the block.
+     Scoped: Participants and the sponsors table keep the 32 row above. */
+  .bpart.bpart--bor, .bpart.bpart--bor:first-child { gap: 16px; padding: 0 0 4px; }
+  .bpart--bor .bav { width: 44px; height: 44px; font-size: 16px; font-weight: 600; }
+  .bpart--bor .bpart__tx { gap: 4px; }
   /* Sponsors & guarantors tab: the same person block as a table's first cell,
      so the row's padding comes from the td, not the block */
   .bpart.bpart--cell, .bpart.bpart--cell:first-child { padding: 0; }
@@ -6131,7 +6145,7 @@
     .auth__brand { display: none; }
     .auth__pane { padding: 0; }
   }
-  .auth__card { background: var(--card); border: 1px solid var(--brand-border-100); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); padding: 26px 28px 24px; }
+  .auth__card { background: var(--card); border: 1px solid var(--brand-border-100); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); padding: 27px; } /* 27 + 1px border = 28 from the edge on every side, as in Figma (Tanya, 14 Dec) */
   /* Type on this flow is taken from the product repo, not set by eye —
      apps/lender-prism/frontend/src, Tailwind classes resolved to px. globals.css
      declares no scale, so the product runs Tailwind's 12/14/16/18/20/24/30/36,
@@ -6157,7 +6171,7 @@
   .auth__foot { margin-top: 14px; text-align: center; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
   .auth__foot a { color: var(--primary); }
   .auth__foot button { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; color: var(--primary); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  .auth__back { margin: -6px 0 8px; }
+  .auth__back { margin: 0 0 8px; } /* sits on the 28 padding like every other first line (Tanya, 14 Dec) */
   .auth__back a { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); text-decoration: none; }
   :where(.app--borrower) .auth__back a { row-gap: 6px; column-gap: 6px; }  /* ramp:b */
   .auth__back a:hover { color: var(--foreground); }
@@ -9102,11 +9116,27 @@
   .mkby { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; margin-bottom: 14px; }
   .mkby b { display: block; font-weight: 600; }
   .mkby span { color: var(--muted-foreground); font-size: 13px; line-height: 18px; }
-  .mkdet { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; max-width: 1080px; }
+  /* full width, as the Figma page (974 + 16 + 300 in a 1290 view): the facts card needs 760 inside to pair its groups. It was capped at 1080, a 764 card [Tanya, 10 Dec: the two-column closing page] */
+  .mkdet { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
   .mkdet__main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .card__ct.mkdet__ct { padding: 16px 18px; }
   .card__hd + .card__ct.mkdet__ct { padding-top: 10px; }
   .mksec + .mksec { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--brand-border-100); }
+  /* the facts card: a rule over every block after the first; inside a pair
+     the two groups sit side by side, 64 apart, with no rule between them.
+     Below 760 of card the pair stacks (a container query, so it follows the
+     card, not the window: the rail and the side card both take width). */
+  .mkdet__facts { container-type: inline-size; }
+  .mkdet__facts > * + * { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--brand-border-100); }
+  .mkpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 64px; align-items: start; }
+  .mkpair > .mksec + .mksec { margin-top: 0; padding-top: 0; border-top: 0; }
+  /* labels 140, the closing card's column: at 180 the Index and Execution
+     values wrapped at 1440 with the rail open */
+  .mkpair .mkkv { grid-template-columns: 140px minmax(0, 1fr); gap: 8px 16px; }
+  @container (max-width: 760px) {
+    .mkpair { grid-template-columns: minmax(0, 1fr); }
+    .mkpair > .mksec + .mksec { padding-top: 16px; border-top: 1px solid var(--brand-border-100); }
+  }
   .mksec h3 { margin: 0 0 10px; font-size: 14px; line-height: 20px; font-weight: 600; }
   .mkkv { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 24px; margin: 0; font-size: 14px; line-height: 20px; }
   .mkkv dt { color: var(--muted-foreground); }
@@ -9142,6 +9172,108 @@
     color: var(--muted-foreground); text-decoration: none; border-bottom: 2px solid transparent; }
   .mktabs a:hover:not([aria-current]) { color: var(--foreground); }
   .mktabs a[aria-current] { color: var(--foreground); font-weight: 600; border-bottom-color: var(--primary); }
+  /* the Polls count, as .seg's: muted, regular, beside the label */
+  .mktabs a .ct { margin-left: 6px; color: var(--muted-foreground); font-weight: 400; font-variant-numeric: tabular-nums; }
+  /* L11 to L14, the Polls tab, 11 Dec: two groups under a heading each,
+     Waiting for your answer and Earlier, in the Commentary grid. A poll card
+     is the post card's byline and footer around the question, then the
+     answers (Prism Radio) or a written answer, then the name switch (Prism
+     Switch) with its line under the label, 40 = the 32 track and its 8 gap.
+     Results are the website poll's rows with a bar under each, the lender's
+     own answer ticked, bolder and in full primary [T, 12 Nov; Whop]. */
+  .mksh { margin: 28px 0 12px; font-size: 16px; line-height: 24px; font-weight: 600; }
+  /* 14 Dec: section count, as the page tabs' .ct — muted, regular, no middot
+     [Tanya: section-count over a segmented control for the status split] */
+  .mksh .ct { margin-left: 6px; color: var(--muted-foreground); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .mktabs + .mksh { margin-top: 8px; }
+  .mkpoll__q { margin: 14px 0 0; font-size: 16px; line-height: 24px; font-weight: 600; text-wrap: pretty; }
+  .mkpoll .mkpoll__fld { margin: 14px 0 0; }
+  .mkpoll__opts { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  /* Review 11 Dec, item 3: each answer is a full-width row, the whole row its
+     target, 40 tall against the 188 x 20 label it was (WCAG 2.5.8 asks 24).
+     Prism has no choice card (PlanCard is the pricing radio), so the Prism
+     Radio sits in a bordered row; the chosen row takes the primary edge
+     [Whop, YouTube, Glassdoor; lender-polls-review-research §4] */
+  .mkpoll .rad { min-height: 40px; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); }
+  .mkpoll .rad:hover { border-color: var(--input); background: var(--muted); }
+  .mkpoll .rad:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 4%, var(--card)); }
+  .mkpoll .rad input { left: 12px; top: 50%; translate: 0 -50%; }
+  .mkpoll .fld.err .rad { border-color: var(--destructive); }
+  .mkpoll__txt { min-height: 80px; resize: vertical; }
+  .mkpoll__name { margin-top: 16px; }
+  .mkpoll__hint { margin: 4px 0 0 40px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+  /* #1, 14 Dec: 16 between rows vs 4 under each number, so a number groups with
+     its own bar below, not the bar above it [Tanya: "go"] */
+  .mkres { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 16px; }
+  .mkres__l { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; }
+  .mkres__l > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .mkres__l b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* item 2: the count beside the share, "46% · 12" [Braintrust, Teams, Sprig] */
+  /* #2, 14 Dec: percent and count in fixed right-aligned slots (b is tabular) so
+     the percentages form a clean column; the count trails, secondary [Tanya: "go"] */
+  .mkres__pct { display: inline-block; min-width: 2.7em; text-align: right; }
+  /* #4, review 14 Dec: the count is its own right-aligned column [Optimal
+     Workshop, Typeform]. The middot between share and count came off later on
+     14 Dec (Tanya: "remove this dots"); an 8px gap and the muted weight-400
+     count keep the two numbers apart, as Figma's numbers frame (gap 8).
+     Screen readers get ", " in its place */
+  .mkres__n { display: inline-block; min-width: 2ch; margin-left: 8px; text-align: right; font-weight: 400; color: var(--muted-foreground); }
+  /* #2, review 14 Dec: "Your answer" is visible text after the tick, not only
+     screen-reader text [Whop "Your vote has been recorded"; Tanya: "what is
+     checkmark ... means"]; muted 12, as the optional tag after a label */
+  .mkres__you { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--muted-foreground); margin-left: 2px; white-space: nowrap; }
+  .mkres__bar { height: 6px; margin-top: 4px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+  /* item 9: the other answers' fill is muted-foreground, about 4.6:1 on the
+     muted track; primary at 30% was about 1.8:1 [WCAG 1.4.11] */
+  .mkres__bar i { display: block; height: 100%; border-radius: inherit; background: var(--muted-foreground); }
+  .mkres__r.me .mkres__l > span { font-weight: 600; color: var(--primary); }
+  .mkres__r.me .mkres__bar i { background: var(--primary); }
+  /* #1, review 14 Dec: no leader on an open poll, the bar length shows it [Commons,
+     Numo, Patreon, Teams, GitHub, Skype, Circle: no feed poll marks it while open].
+     Once the poll has ended, every answer at the top count is bold, ties
+     included, and the footer says "Final results" [Discord closed poll]. Only the
+     label: the numbers stay 500 so no row outweighs the lender's own. The earlier
+     bold leader bolded only the first of two tied rows (indexOf of the max) */
+  .mkres__r.win:not(.me) .mkres__l > span { font-weight: 600; }
+  /* item 7, 14 Dec: the written answer sat on a full --muted fill that read as a
+     heavy slab; a recessed well (surface tint + hairline) groups it as lightly
+     [Tanya: "too dark"]. Stronger fills stay reserved for selected states */
+  .mkpoll__mine { margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: var(--background); border: 1px solid var(--brand-border-100); font-size: 14px; line-height: 20px; }
+  .mkpoll__mine span { display: block; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+  .mkpoll__mine p { margin: 2px 0 0; }
+  /* item 1: the answer stays where it was sent, results in place of the
+     choices, this line under them, focus on it [Whop "Your vote has been
+     recorded", Teams "Your response was sent"]. The card joins Earlier on the
+     next visit. Replaces the toast. */
+  .mkpoll__sent { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #2f6b23; outline: none; }  /* the AA text green, as .alert--success (#479E28 is the fill) */
+  .mkpoll__none { margin: 14px 0 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+  .mkpoll .mkcard__ft > span { color: var(--muted-foreground); }
+  /* items 8-10, 14 Dec: the privacy receipt carries an icon (eye vs eye-off) so
+     the two opposite states read pre-attentively, parallel copy anchored to the
+     toggle ("Shown with/without your name"), and the "LenderPrism always sees"
+     nuance on a plain-text tooltip so it never over-promises anonymity */
+  .mkq__priv { display: inline-flex; align-items: center; gap: 6px; }
+  .mkq__priv svg { flex: none; }
+  /* the footer rides the card's bottom edge (margin-top auto), so the last
+     block above it keeps the 16 the other cards hold over their rule */
+  .mkpoll > :nth-last-child(2) { margin-bottom: 16px; }
+  .lpoll { margin-bottom: 16px; }
+  /* item 5: polls in one column. They are answered one after another, not
+     scanned side by side as closings are, and the grid stretched a short
+     answered card 122px past its content [Whop, Braintrust, GitHub, YouTube] */
+  .mkqlist { display: grid; gap: 16px; max-width: 720px; }
+  .mkq-more { margin-top: 12px; }
+  /* 14 Dec: the "nothing waiting" empty sits in the 720 column like the cards it
+     stands in for, not full feed width [Tanya: "section as all other"] */
+  .mkempty--col { max-width: 720px; }
+  /* items 5-6, 14 Dec: the type pill is a card tag in the top-right corner, not
+     buried in the meta line; Poll takes the brand tone-blue, Question the
+     tone-gold, so the two kinds read apart at a glance [Tanya: "yes"; gold 14 Dec] */
+  .mkq__type { align-self: flex-start; flex: none; margin-top: 1px; }
+  /* item 10: LenderPrism's own posts carry the prism sign, not initials
+     [GitHub "Maintainer", Circle "Admin"]; the sign in its three blues */
+  .mkav--lp { background: var(--muted); }
+  .mkav--lp .lpmark { width: 19.2px; height: 16px; --lp-a: #09264C; --lp-b: #1557DC; --lp-c: #103C91; }
   /* The feed is the Closings grid, .mkgrid: as many 580 cards as fit, two at
      1440, so the two tabs share one layout [Tanya, 10 Dec: "make same layout
      with 2 cards on the row"]. This replaces the single 760 column. The card
@@ -9179,6 +9311,12 @@
   .mkpost .mkcard__who { font-size: 14px; line-height: 20px; }
   .mkpost .mkcard__who b { font-size: 16px; line-height: 24px; }
   .mkpdet__cm { padding: 16px 18px 18px; border-top: 1px solid var(--border); scroll-margin-top: 16px; }
+  /* the closing page's count sits 8 after its title, as the post page's
+     (.mkpdet__cmhd) and Figma draw it, not at the card's right edge;
+     title 16 Semi Bold and count 14, as Figma 841:4352 [Tanya, 10 Dec: "move count near title"] */
+  .card__hd.mkcmhd { justify-content: flex-start; align-items: baseline; gap: 8px; }
+  .card__hd.mkcmhd h2 { font-size: 16px; line-height: 24px; }
+  .card__hd.mkcmhd .r { font-size: 14px; line-height: 20px; }
   .mkpdet__cmhd { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; }
   /* 14 / 600, Prism Body/sm-semibold: at 16 it matched the post author's
      name above it, so the section label competed with the post [Tanya,
@@ -9784,7 +9922,7 @@ const DEALS = [
        not two product states and expiry is a reason an invitation is still
        pending, so it is carried as exp rather than as a sixth value. See
        question 141 and the reconciliation note. [~] */
-    bor:{ email:"m.adeyinka@brightwaterres.com", name:"M. Adeyinka", st:"accepted", since:"14 Aug", by:"you" },
+    bor:{ email:"m.adeyinka@brightwaterres.com", name:"M. Adeyinka", phone:"(713) 555-0148", st:"accepted", since:"14 Aug", by:"you" },
     /* The broker's quotes, one in each state the list draws [Tony, Slack
        16 Oct: "where does the Broker populate this info and release it to the
        Borrower?"]. Same record as the borrower's bq(): pub is released, showCo
@@ -12457,7 +12595,7 @@ const LPROF = { first: "Lena", last: "Lender", email: "lena@sandboxdebt.com", co
   /* 05.3, from the live lender settings (NotificationTab.jsx): one switch,
      loan_notification, and a frequency whose column default is weekly
      (schema.rb:833). See lAccNotify. */
-  notify: { reqs: true }, freq: "weekly",
+  notify: { reqs: true, polls: true }, freq: "weekly",
   /* the day the parameters were last saved or confirmed, the product's
      profile_updated_at: the latest of profile.updated_at,
      lending_parameter.updated_at and confirmed_current_at (sessions_controller.rb).
@@ -14415,6 +14553,7 @@ const DZIC = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke
    which is the 14px set that sits inside buttons that still have words. */
 const RPLIC = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>`;
 const EYEIC = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7"/><circle cx="12" cy="12" r="3"/></svg>`;
+const EYEOFFIC = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.73 5.07A10.7 10.7 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68"/><path d="M6.06 6.06A13.1 13.1 0 0 0 2 12s3 7 10 7a10.7 10.7 0 0 0 5.94-1.94"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></svg>`;
 
 /* the document row's leading glyph, 24 Sep (Tanya). Same file shape the
    tab's own empty state draws, so the icon a broker meets on an empty tab is
@@ -15213,9 +15352,21 @@ function borrowerCard(d) {
         : kebab ? `<span class="r borhd">${waiting ? `<button class="btn${b.lapsed ? "" : " btn--outline"} btn--sm" type="button" data-borres="${d.id}">${b.st === "pending" ? "Resend request" : "Resend invitation"}</button>` : ""}${kebab}</span>` : ""}</div>
       <div class="card__ct">
         ${borAltBanner(d, b, ro)}
-        <div class="bpart">${borAv(b)}<div class="bpart__tx">
+        <div class="bpart bpart--bor">${borAv(b)}<div class="bpart__tx">
           <span class="bpart__nm"><b>${esc(nm)}</b>${chip}</span>
-          <span class="bpart__sub">${[...(b.name ? [esc(b.email)] : []), ...borSub(d, b)].map(x => `<span>${x}</span>`).join(" · ")}</span>
+          ${/* the phone after the email, 11 Dec [Tony, Slack: an assigned
+                lead's deal gave him no way to reach the borrower; Tanya:
+                "go"]. Only an accepted borrower has one: it comes from their
+                account or their request, never from the Add borrower form. */""}
+          ${/* each fact with its glyph, 16 apart, no middots, 11 Dec [Tanya:
+                "add some icons for email, phone and date"]: mail, phone,
+                calendar for Joined / Sent / Declined, clock for Expires.
+                The documents count has none. Broker Figma draws the same
+                row on every Borrower card, Add the borrower page. */""}
+          <span class="bpart__sub bpart__sub--ic">${[...(b.name ? [esc(b.email)] : []), ...(b.phone ? [esc(b.phone)] : []), ...borSub(d, b)].map(x => {
+            const ic = x.includes("@") ? IC.mail : /^\(?\d{3}/.test(x) ? IC.phone : /^(Joined|Sent|Declined)/.test(x) ? IC.cal : /^Expire/.test(x) ? IC.clock : "";
+            return `<span>${ic ? I(ic, 16) : ""}${x}</span>`;
+          }).join("")}</span>
         </div></div>
       </div>
     </div>`;
@@ -17307,7 +17458,7 @@ function dealFromReq(dl, o, now) {
   /* the request's optional terms card, in the deal's own shape (bTermsOf) */
   if (r.terms) dl.terms = JSON.parse(JSON.stringify(r.terms));
   /* the borrower is on the platform already - they sent the request */
-  dl.bor = { name: b.name || "", email: b.email || "", st: "accepted", since: now };
+  dl.bor = { name: b.name || "", email: b.email || "", phone: b.phone || "", st: "accepted", since: now };
   /* the deal's slots are the request's own checklist, so a file files under
      the category the borrower gave it and nothing has to be translated. This
      replaced REQ_DOC, a three-entry map onto DOC_KEYS that left every other
@@ -18818,7 +18969,11 @@ const IC = {
   file:   '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
   pclip:  '<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
   ext:    '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-  globe:  '<circle cx="12" cy="12" r="9.25"/><path d="M2.9 9h18.2M2.9 15h18.2"/><path d="M12 2.75c2.4 2.6 3.6 5.7 3.6 9.25s-1.2 6.65-3.6 9.25c-2.4-2.6-3.6-5.7-3.6-9.25S9.6 5.35 12 2.75Z"/>'
+  globe:  '<circle cx="12" cy="12" r="9.25"/><path d="M2.9 9h18.2M2.9 15h18.2"/><path d="M12 2.75c2.4 2.6 3.6 5.7 3.6 9.25s-1.2 6.65-3.6 9.25c-2.4-2.6-3.6-5.7-3.6-9.25S9.6 5.35 12 2.75Z"/>',
+  /* lucide calendar and clock, Prism Icon/calendar and Icon/clock: the
+     Borrower card's dates, 11 Dec */
+  cal:    '<path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/>',
+  clock:  '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
 };
 
 /* the note log is editable because Tony's ask is a system, not a field — a
@@ -23026,13 +23181,16 @@ function authSubmit() {
     /* 01.2: verify first [sheet] */
     S.bverify = "sent"; location.hash = "#/auth/verify/borrower"; return;
   }
-  /* Lender, 19 Oct [lender tracker 01.2]: the borrower's path - verify, then
-     Home in the first-session state, with no parameters. The live product
-     holds a new lender for admin approval and signs them out until then
-     (setup_controller.rb at 9f3427fc); the sheet has no such state, so it is
-     not drawn. Question 238. */
+  /* Lender, 19 Oct [lender tracker 01.2]: verify, as the borrower does. Since
+     14 Dec it then goes to the Lending parameters form, not Home: Tony kept
+     the admin approval [T, Lender Figma "Email verified", 8 Dec: "both the
+     approval and changes should still require my review and approval ...
+     keep as we have it now"], so the form is part of registration and its
+     first save ends on "Your account is in review" (renderBVerify,
+     state "review"). The live product does the same: setup first
+     (sendsLenderToSetup), then signed out to /lender-portal/thank-you. */
   if (S.authRole === "lender") {
-    S.role = "lender"; S.lFresh = true; S.lpd = null; S.lsetupX = false;
+    S.role = "lender"; S.lFresh = true; S.lpd = null; S.lsetupX = false; S.lpReview = false;
     LPROF.first = a.first.trim(); LPROF.last = a.last.trim(); LPROF.email = a.email.trim(); LPROF.company = a.company.trim(); LPROF.website = lWebClean(a.website); LPROF.photo = "";
     /* the rest of the Profile card starts empty, so "Complete your profile"
        on Home is not done before it is begun (lSetupCard) */
@@ -23054,13 +23212,27 @@ function renderBVerify() {
   /* the lender's verify, 19 Oct: the same three states [lender tracker 01.2],
      with the lender's address and the lender's reasons for it */
   const L = S.authRole === "lender";
-  const st = S.bverify || "sent", em = esc((L ? LPROF.email : S.pjSign ? BCOS.email : BPROF.email) || S.auth.email || "you@company.com");
+  const st0 = S.bverify || "sent", st = st0 === "review" && !L ? "sent" : st0, em = esc((L ? LPROF.email : S.pjSign ? BCOS.email : BPROF.email) || S.auth.email || "you@company.com");
   const IC = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>`;
-  const hd = t => `<div class="bverify__hd"><div class="bverify__ic">${IC}</div><h1>${t}</h1></div>`;
+  const hd = (t, ic) => `<div class="bverify__hd"><div class="bverify__ic">${ic || IC}</div><h1>${t}</h1></div>`;
+  /* the lender's wait for approval, 14 Dec. Christian proposed the screen
+     and its title, and Tony said yes [T, Lender Figma "Email verified", 8 Dec].
+     The 24 hours and the email come from the live thank-you page
+     (lender-portal/thank-you/page.tsx: "Typical review time: within 24 hours",
+     "You'll receive an email once your account is activated"). Its button is
+     the live page's too ("Back to Portal", to /login); there, a pending
+     lender's log in is refused ("...has not been approved yet",
+     sessions_controller.rb), and here the log in stands for the one after
+     approval. The live page's whitelist paragraph is left out [~]. */
+  const CLK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`;
   const body = st === "verified" ? `
     ${hd("Email verified")}
     <p class="auth__sub">${em} is confirmed. ${L ? "New deals and LenderPrism will reach you there." : "Your advisor and LenderPrism will reach you there."}</p>
-    <button type="button" class="btn btn--full" data-bverify="go">${S.bvNext ? "Open the invitation" : "Go to home"}</button>`
+    <button type="button" class="btn btn--full" data-bverify="go">${S.bvNext ? "Open the invitation" : L ? "Set your lending parameters" : "Go to home"}</button>`
+    : st === "review" ? `
+    ${hd("Your account is in review", CLK)}
+    <p class="auth__sub">We review every new lender before deals reach them, typically within 24 hours. We&rsquo;ll email <b>${em}</b> when your account is approved.</p>
+    <a class="btn btn--full" href="#/auth/login/lender">Back to log in</a>`
     : st === "error" ? `
     ${hd("That link has expired")}
     <p class="auth__sub">Verification links last 24 hours and work once. Send a new one to ${em}.</p>
@@ -25963,6 +26135,10 @@ function renderLParams() {
   return BCRUMB("Deals", "#/requests") + `
     <div class="head"><div><h1>Lending parameters</h1>
       <p>What you finance. Deals that fit all of it reach you.</p></div></div>
+    ${S.lpReview ? `<div class="alert lpreview" role="status">${INFO}
+      <div class="alert__title">Your changes are under review</div>
+      <div class="alert__desc">You can keep answering the deals you already have. New deals reach you again once our team approves the change.</div>
+    </div>` : ""}
     <div class="frm"><div class="lpcol">
       <div class="card">
         <div class="card__hd"><h2>Who you are</h2></div>
@@ -26241,6 +26417,13 @@ function lAccNotify() {
           <div class="rgrp" role="radiogroup" aria-labelledby="lnf_freq">${LFREQ.map(([v, t]) =>
             `<label class="rad"><input type="radio" name="lnf_freq" data-lnfreq value="${v}"${LPROF.freq === v ? " checked" : ""}><span class="dot" aria-hidden="true"></span>${t}</label>`).join("")}</div></div></div>`
         : ""}
+        ${/* L15, 11 Dec: Tony's polls reach lenders "as allowed by their
+              notification settings" [T]. One email per poll, so no How often;
+              the tab and Home still show it with emails off [~] */""}
+        <div class="tgl">
+          <span><span class="tgl__t">Polls and surveys</span><span class="tgl__s">A poll or question from LenderPrism.${LPROF.notify.polls ? "" : " Emails are off; new ones still appear under Market intelligence."}</span></span>
+          <button type="button" class="tgl__sw" data-lnotify="polls" aria-pressed="${LPROF.notify.polls}" aria-label="Polls and surveys"><i></i></button>
+        </div>
       </div>
     </div>`;
 }
@@ -26749,6 +26932,17 @@ function lSetupCard() {
    keeps one name [💡 rec]. The date replaces "It has been more than 90 days"
    with the fact behind it [💡 rec]. Never on the first session: no
    parameters, nothing to confirm. */
+/* L16, 11 Dec: a poll waiting for an answer, as one Alert above the deals,
+   the default tone, a note and not a warning [build plan §3, 💡 rec]. It goes
+   when nothing waits. A button, as Update below: .alert repaints links. */
+function lPollAlert() {
+  const w = mkqWaiting(); if (!w.length) return "";
+  return `<div class="alert lpoll" role="status">${MKQ_ICO}
+      <div class="alert__title">${w.length === 1 ? "A poll is waiting for your answer" : w.length + " polls are waiting for your answer"}</div>
+      <div class="alert__desc">${esc(w[0].q)} Closes ${mkDay(w[0].ends)}.</div>
+      <div class="alert__act alert__act--end"><button class="btn btn--outline btn--sm" type="button" data-goto="#/market/polls">Answer</button></div>
+    </div>`;
+}
 function lStaleAlert() {
   return `<div class="alert alert--warning lstale" role="status">${REQ_TRI}
       <div class="alert__title">Please confirm or update your lending parameters</div>
@@ -26832,7 +27026,7 @@ function renderLHome() {
         nothing unread there is no line, as on the borrower's Home [~]. */ ""}
     <div class="home__hd"><div><h1>${greeting()}, ${esc(LPROF.first)}</h1>${unread
         ? `<div class="when">You have ${unread} new deal${unread === 1 ? "" : "s"} to review.</div>` : ""}</div></div>
-    ${stale ? lStaleAlert() : ""}${lSetupOn() ? lSetupCard() : ""}${decide}
+    ${stale ? lStaleAlert() : ""}${lSetupOn() ? lSetupCard() : ""}${lPollAlert()}${decide}
     <div class="lhome__pair">${interested}${match}</div>
   </div>${lPassDlg()}`;
 }
@@ -33364,19 +33558,23 @@ function mkCard(c) {
       <a class="btn btn--ghost btn--sm mkcard__go" href="#/market/c/${c.id}" aria-label="View closing, ${esc(c.city)}, ${mkMo(c.mo)}">View closing</a></div></div>
   </article>`;
 }
-/* the page tabs, Closings and Commentary (Polls joins in step 5); each tab
-   changes the header's line and button, since each is its own address */
+/* the page tabs, Closings, Commentary and Polls (step 5, 11 Dec); each tab
+   changes the header's line and button, since each is its own address.
+   Polls has no button: only LenderPrism posts there [T]. Its tab counts the
+   polls waiting for an answer [build plan §2]. */
 function mkHead(tab) {
-  const p = tab === "p";
+  const p = tab === "p", q = tab === "q", wait = mkqWaiting().length;
   return `<div class="head"><div><h1>Market intelligence</h1>
       <p>${p ? "Your posts, for Pro brokers only. Other lenders and the public site don't see them."
-        : "Closings lenders post on LenderPrism. Pro brokers see every field you add; the public site shows only the required ones."}</p></div>
-    <div class="head__acts">${p ? `<button class="btn" type="button" data-mkpnew>Write a post</button>` : `<a class="btn" href="#/market/new">Post a closing</a>`}</div></div>
-    <nav class="mktabs" aria-label="Market intelligence">${[["c", "Closings", "#/market"], ["p", "Commentary", "#/market/commentary"]].map(([k, l, h]) =>
-      `<a href="${h}"${tab === k ? ` aria-current="page"` : ""}>${l}</a>`).join("")}</nav>`;
+        : q ? "Polls and questions from LenderPrism. Pro brokers see the answers, with your name only if you show it."
+        : "Pro brokers see every field; the public site shows only the required ones."}</p></div>
+    ${q ? "" : `<div class="head__acts">${p ? `<button class="btn" type="button" data-mkpnew>Write a post</button>` : `<a class="btn" href="#/market/new">Post a closing</a>`}</div>`}</div>
+    <nav class="mktabs" aria-label="Market intelligence">${[["c", "Closings", "#/market"], ["p", "Commentary", "#/market/commentary"], ["q", "Polls", "#/market/polls"]].map(([k, l, h]) =>
+      `<a href="${h}"${tab === k ? ` aria-current="page"` : ""}>${l}${k === "q" && wait ? `<span class="ct">${wait}<span class="vh"> waiting</span></span>` : ""}</a>`).join("")}</nav>`;
 }
 function renderMarket() {
   if (S.mkTab === "p") return renderMkp();
+  if (S.mkTab === "q") return renderMkq();
   const all = mkAll(), mine = all.filter(mkMine), v = S.mkView === "mine" ? "mine" : "all";
   const rows = (v === "mine" ? mine : all).slice().sort((a, b) => b.at.localeCompare(a.at));
   const head = mkHead("c");
@@ -33512,7 +33710,7 @@ function mkThread(c, none, inCard) {
             <div class="mkcomp mkcomp--top"><textarea class="inp" data-mkdraft aria-label="Add a comment" placeholder="Add a comment">${esc(S.mkDraft || "")}</textarea>
               <div class="r"><button class="btn btn--sm" type="button" id="mkPost">Comment</button></div></div>`;
   if (inCard) return `<section class="mkpdet__cm" id="mkcm"><div class="mkpdet__cmhd"><h2>Comments</h2><span>${n}</span></div>${body}</section>`;
-  return `<section class="card" id="mkcm"><div class="card__hd"><h2>Comments</h2><span class="r">${n}</span></div>
+  return `<section class="card" id="mkcm"><div class="card__hd mkcmhd"><h2>Comments</h2><span class="r">${n}</span></div>
           <div class="card__ct mkdet__ct">
             ${body}
           </div></section>`;
@@ -33523,6 +33721,14 @@ function renderMktC() {
   const p = mkBy(c);
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
   const sec = (t, rows) => rows.trim() ? `<section class="mksec"><h3>${t}</h3><dl class="mkkv">${rows}</dl></section>` : "";
+  /* the facts card in Tanya's two-column layout (Figma 841:4352, 10 Dec): the
+     note to brokers first and full width, the one thing a person wrote; then
+     the groups in pairs of near height, The deal (6) with Rate (5), Leverage
+     (up to 7) with Structure (5), Execution alone; a rule over each pair.
+     Was one column, the note last [Tanya, 10 Dec: "what do you think about
+     this layout?", "go"]. A pair with one empty group keeps the other on the
+     left; an empty pair is left out. */
+  const pair = (a, b) => (a + b).trim() ? `<div class="mkpair">${a}${b}</div>` : "";
   return `<div class="crumb"><a href="#/market">Market intelligence</a></div>
     <div class="head"><div><h1>${mkUsd(c.amt)} ${esc(c.tx.toLowerCase())}</h1>
       <p>${esc(c.type)} · ${esc(c.city)}, ${esc(c.st)} · Closed ${mkMo(c.mo)}</p></div>
@@ -33530,15 +33736,15 @@ function renderMktC() {
         <a class="btn btn--outline" href="#/market/c/${c.id}/edit">${MK_PEN}Edit</a></div>` : ""}</div>
     <div class="mkdet">
       <div class="mkdet__main">
-        <div class="card"><div class="card__ct mkdet__ct">
-          ${sec("The deal", row("Date closed", mkMo(c.mo)) + row("Property type", c.type) + row("Location", c.city + ", " + c.st)
-            + row("Loan amount", mkUsd(c.amt)) + row("Transaction type", c.tx) + row("Investment type", mkOther(c.inv, c.invX)))}
-          ${sec("Leverage", row("As-is LTV", mkPct(c.ltv)) + row("As-stabilized LTV", mkPct(c.ltvS)) + row("LTC", mkPct(c.ltc))
-            + row("Going-in DY", mkPct(c.dy)) + row("Stabilized DY", mkPct(c.dyS)) + row("Going-in DSCR", mkX(c.dscr)) + row("Stabilized DSCR", mkX(c.dscrS)))}
-          ${sec("Rate", row("Interest rate", c.rate) + row("Index", mkIdx(c)) + row("Index rate", mkRate(c.idxR)) + row("Spread", mkBps(c.spr)) + row("All-in rate", mkRate(c.allin)))}
-          ${sec("Structure", row("Recourse", c.rec) + row("Term", mkYrs(c.term)) + row("Amortization", mkYrs(c.amort)) + row("Interest-only period", mkYrs(c.io)) + row("Year built", c.yb))}
-          ${sec("Execution", row("Execution type", mkOther(c.exec, c.execX)))}
+        <div class="card"><div class="card__ct mkdet__ct mkdet__facts">
           ${c.note ? `<section class="mksec"><h3>Note to brokers</h3><p class="mknote">${esc(c.note)}</p></section>` : ""}
+          ${pair(sec("The deal", row("Date closed", mkMo(c.mo)) + row("Property type", c.type) + row("Location", c.city + ", " + c.st)
+            + row("Loan amount", mkUsd(c.amt)) + row("Transaction type", c.tx) + row("Investment type", mkOther(c.inv, c.invX))),
+            sec("Rate", row("Interest rate", c.rate) + row("Index", mkIdx(c)) + row("Index rate", mkRate(c.idxR)) + row("Spread", mkBps(c.spr)) + row("All-in rate", mkRate(c.allin))))}
+          ${pair(sec("Leverage", row("As-is LTV", mkPct(c.ltv)) + row("As-stabilized LTV", mkPct(c.ltvS)) + row("LTC", mkPct(c.ltc))
+            + row("Going-in DY", mkPct(c.dy)) + row("Stabilized DY", mkPct(c.dyS)) + row("Going-in DSCR", mkX(c.dscr)) + row("Stabilized DSCR", mkX(c.dscrS))),
+            sec("Structure", row("Recourse", c.rec) + row("Term", mkYrs(c.term)) + row("Amortization", mkYrs(c.amort)) + row("Interest-only period", mkYrs(c.io)) + row("Year built", c.yb)))}
+          ${pair(sec("Execution", row("Execution type", mkOther(c.exec, c.execX))), "")}
         </div></div>
         ${mkThread(c, "No comments yet. Brokers can comment and ask questions here.")}
       </div>
@@ -33689,6 +33895,146 @@ function renderMkpC() {
     </article>`;
 }
 
+/* L11 to L14, the Polls tab [step 5; Tony, Figma, 10 Dec: "When do we
+   integrate the surveys for the lender's view?"; Tanya, 11 Dec: "go"]. Only
+   LenderPrism posts here [T: "Only I control the initial posts"], so the
+   tab has no button. Two kinds: a poll with four answers Tony writes, and a
+   question with a written answer [T]. A lender answers each once, with its
+   own Submit, not on the tap, so the name switch is set first [research
+   §5]. Waiting first, then earlier ones. After answering, a poll shows its
+   results with the lender's own answer marked [T, 12 Nov: "Yes"; Whop marks
+   your own row]. A written answer shows only how many answered: whether
+   lenders read each other's answers is not in the brief (question 367) [~].
+   A poll that ended unanswered shows no results: Tony's "Yes" covers
+   lenders who answered [~]. The author is the admin, name and company [T:
+   "first & last name of the author as well as company"]; each poll carries
+   its time left (question 371) [~]. The switch is off to start [T:
+   "Set to not display"], and its line says the admin sees names either way
+   [T: "I as the admin should see this info, regardless of the setting"]. */
+const MKQ_AT = n => { const d = new Date(); d.setDate(d.getDate() + n);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const MKQ = [
+  { id: "q1", kind: "poll", at: MKQ_AT(-3), ends: MKQ_AT(4),
+    q: "Where do you expect bridge spreads to be at the end of Q1 2027?",
+    opts: ["Tighter by 25 bps or more", "Within 25 bps of today", "Wider by 25 bps or more", "Not lending bridge in Q1"], n: [9, 14, 4, 2] },
+  { id: "q2", kind: "ask", at: MKQ_AT(-1), ends: MKQ_AT(6), n: 11,
+    q: "What one change from brokers would get more of your quotes accepted?" },
+  { id: "q3", kind: "poll", at: "2026-11-16", ends: "2026-11-30",
+    q: "Which property type will you grow most in 2027?",
+    opts: ["Multifamily", "Industrial", "Retail", "Office"], n: [12, 8, 3, 2],
+    mine: { seed: true, pick: 1, named: false, at: "2026-11-18" } },
+  { id: "q4", kind: "ask", at: "2026-11-02", ends: "2026-11-09", n: 17,
+    q: "How long does your credit committee take on a deal under $10M?",
+    mine: { seed: true, txt: "About two weeks from a full package, one week for a repeat sponsor.", named: true, at: "2026-11-03" } },
+  /* q5 to q7: older polls, so Earlier passes its cap of three (review 14 Dec) */
+  { id: "q5", kind: "ask", at: "2026-10-19", ends: "2026-10-26", n: 14,
+    q: "Which document most often holds up your term sheet?",
+    mine: { seed: true, txt: "The rent roll. It is often a month old or missing concessions.", named: true, at: "2026-10-20" } },
+  { id: "q6", kind: "poll", at: "2026-10-05", ends: "2026-10-12",
+    q: "What LTV are you quoting on stabilized multifamily today?",
+    opts: ["Up to 60%", "60 to 65%", "65 to 70%", "Above 70%"], n: [5, 11, 9, 3],
+    mine: { seed: true, pick: 2, named: false, at: "2026-10-06" } },
+  { id: "q7", kind: "poll", at: "2026-09-21", ends: "2026-09-28",
+    q: "Are you seeing more loan requests than three months ago?",
+    opts: ["More", "About the same", "Fewer"], n: [13, 10, 4],
+    mine: { seed: true, pick: 0, named: true, at: "2026-09-22" } }
+];
+const MKQ_BY = { name: "Tony Talamas", co: "LenderPrism", photo: "" };
+const MKQ_AV = `<span class="bav mkav mkav--lp" aria-hidden="true"><svg class="lpmark" viewBox="0 0 1206.44 1004"><use href="#lpMark"/></svg></span>`;
+/* Prism's Icon/bar-chart (Lucide chart-no-axes-column-increasing), the
+   Home alert's glyph in both places */
+const MKQ_ICO = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>`;
+/* item 6: a written answer holds 500, as the profile bio; the number is ours,
+   Chris's field limit decides it [💡 rec] */
+const MKQ_MAX = 500;
+const mkqMine = q => q.mine && !(S.lFresh && q.mine.seed) ? q.mine : null;
+const mkqOpen = q => q.ends >= isoToday();
+const mkqWaiting = () => MKQ.filter(q => !mkqMine(q) && mkqOpen(q)).sort((a, b) => a.ends.localeCompare(b.ends));
+const mkqD = id => { S.mkq = S.mkq || {}; return S.mkq[id] || (S.mkq[id] = {}); };
+const mkqTotal = q => (q.kind === "poll" ? q.n.reduce((a, b) => a + b, 0) : q.n) + (mkqMine(q) ? 1 : 0);
+/* #5, review 14 Dec: whole-number shares that add to 100 (largest remainder);
+   rounding each on its own gave q3 46 + 35 + 12 + 8 = 101 [~]. Equal counts
+   take the spare point together or not at all, so a tie never reads 38 vs 37;
+   then the total may stay at 99 */
+const mkqPcts = cnt => { const t = cnt.reduce((a, b) => a + b, 0); if (!t) return cnt.map(() => 0);
+  const out = cnt.map(c => Math.floor(100 * c / t)); let left = 100 - out.reduce((a, b) => a + b, 0);
+  [...new Set(cnt)].map(c => [100 * c / t - Math.floor(100 * c / t), c]).sort((a, b) => b[0] - a[0]).forEach(([r, c]) => {
+    const at = cnt.map((x, i) => x === c ? i : -1).filter(i => i >= 0);
+    if (r > 0 && at.length <= left) { at.forEach(i => out[i]++); left -= at.length; } });
+  return out; };
+const mkqLeft = q => { const d = Math.round((Date.parse(q.ends) - Date.parse(isoToday())) / 864e5);
+  return !mkqOpen(q) ? "Ended " + mkDay(q.ends) : d === 0 ? "Ends today" : d + (d === 1 ? " day left" : " days left"); };
+function mkqCard(q) {
+  const m = mkqMine(q), open = mkqOpen(q), poll = q.kind === "poll", d = (S.mkq || {})[q.id] || {}, tot = mkqTotal(q);
+  const just = m && (S.mkqStay || []).includes(q.id);
+  const named = m && m.named
+    ? `<span class="mkq__priv" title="Pro brokers see your name and company. LenderPrism always sees who answered.">${EYEIC}Shown with your name</span>`
+    : `<span class="mkq__priv" title="Pro brokers see your answer, not your name. LenderPrism always sees who answered.">${EYEOFFIC}Shown without your name</span>`;
+  const sent = just ? `<p class="mkpoll__sent" id="mkqs_${q.id}" tabindex="-1">${CHKTICK}Answer sent ${m.named ? "with" : "without"} your name</p>` : "";
+  const n = tot + (tot === 1 ? " lender" : " lenders") + " answered";
+  const by = `<div class="mkcard__by">${MKQ_AV}<div class="mkcard__who"><b>${esc(MKQ_BY.name)}</b><em class="mkcard__co">${esc(MKQ_BY.co)}</em>
+      <span class="mkcard__meta">${mkDay(q.at)} · ${mkqLeft(q)}</span></div><span class="badge ${poll ? "tone-blue" : "tone-gold"} mkq__type">${poll ? "Poll" : "Question"}</span></div>
+    <h3 class="mkpoll__q" id="mkq_${q.id}">${esc(q.q)}</h3>`;
+  let body, ft;
+  if (m && poll) {
+    /* #1: winners only once the poll has ended, every row at the top count;
+       #5: shares by largest remainder, so they add to 100 (q3 read 101) [~] */
+    const cnt = q.opts.map((o, i) => q.n[i] + (m.pick === i ? 1 : 0)), top = Math.max(...cnt),
+      win = open ? [] : cnt.map((c, i) => c === top ? i : -1).filter(i => i >= 0), pcts = mkqPcts(cnt);
+    body = `<ol class="mkres" aria-labelledby="mkq_${q.id}">${q.opts.map((o, i) => {
+      const me = m.pick === i, c = cnt[i], pct = pcts[i], w = win.includes(i);
+      return `<li class="mkres__r${me ? " me" : ""}${w ? " win" : ""}"><div class="mkres__l"><span>${me ? CHKTICK : ""}${esc(o)}${me ? `<span class="mkres__you"><span class="vh">, </span>Your answer</span>` : ""}${w ? `<span class="vh">, ${win.length > 1 ? "tied for most answers" : "most answers"}</span>` : ""}</span><b><span class="mkres__pct">${pct}%</span><span class="vh">, </span><span class="mkres__n">${c}</span></b></div>
+        <div class="mkres__bar" aria-hidden="true"><i style="width:${pct}%"></i></div></li>`; }).join("")}</ol>${sent}`;
+    /* #3: an ended poll says so in the footer [Discord "Poll closed"] */
+    const fin = open ? "" : "Final results" + (win.length > 1 ? ", tied at " + pcts[win[0]] + "%" : "") + " · ";
+    ft = `<span>${fin}${n}</span>${just ? "" : named}`;
+  } else if (m) {
+    body = `<div class="mkpoll__mine"><span>Your answer</span><p>${esc(m.txt)}</p></div>${sent}`;
+    ft = `<span>${n}</span>${just ? "" : named}`;
+  } else if (!open) {
+    body = `<p class="mkpoll__none">This ${poll ? "poll" : "question"} ended before you answered.</p>`;
+    ft = `<span>${n}</span>`;
+  } else {
+    const err = d.tried ? (poll ? "Choose an answer." : "Write your answer.") : "";
+    body = (poll
+      ? `<div class="fld mkpoll__fld${err ? " err" : ""}"><div class="mkpoll__opts" role="radiogroup" aria-labelledby="mkq_${q.id}">${q.opts.map((o, i) =>
+          `<label class="rad"><input type="radio" name="mkq_${q.id}" data-mkqpick="${q.id}" value="${i}"${d.pick === i ? " checked" : ""}><span class="dot" aria-hidden="true"></span>${esc(o)}</label>`).join("")}</div>`
+      : `<div class="fld mkpoll__fld${err ? " err" : ""}"><textarea class="inp mkpoll__txt" data-mkqtxt="${q.id}" aria-labelledby="mkq_${q.id}" placeholder="Your answer" maxlength="${MKQ_MAX}">${esc(d.txt || "")}</textarea>`)
+      + `${err ? `<div class="errmsg">${err}</div>` : ""}${poll ? "" : `<div class="chleft" data-mkqleft="${q.id}">${MKQ_MAX - (d.txt || "").length} characters left</div>`}</div>
+      <div class="mkpoll__name"><label class="swt"><input type="checkbox" data-mkqname="${q.id}"${d.named ? " checked" : ""}><span class="trk" aria-hidden="true"></span>Show my name with my answer</label>
+        <p class="mkpoll__hint">${d.named ? "Pro brokers see your name and company." : "Pro brokers see your answer, not your name."} LenderPrism always sees who answered.</p></div>`;
+    ft = `<span>${poll ? n + " · Answer to see the results" : n}</span><button class="btn btn--outline btn--sm" type="button" data-mkqsend="${q.id}">Submit</button>`;
+  }
+  return `<article class="card mkcard mkpoll">${by}${body}<div class="mkcard__ft">${ft}</div></article>`;
+}
+/* L14 is this tab with nothing waiting: the empty line stands where the
+   waiting polls were and the earlier ones stay below it [build plan §3].
+   Earlier stays open and shows the three newest, then Show all N: answered
+   polls land here with their results, so a closed section would hide the
+   payoff of answering; the cap keeps a year of polls from running the page
+   long (Tanya, 14 Dec). Same button as Closed transactions' Show all. [💡 rec] */
+const MKQ_CAP = 3;
+function renderMkq() {
+  const stay = S.mkqStay || [], wait = MKQ.filter(q => mkqOpen(q) && (!mkqMine(q) || stay.includes(q.id))).sort((a, b) => a.ends.localeCompare(b.ends)),
+    earlier = MKQ.filter(q => !wait.includes(q)).sort((a, b) => b.at.localeCompare(a.at));
+  return mkHead("q") + `<h2 class="mksh">Waiting for your answer${wait.length ? ` <span class="ct">${wait.length}</span>` : ""}</h2>`
+    + (wait.length ? `<div class="mkqlist">${wait.map(mkqCard).join("")}</div>`
+      : `<div class="card mkempty mkempty--col"><div class="empty empty--sm"><b>Nothing waiting for your answer</b>
+          <p>New polls and questions from LenderPrism show here.${LPROF.notify.polls ? " We email you when one is posted." : " Emails for them are off in Account › Notifications."}</p></div></div>`)
+    + (earlier.length ? `<h2 class="mksh">Earlier <span class="ct">${earlier.length}</span></h2><div class="mkqlist">${(S.mkqAll ? earlier : earlier.slice(0, MKQ_CAP)).map(mkqCard).join("")}</div>`
+      + (earlier.length > MKQ_CAP ? `<button class="btn btn--link mkq-more" type="button" data-mkqall>${S.mkqAll ? "Show fewer" : `Show all ${earlier.length}`}</button>` : "") : "");
+}
+function mkqSend(id) {
+  const q = MKQ.find(x => x.id === id); if (!q || mkqMine(q) || !mkqOpen(q)) return;
+  const d = mkqD(id), poll = q.kind === "poll", txt = (d.txt || "").trim();
+  if (poll ? !Number.isInteger(d.pick) : !txt) { d.tried = true; render(); return; }
+  q.mine = poll ? { pick: d.pick, named: Boolean(d.named), at: isoToday() } : { txt, named: Boolean(d.named), at: isoToday() };
+  delete S.mkq[id];
+  S.mkqStay = [...(S.mkqStay || []), id];
+  render();
+  document.getElementById("mkqs_" + id)?.focus();
+}
+
 function mkSave() {
   const s = S.mk; if (!s) return;
   const f = s.f, e = mkErrs(f);
@@ -33732,6 +34078,15 @@ document.addEventListener("click", e => {
   if (rm) { mkRemove(rm.dataset.mkrm); return; }
   if (t.closest("#mkSave")) { mkSave(); return; }
   if (t.closest("#mkpSave")) { mkpSave(); return; }
+  const qs = t.closest("[data-mkqsend]");
+  if (qs) { mkqSend(qs.dataset.mkqsend); return; }
+  if (t.closest("[data-mkqall]")) { S.mkqAll = !S.mkqAll; render(); document.querySelector("[data-mkqall]")?.focus(); return; }
+  /* a pick clears its error; the switch rewrites its line. Both re-render,
+     so focus goes back to the control the keyboard was on */
+  if (t.matches("input[data-mkqpick]")) { const id = t.dataset.mkqpick, d = mkqD(id), v = Number(t.value);
+    d.pick = v; if (d.tried) { d.tried = false; render(); document.querySelector(`input[data-mkqpick="${id}"][value="${v}"]`)?.focus(); } return; }
+  if (t.matches("input[data-mkqname]")) { const id = t.dataset.mkqname; mkqD(id).named = t.checked; render();
+    document.querySelector(`input[data-mkqname="${id}"]`)?.focus(); return; }
   if (t.closest("[data-mkpnew]")) { S.mkp = MKP_NEW(); render(); return; }
   const pe = t.closest("[data-mkpedit]");
   if (pe) { const c = MKP.find(x => x.id === pe.dataset.mkpedit);
@@ -33767,6 +34122,9 @@ document.addEventListener("input", e => {
   if (!(t instanceof Element)) return;
   if (t.matches("[data-mkdraft]")) { S.mkDraft = t.value; return; }
   if (t.matches("[data-mkredraft]")) { S.mkReDraft = t.value; return; }
+  if (t.matches("[data-mkqtxt]")) { const d = mkqD(t.dataset.mkqtxt); d.txt = t.value;
+    const left = document.querySelector(`[data-mkqleft="${t.dataset.mkqtxt}"]`); if (left) left.textContent = (MKQ_MAX - t.value.length) + " characters left";
+    if (d.tried && t.value.trim()) { d.tried = false; t.closest(".fld")?.classList.remove("err"); t.closest(".fld")?.querySelector(".errmsg")?.remove(); } return; }
   if (t.matches("[data-mkp]")) { if (S.mkp) S.mkp.f[t.dataset.mkp] = t.value; return; }
   const k = t.dataset && t.dataset.mk;
   if (!k || !S.mk) return;
@@ -34519,7 +34877,7 @@ function route() {
     }
     render(); window.scrollTo(0, 0); return;
   }
-  const ma = h.match(/^\/auth(?:\/(signup|login|trial|verify|website))?(?:\/(borrower|broker|lender))?(?:\/(verified|expired))?\/?(?:\?next=([^&#]*))?$/);
+  const ma = h.match(/^\/auth(?:\/(signup|login|trial|verify|website))?(?:\/(borrower|broker|lender))?(?:\/(verified|expired|review))?\/?(?:\?next=([^&#]*))?$/);
   if (ma) {
     S.route = "auth"; S.dealId = null;
     S.authMode = ma[1] || "signup";
@@ -34600,6 +34958,11 @@ function route() {
     S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
     render(); return;
   }
+  /* a lender with no parameters yet is sent to the form, not Home, 14 Dec:
+     the live proxy does the same (sendsLenderToSetup, role-route-compat.ts),
+     and with approval kept there is no skip [T, 8 Dec]. Home's first-session
+     state goes with it; Get set up still shows for the State row. */
+  if (isL() && S.lFresh && /^\/home\/?$/.test(h)) { location.replace("#/parameters"); return; }
   const mlr = h.match(/^\/requests\/([a-z0-9-]+)\/?$/);
   if (mlr) {
     const r = lreqsNow().find(x => x.id === mlr[1]);
@@ -34633,9 +34996,10 @@ function route() {
      closing's page. A fresh visit to the form starts blank; coming back to
      it from a pick list keeps the draft. Edit is the poster's own only. */
   /* Commentary is the second tab, at its own address [step 4, 10 Dec] */
-  const mkt = h.match(/^\/market(\/commentary)?\/?$/);
+  /* Polls the third, 11 Dec [step 5] */
+  const mkt = h.match(/^\/market(\/commentary|\/polls)?\/?$/);
   if (mkt) {
-    S.route = "mkt"; S.mkTab = mkt[1] ? "p" : "c"; S.dealId = null; S.mk = null; S.mkp = null; S.mkRe = null;
+    S.route = "mkt"; S.mkqStay = []; S.mkTab = !mkt[1] ? "c" : mkt[1] === "/polls" ? "q" : "p"; S.dealId = null; S.mk = null; S.mkp = null; S.mkRe = null;
     S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
     render(); return;
   }
@@ -35044,7 +35408,7 @@ document.addEventListener("click", e => {
        signs in as a returning lender, with parameters saved. ?next= is taken
        only for a lender - the one page a link sends there today is theirs;
        anyone else lands on Home, as every log-in did before [rec]. */
-    if (S.authRole === "lender") { S.role = "lender"; S.lFresh = false; S.lpd = null; S.lsetupX = false; }
+    if (S.authRole === "lender") { S.role = "lender"; S.lFresh = false; S.lpd = null; S.lsetupX = false; S.lpReview = false; }
     const next = S.authNext && isL() ? S.authNext : "/home";
     /* a lender with no website stops at lWebStep first; ?next= waits */
     if (isL() && !LPROF.website) { S.lWebNext = next; location.hash = "#/auth/website"; return; }
@@ -36218,9 +36582,16 @@ document.addEventListener("click", e => {
        real count waits for question 242). The sheet's "View matching
        requests" is the toast's link since 2 Nov [Tanya: "fix all what you
        recommend"]; "Edit again" needs nothing, the form stays open.
-       Question 238 decides
-       whether this save sends an approved lender back for review, as the
-       live code does (setup_controller.rb:106); the prototype does not. */
+       Question 238 is answered [T, 8 Dec: keep both]: a new lender's first
+       save ends on "Your account is in review", and an approved lender
+       who changes any criterion goes back for review. The criteria are the
+       live list (LenderLendingParametersForm::CRITERIA): everything but the
+       pitch, states included. They stay signed in, keep the deals they have
+       and get no new ones until approved (LEN-274 Part A, 11 Dec); the toast
+       and the alert are the live copy (lending-parameters/constants.ts). */
+    const v0 = lpSaved(), first = S.lFresh;
+    const crit = !first && JSON.stringify(JSON.parse(lpFlat(d)).slice(0, 8)) !== JSON.stringify([[...v0.inst].sort(), v0.direct, v0.min, v0.max,
+      [...v0.rec].sort(), v0.st.slice().sort(), v0.prop.slice().sort(), v0.fin.slice().sort()]);
     const n = lNet();
     n.inst = [...d.inst][0]; n.lo = Number(d.min) / 1e6; n.hi = Number(d.max) / 1e6;
     n.st = [...d.st].map(x => STATE_ABBR[x] || x); n.prop = [...d.prop]; n.fin = [...d.fin]; n.pitch = d.pitch.trim();
@@ -36236,7 +36607,9 @@ document.addEventListener("click", e => {
        Update and finds nothing to change keeps the alert */
     LPROF.confirmed = "";
     S.lFresh = false; S.lpd = null; S.lpTried = false;
-    S.undo = { msg: "Lending parameters saved.", go: { href: "#/requests", label: "View deals" } };
+    if (first) { S.bverify = "review"; location.hash = "#/auth/verify/lender/review"; return; }
+    if (crit) S.lpReview = true;
+    S.undo = { msg: crit ? "Your changes are under review." : "Lending parameters saved.", go: { href: "#/requests", label: "View deals" } };
     render(); return;
   }
 
@@ -36339,7 +36712,7 @@ document.addEventListener("click", e => {
     /* home for a plain sign-up, the invitation for one that started on a
        broker's link - and bvNext is spent on the way through, so a later
        verification does not follow it back [task 12] */
-    if (v === "go") { S.bverify = null; S.pjSign = false; const nx = S.bvNext || "#/home"; S.bvNext = null; location.hash = nx; return; }
+    if (v === "go") { S.bverify = null; S.pjSign = false; const nx = S.bvNext || (S.authRole === "lender" ? "#/parameters" : "#/home"); S.bvNext = null; location.hash = nx; return; }
     if (v === "resend") {
       S.undo = { msg: "A new link is on its way to " + ((S.authRole === "lender" ? LPROF.email : S.pjSign ? BCOS.email : BPROF.email) || "your email") + "." };
       /* resending from the expired state walks back to sent, which is a
@@ -37948,7 +38321,7 @@ function hardReset() {
   /* back to the broker, with the borrower's record restored */
   S.role = "broker"; S.bFresh = false; S.bmsg = null; S.bmsgDeal = ""; S.btab = "ov"; S.bId = null;
   Object.keys(BPROF).forEach(k => delete BPROF[k]); Object.assign(BPROF, JSON.parse(JSON.stringify(BPROF0)));
-  Object.assign(LPROF, JSON.parse(JSON.stringify(LPROF0))); S.lFresh = false;
+  Object.assign(LPROF, JSON.parse(JSON.stringify(LPROF0))); S.lFresh = false; S.lpReview = false;
   LREQS.splice(0, LREQS.length, ...JSON.parse(JSON.stringify(LREQS0)));
   S.lrId = null; S.lrSeq = null; S.lrFrom = null; S.lrQ = null; S.lrWd = null; S.lrOther = null;
   S.lview = "decide"; S.lq = ""; S.lrProp.clear(); S.lrFin.clear(); S.lrSt.clear(); S.lpg = 1; S.lpsz = 10; S.lrSort = "recv"; S.lrRev = false;
