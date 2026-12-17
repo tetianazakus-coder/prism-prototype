@@ -303,6 +303,7 @@
   .app--borrower .rail a[data-nav="deals"], .app--borrower .rail a[data-nav="lenders"],
   .app--borrower .rail a[data-nav="leads"], .app--borrower .rail a[data-nav="messages"],
   .app--borrower .rail a[data-nav="reminders"], .app--borrower #railTools,
+  .app--borrower .rail a.k-only,
   .app--borrower #planSlot, .app--borrower #mbarPlan { display: none; }
   /* ---- Lender role mode, 19 Oct (Tanya) ----
      The third role of the same shell [lender tracker, decision 19 Oct], on
@@ -316,11 +317,15 @@
   .rail a.l-only { display: none; }
   .app--lender .rail a.l-only { display: flex; }
   .app--lender .rail a[data-nav="deals"], .app--lender .rail a[data-nav="lenders"],
-  .app--lender .rail a[data-nav="leads"], .app--lender .rail a[data-nav="reminders"],
+  .app--lender .rail a[data-nav="leads"], .app--lender .rail a[data-nav="reminders"], .app--lender .rail a.k-only,
   .app--lender #railTools, .app--lender #planSlot, .app--lender #mbarPlan { display: none; }
   /* Lending parameters stacks three cards in the form column, at Home's
      column gap (.home__col) */
   .lpcol { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  /* Lending parameters cards keep 16 inside the border at top and bottom (Tanya, 17 Dec: "change to 16 from the top",
+     then "and bottom 16 as well"): 1px border + 15 padding. The title-to-first-label gap stays 18. */
+  .frm:has(.lpcol) .card > .card__hd { padding-top: 15px; }
+  .frm:has(.lpcol) .card > .card__ct { padding-bottom: 15px; }
   /* the under-review alert spans the form and its rail, as .frm does (1100), not the page [14 Dec] */
   .alert.lpreview { max-width: 1100px; margin-bottom: 18px; }  /* .alert (~line 6385) sets 14 later in the sheet, hence two classes; the head's own 18, above and below, as Figma's params gap */
   /* the lender's Requests list, 19 Oct. Unread is the dot [06.1], never a
@@ -374,6 +379,9 @@
      before D, 1084 wide in a 776 card at 900), and a plain cell parked the
      buttons off-screen past Status. Sticky also anchors them, as relative
      did. */
+  /* lender Deals rows are 56 tall with the 1px rule (Tanya, 17 Dec: "make it 56px tall"):
+     9.5 + 36 (title + meta lines) + 9.5 + 1. Phone blocks keep their own padding. */
+  @media (min-width: 768px) { .tblwrap .t.t--lreqs tbody td:not(.lracts) { padding-top: 9.5px; padding-bottom: 9.5px; } }
   .t--lreqs tbody tr { --lrbg: var(--card); }
   .t--lreqs tbody tr.sel { --lrbg: var(--muted); }
   .t--lreqs tbody tr:hover { --lrbg: color-mix(in srgb, var(--muted) 45%, var(--card)); }
@@ -391,6 +399,14 @@
      rule sits after td.chips-cell[data-total] .pill, which it overrides. [~] */
   .t--lreqs th.lrfinth, .t--lreqs td.chips-cell { width: 240px; min-width: 240px; max-width: 240px; }
   .t.t--lreqs th.lracts, .t.t--lreqs td.lracts { position: sticky; right: 0; width: 0; min-width: 0; padding: 0; }
+  /* Status, on All only, sits before Received, which is always the last
+     column [Tanya, 17 Dec: "received should be always the last column"].
+     It stuck to the right edge from 17 Dec until then, when it was last; in
+     the middle of the row it scrolls with the other cells at 900.
+     The open row's cell is lifted above its neighbours so the next row's
+     cells never paint over the list or take its clicks. */
+  .t--lreqs td[data-l="Status"] { position: relative; }
+  .t.t--lreqs tr.menu-open td[data-l="Status"], .t.t--lreqs tr.menu-open td.lracts { z-index: 3; }
   /* centred by stretching to the cell and align-items, never a transform: a
      transformed ancestor becomes the containing block of position:fixed,
      so the reason menu, placed in viewport coordinates, landed some 1300px
@@ -403,6 +419,14 @@
      Opacity rather than visibility, which would drop them from the tab order
      and :focus-within could never reveal them. */
   .t--lreqs tr:hover .lracts__in, .t--lreqs tr:focus-within .lracts__in, .t--lreqs tr.menu-open .lracts__in { opacity: 1; pointer-events: auto; }
+  /* On All, New's Pass / Interested sit at the row's right end as on every
+     other tab [Tanya, 17 Dec: "hover actions in 'all' should be in same
+     position as on other tabs"], over Received and the right part of the
+     status select. The select's left part stays out from under them, and
+     pointing at it, focusing it or opening it steps them aside, so the
+     select is never out of reach (lRowActs RULE). */
+  .t.t--lreqs tr:has(td[data-l="Status"]:is(:hover, :focus-within)) td.lracts .lracts__in,
+  .t.t--lreqs tr.menu-open:has(td[data-l="Status"]) td.lracts .lracts__in { opacity: 0; pointer-events: none; }
   @media (hover: none) { .lracts__in { opacity: 1; pointer-events: auto; } }
   .splitbtn > .btn--sm.splitbtn__car { width: 32px; }
   /* the Shortlist chip's own anatomy in the filter bar (.lfr__scope): label,
@@ -442,6 +466,14 @@
   .tblwrap .t.t--lreqs td.nm-cell, .t--lreqs th.num--r, .t--lreqs td.num--r { width: 1%; }
   @media (min-width: 1600px) { .t--lreqs td[data-l="Submitted by"] { min-width: 252px; } }
   @media (min-width: 1424px) { .app.rail-min .t--lreqs td[data-l="Submitted by"] { min-width: 252px; } }
+  /* All draws the Status column, whose select is 150 wide on an Interested
+     row; with the floor the table ran 20px past the card at 1600 once a page
+     held one. On All the floor is 232, the 20px the table was over, and the
+     picked line ellipsizes a little sooner. 0 was tried first: the auto
+     table then handed the room to Transaction and Received, and Submitted by
+     fell to 194 [~]. */
+  @media (min-width: 1600px) { .t--lreqs:has(th.lrstth) td[data-l="Submitted by"] { min-width: 232px; } }
+  @media (min-width: 1424px) { .app.rail-min .t--lreqs:has(th.lrstth) td[data-l="Submitted by"] { min-width: 232px; } }
   .lrsel-chip { gap: 7px; padding: 0 10px 0 12px; }
   .lrsel-chip .ct { color: var(--muted-foreground); }
   .lrsel-chip.on .ct { color: inherit; }
@@ -611,10 +643,21 @@
   .splitbtn > .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
   .splitbtn > .splitbtn__car { width: 36px; padding: 0; margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
   .lrnote { margin-bottom: 16px; }
-  /* Change status on a deal past Interested (23 Nov): the menu's rows at the
-     Pass menu's 13px; the tone dot and the tick are .cardmenu's own (30 Nov) */
-  .cardmenu--st [role="menuitemradio"] { gap: 8px; padding: 6px 8px; font-size: 13px; }
-  .cardmenu--st [role="menuitemradio"]:focus-visible { background: var(--accent); }
+  /* Pass or Not a fit, 17 Dec: two stacked radio cards above the reason, as
+     dev's PassDialog draws them. The Prism Radio in a bordered row, the
+     chosen row on the primary edge, as the poll answers (.mkpoll .rad) */
+  .lpk { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  /* dev's DialogContent is gap-4: 16 from the broker line to the cards, not
+     the header's 16 plus the body's 16 */
+  .mdl--ask:has(.lpk) .mdl__bd { padding-top: 0; }
+  .lpk .rad { align-items: flex-start; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); }
+  .lpk .rad:hover { border-color: var(--input); }
+  .lpk .rad:has(input:checked) { border-color: var(--primary); }
+  .lpk .rad input { left: 12px; top: 12px; }
+  .lpk .rad .dot { margin-top: 2px; }
+  .lpk__t { display: flex; flex-direction: column; gap: 2px; }
+  .lpk__t b { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .lpk__t span { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
   .mdl--ask textarea.inp { height: auto; min-height: 72px; padding: 8px 12px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.5; }
   .lrmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px;
     font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
@@ -7194,6 +7237,14 @@
   .tgl__sub { margin-top: 6px; }
   .tgl__sub .fld { margin: 0; }
   .tgl__sub .rgrp { min-height: 28px; }
+  /* Lender Email alerts, 17 Dec. Tanya first had the rule removed ("remove the
+     divider, use spacing instead"), then asked for it back "like this one",
+     pointing at the deal page's rule under the amount: Prism Select/Separator,
+     1px brand-border-200 (#DCE2EE), lighter than .tgl's --muted. 16px either
+     side, against the 6px from New deals to its How often, keeps the
+     frequency reading as New deals' own. Broker lists keep their rules. */
+  .lntf .tgl:not(:first-child) { border-top: 1px solid var(--brand-border-200); padding-top: 16px; margin-top: 16px; }
+  .lntf .tgl:not(:last-child) { padding-bottom: 0; }
 
   /* 06.1 the addresses on the account [task 12, 5 Oct]. .tgl's metrics
      exactly - the hairline-separated settings row this page already reads as -
@@ -9175,10 +9226,10 @@
   /* the Polls count, as .seg's: muted, regular, beside the label */
   .mktabs a .ct { margin-left: 6px; color: var(--muted-foreground); font-weight: 400; font-variant-numeric: tabular-nums; }
   /* L11 to L14, the Polls tab, 11 Dec: two groups under a heading each,
-     Waiting for your answer and Earlier, in the Commentary grid. A poll card
+     Open and Closed since 14 Dec (Tony), in the Commentary grid. A poll card
      is the post card's byline and footer around the question, then the
-     answers (Prism Radio) or a written answer, then the name switch (Prism
-     Switch) with its line under the label, 40 = the 32 track and its 8 gap.
+     answers (Prism Radio) or a written answer, then one line saying the
+     answer is anonymous (the name switch went 14 Dec).
      Results are the website poll's rows with a bar under each, the lender's
      own answer ticked, bolder and in full primary [T, 12 Nov; Whop]. */
   .mksh { margin: 28px 0 12px; font-size: 16px; line-height: 24px; font-weight: 600; }
@@ -9200,8 +9251,9 @@
   .mkpoll .rad input { left: 12px; top: 50%; translate: 0 -50%; }
   .mkpoll .fld.err .rad { border-color: var(--destructive); }
   .mkpoll__txt { min-height: 80px; resize: vertical; }
-  .mkpoll__name { margin-top: 16px; }
-  .mkpoll__hint { margin: 4px 0 0 40px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+  /* the name switch went 14 Dec (answers anonymous); its line stays as a note */
+  .mkpoll__hint { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+  .mkpoll__hint svg { width: 14px; height: 14px; flex: none; }
   /* #1, 14 Dec: 16 between rows vs 4 under each number, so a number groups with
      its own bar below, not the bar above it [Tanya: "go"] */
   .mkres { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 16px; }
@@ -9243,17 +9295,27 @@
   .mkpoll__mine p { margin: 2px 0 0; }
   /* item 1: the answer stays where it was sent, results in place of the
      choices, this line under them, focus on it [Whop "Your vote has been
-     recorded", Teams "Your response was sent"]. The card joins Earlier on the
-     next visit. Replaces the toast. */
+     recorded", Teams "Your response was sent"]. The card stays in Open, with
+     Change answer, until the poll closes. Replaces the toast. */
   .mkpoll__sent { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #2f6b23; outline: none; }  /* the AA text green, as .alert--success (#479E28 is the fill) */
   .mkpoll__none { margin: 14px 0 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+  /* B5 and B6, the broker's Polls tab, 17 Dec [lender-feeds-build-plan.md §4].
+     Written answers are anonymous (Tony, 14 Dec) [T]: each is a quoted line
+     with a rule on its left, no byline [~] */
+  .mkans { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }
+  .mkans__r { min-width: 0; padding-left: 12px; border-left: 2px solid var(--border); }
+  .mkans__txt { margin: 2px 0 0; font-size: 14px; line-height: 20px; text-wrap: pretty; }
+  .mkans__more { margin: 12px 0 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  .mkqdet__sec { padding: 16px 18px 18px; border-top: 1px solid var(--border); }
+  .mkqdet__sec h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+  .mkqdet__sec h2 .ct { margin-left: 6px; color: var(--muted-foreground); font-weight: 400; }
+  /* B6: the card keeps its header and question; one line stands where the
+     results were, and the page's one See Pro card sells it [Patreon locked post] */
+  .mkq__lock { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 8px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  .mkq__lock svg { flex: none; }
+  .mkgate { margin-top: 20px; max-width: 720px; }
+  .mkqlist--det { margin-top: 16px; }
   .mkpoll .mkcard__ft > span { color: var(--muted-foreground); }
-  /* items 8-10, 14 Dec: the privacy receipt carries an icon (eye vs eye-off) so
-     the two opposite states read pre-attentively, parallel copy anchored to the
-     toggle ("Shown with/without your name"), and the "LenderPrism always sees"
-     nuance on a plain-text tooltip so it never over-promises anonymity */
-  .mkq__priv { display: inline-flex; align-items: center; gap: 6px; }
-  .mkq__priv svg { flex: none; }
   /* the footer rides the card's bottom edge (margin-top auto), so the last
      block above it keeps the 16 the other cards hold over their rule */
   .mkpoll > :nth-last-child(2) { margin-bottom: 16px; }
@@ -9427,8 +9489,8 @@
           <span class="nm">Deals</span></a>
         <!-- Market intelligence, 10 Dec [lender-feeds-build-plan.md, step 3]:
              the lender's Closings, with Commentary and Polls to follow as
-             tabs. The website's name for the same content [~]. Lender only
-             until the broker's half is built. -->
+             tabs. The website's name for the same content [~]. The broker's
+             own item sits after Opportunities (k-only, 17 Dec). -->
         <a href="#/market" class="l-only" data-nav="market" title="Market intelligence">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 7 13.5 15.5l-5-5L2 17"/><path d="M16 7h6v6"/></svg>
           <span class="nm">Market intelligence</span></a>
@@ -9472,6 +9534,13 @@
         <a href="#/leads" data-nav="leads" title="Opportunities">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 0 0-10 0"/><circle cx="12" cy="9" r="3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
           <span class="nm">Opportunities</span></a>
+        <!-- Market intelligence for the broker, 17 Dec [build plan §2 and §4,
+             step 6]: the same page and tabs as the lender's, after the
+             broker's work items. It opens on Polls, the only broker tab built
+             so far (B5, B6); Closings and Commentary (B1 to B4) come next. -->
+        <a href="#/market/polls" class="k-only" data-nav="market" title="Market intelligence">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 7 13.5 15.5l-5-5L2 17"/><path d="M16 7h6v6"/></svg>
+          <span class="nm">Market intelligence</span></a>
         <!-- Messages and Reminders join the rail, 14 Sep. [T · Figma comment,
              9 Sep, pinned on this group] — "Should we also add here Messages
              (coming soon) Reminder (coming soon)". Messages was never a new
@@ -9794,7 +9863,8 @@ const PROFILE = {
   bio: "", linkedin: "", website: "", headshot: "",
   submittedAt: "Sep 3, 4:12 PM",
   listing: "draft",              /* draft | review | live — Q34 is the turnaround */
-  notify: { matches: true, docs: true, digest: false },
+  notify: { matches: true, docs: true, digest: false, lresp: true },
+  freq: "daily",                 /* lender-response passes grouped at this frequency; a lender's interest is always instant [14 Dec, 38:1429] */
   licenses: [{ state: "TX", cat: "Multifamily" }],
   /* the broker's own tombstones, edited under Profile › Closed transactions and
      shown on the public profile under the map. Same shape as BCLOSE. [~] */
@@ -13970,6 +14040,16 @@ function applySel(key, v) {
   if (kind === "hf") { S.help[id] = v; return; }
   if (kind === "lf") { ldraft()[id] = v; return; }
   if (kind === "lpg") { S.lpsz = Number(v); S.lpg = 1; return; }
+  /* the lender Deals list's Status select, 17 Dec */
+  if (kind === "lst") {
+    const r = LREQS.find(x => x.id === id);
+    if (!r || v === r.st) return;
+    /* Passed waits for the reason; the option handler's render draws the
+       dialog and puts focus in its box */
+    if (v === "passed") { Object.assign(S, { cardMenu: null, lrOther: id, lrOtherErr: false, lrOtherTxt: "", lpk: "declined", lrBack: key }); return; }
+    if (v === "interested") { lListInt(r); return; }
+    lMove(r, v); return;
+  }
   if (kind === "bup") { S.bupCat = v; return; }
   if (kind === "bmd") { S.bmsgDeal = v; return; }
   if (kind === "clo") { if (S.clo) S.clo.f[id] = v; return; }
@@ -23957,8 +24037,21 @@ function accPassword() {
    row events come in, and the three above are argued for individually or
    dropped. */
 function accNotify() {
+  const resp = PROFILE.notify.lresp;
+  const tgl = ([k, t, s]) => `<div class="tgl">
+          <span><span class="tgl__t">${t}</span><span class="tgl__s">${s}</span></span>
+          <button type="button" class="tgl__sw" data-pnotify="${k}" aria-pressed="${PROFILE.notify[k]}" aria-label="${t}"><i></i></button>
+        </div>`;
+  /* Lender responses, 14 Dec [agreed, Tony "Yes" to Tanya's 5 points, Lender
+     38:1429]. The broker half of a lender's pass/interest. Unlike the three
+     above it is evidenced: the pass email and the lender's Instant / Daily /
+     Weekly control both exist in the product [lender pass reason delivery
+     research]. Interest always reaches the broker at once, so it is stated on
+     the row, not a control; passes follow this frequency, Daily by default.
+     Mirrors the lender's own New-deals frequency (lAccNotify). */
   const nt = [
     ["matches", "New matches on a deal", "When a search returns lenders above the cut."],
+    ["lresp", "Lender responses", `A lender passes or says they&rsquo;re interested on your deal. Interest always reaches you right away.${resp ? "" : " Pass emails are off; responses still show on the deal."}`],
     ["docs", "Document activity", "A borrower or teammate uploads, or a request comes back unanswered."],
     ["digest", "Weekly digest", "One email on Monday with everything that moved."]
   ];
@@ -23985,10 +24078,11 @@ function accNotify() {
             inside the card, by then earned by a second column. */""}
       <div class="card__hd"><h2>Email alerts</h2></div>
       <div class="card__ct">
-        ${nt.map(([k, t, s]) => `<div class="tgl">
-          <span><span class="tgl__t">${t}</span><span class="tgl__s">${s}</span></span>
-          <button type="button" class="tgl__sw" data-pnotify="${k}" aria-pressed="${PROFILE.notify[k]}" aria-label="${t}"><i></i></button>
-        </div>`).join("")}
+        ${nt.map(row => row[0] === "lresp"
+          ? tgl(row) + (resp ? `<div class="tgl__sub"><div class="fld"><label id="pnf_freq">How often passes are grouped</label>
+          <div class="rgrp" role="radiogroup" aria-labelledby="pnf_freq">${LFREQ.map(([v, t]) =>
+            `<label class="rad"><input type="radio" name="pnf_freq" data-pnfreq value="${v}"${PROFILE.freq === v ? " checked" : ""}><span class="dot" aria-hidden="true"></span>${t}</label>`).join("")}</div></div></div>` : "")
+          : tgl(row)).join("")}
         <!-- A hint and a warnpanel stood here until 21 Sep (Tanya), the third
              pair of their kind to come off a client-facing Account screen this
              month, after Profile › Areas of focus on 3 Sep and Account ›
@@ -25954,11 +26048,43 @@ const LRST = { new: ["New", "tone-blue"], interested: ["Interested", "tone-blue4
    with Funded) and Under App violet (it shared gold with Working), LRST.
    Under App's colour is still ours, not Tony's (question 333). [💡 rec] */
 const LSTAGES = ["interested", "working", "underapp", "funded", "dead"];
-function lStageBtn(r, sm) {
-  const mid = "lrmv:" + r.id, open = S.cardMenu === mid;
-  return `<button class="btn btn--outline${sm ? " btn--sm" : ""}" type="button" data-kebab="${mid}" aria-haspopup="menu" aria-expanded="${open}" aria-label="Change status of ${esc(lreq(r).name)}">Change status ${CHEVD}</button>${open
-    ? `<div class="cardmenu cardmenu--st" role="menu" aria-label="Change status" draggable="false"><div class="cardmenu__lbl">Change status</div>${LSTAGES.map(k =>
-      `<button type="button" role="menuitemradio" aria-checked="${k === r.st}" data-lrmv="${r.id}" data-st="${k}"><span class="d ${LRST[k][1].replace("tone-", "d-")}" aria-hidden="true"></span><span>${LRST[k][0]}</span><span class="tick2" aria-hidden="true">&#10003;</span></button>`).join("")}</div>` : ""}`;
+/* The deal page changes status with the list's select since 17 Dec,
+   lStageSel. The outline "Change status" button and its menu are gone: the
+   button hid the value it changed, and the badge beside the title said it a
+   second time [Tanya: "should we display selected status inside the
+   button?", "yes"]. */
+/* Change status from the list, 17 Dec. The status is read and changed in
+   one place, as Linear, Jira, Notion and HubSpot draw a status cell; the
+   outline button beside the badge said the same fact twice and hid the
+   value it changed [Tanya: "should we use interactive chips?", "go"]. The
+   first pass drew the Badge as a button with a chevron; the same afternoon
+   it became the broker Deals table's Status cell, reused whole [Tanya: "we
+   need to reuse this logic for lender deals"]: .stat's dot in the status's
+   tone around selCtl, ui/select.tsx, whose list carries the same dots and a
+   tick. One control for "this deal's status" on both sides of the product.
+   New and Passed wore .stat--ro, the broker's read-only box, until the
+   same evening: live on every row since [Tanya: "reuse same component as
+   we in borrowers, it looks different now"], so the column is one white
+   control top to bottom, as the broker's is. The list runs in the tabs'
+   order. New is offered only on a New row, as its current value: going
+   back to New is Withdraw interest, which asks first on the deal page.
+   Passed opens the required-reason dialog, lPassDlg, and nothing moves
+   until the reason is in; Interested tells the broker, as the row's
+   button does (lListInt) [💡 rec]. */
+const LSELK = ["new", "interested", "working", "underapp", "funded", "passed", "dead"];
+const lStOpts = st => LSELK.filter(k => k !== "new" || st === "new")
+  .map(k => ({ v: k, label: LRST[k][0], tone: LRST[k][1].replace("tone-", "") }));
+function lStageSel(r) {
+  const dot = `<span class="d ${LRST[r.st][1].replace("tone-", "d-")}" aria-hidden="true"></span>`;
+  return `<span class="stat">${dot}${selCtl("lst:" + r.id, lStOpts(r.st), r.st, "Status for " + lreq(r).name)}</span>`;
+}
+/* the one writer for a lender's stage: the deal page's menu and the list's
+   select. Undo for 5 s */
+function lMove(r, to) {
+  if (!r || to === r.st) return;
+  const was = { st: r.st, stOn: r.stOn };
+  Object.assign(r, { st: to, stOn: to === "interested" ? null : "23 Nov" });
+  S.undo = { msg: lreq(r).name + " moved to " + LRST[to][0] + ".", fn: () => { Object.assign(r, was); } };
 }
 /* filters on the shared multiselect, the BFILTERS pattern. No status
    filter: the sheet asks for one and for views, and the views ARE the
@@ -26408,7 +26534,7 @@ function lAccNotify() {
   return `
     <div class="card">
       <div class="card__hd"><h2>Email alerts</h2></div>
-      <div class="card__ct">
+      <div class="card__ct lntf">
         <div class="tgl">
           <span><span class="tgl__t">New deals</span><span class="tgl__s">A deal that matches your lending parameters.${on ? "" : " Emails are off; new deals still appear under Deals."}</span></span>
           <button type="button" class="tgl__sw" data-lnotify="reqs" aria-pressed="${on}" aria-label="New deals"><i></i></button>
@@ -26541,7 +26667,22 @@ function lSeq(r) {
    Home) and the bulk bar, keyed by S.lrOther: a request id, or "bulk" for
    the selection, which shares one answer. Off the request page it names
    what it passes, because the row is behind the scrim. A pass is still
-   reversible, so the 5 s Undo stays after it. [💡 rec] */
+   reversible, so the 5 s Undo stays after it. [💡 rec]
+   The dialog says "The broker will see your reason." since 14 Dec [agreed,
+   Tony "Yes" to Tanya's 5 points, Lender 38:1429]: the broker reads the reason
+   on the deal, so the lender is told who sees it. Tony's placeholder stays
+   verbatim; the hint names the reader.
+   Pass or Not a fit, 17 Dec [T, 8 Dec, Lender 55:199: "I'd like to add 'Not
+   a fit' to the selection"; built on dev as LEN-273; Tanya: "go" on matching
+   it]. Two radio cards above the reason, dev's PASS_KINDS words: Pass is a
+   deal that fits but is not for them, Not a fit is outside their criteria.
+   Both still need a reason and both land in Passed; the kind is kept on the
+   request (r.kind) and names the toast. The broker line moved under the
+   title, where dev's DialogDescription puts it. Tony's placeholder follows
+   Not a fit; Pass gets the same sentence about passing, so the box never
+   asks "why this is not a fit" under "It fits our criteria" [💡 rec].
+   Whether Not a fit should need a reason at all is still open [~]. */
+const LPASSK = [["declined", "Pass", "It fits our criteria, but we won't take it."], ["not_a_fit", "Not a fit", "It's outside our criteria."]];
 /* The PDF preview, 3 Dec [sheet 04.4; Tanya, "yes"]. The deal's photo
    viewer's scrim (.lbov) with a bar on top: the file, its type, size and
    day, Download, and the close. The pages scroll under it. They are drawn
@@ -26565,28 +26706,31 @@ function lDocPrev() {
 function lPassDlg() {
   const bulk = S.lrOther === "bulk", r = !bulk && S.lrOther && LREQS.find(x => x.id === S.lrOther);
   if (!bulk && !r) return "";
-  const k = S.lpicked.size, err = S.lrOtherErr;
+  const k = S.lpicked.size, err = S.lrOtherErr, kind = S.lpk || "declined", nf = kind === "not_a_fit";
   return `
-    <div class="mov mov--ask" role="dialog" aria-modal="true" aria-labelledby="lrotq">
+    <div class="mov mov--ask" role="dialog" aria-modal="true" aria-labelledby="lrotq" aria-describedby="lrotd">
       <div class="mdl mdl--ask">
-        <div class="mdl__hd"><div><h2 id="lrotq">${bulk ? "Pass on " + k + " deals" : S.route === "lreq" ? "Pass on this deal" : "Pass on " + esc(lreq(r).name)}</h2></div></div>
-        <div class="mdl__bd"><div class="fld${err ? " err" : ""}"><label for="lrot_t">Reason <span class="req">*</span></label>
-          <textarea class="inp" id="lrot_t" rows="3" aria-required="true" placeholder="Help us understand why this is not a fit so that we better screen deals in the future"${err ? ' aria-invalid="true" aria-describedby="lrot_e"' : ""}>${esc(S.lrOtherTxt || "")}</textarea>
-          ${err ? `<div class="errmsg" id="lrot_e">Tell us why this isn't a fit.</div>` : ""}</div></div>
+        <div class="mdl__hd"><div><h2 id="lrotq">${bulk ? "Pass on " + k + " deals" : S.route === "lreq" ? "Pass on this deal" : "Pass on " + esc(lreq(r).name)}</h2><p id="lrotd">The broker will see your reason.</p></div></div>
+        <div class="mdl__bd"><div class="lpk" role="radiogroup" aria-label="Why not">${LPASSK.map(([v, t, h]) =>
+            `<label class="rad"><input type="radio" name="lpk" data-lpk value="${v}"${kind === v ? " checked" : ""}><span class="dot" aria-hidden="true"></span><span class="lpk__t"><b>${t}</b><span>${h}</span></span></label>`).join("")}</div>
+          <div class="fld${err ? " err" : ""}"><label for="lrot_t">Reason <span class="req">*</span></label>
+          <textarea class="inp" id="lrot_t" rows="3" aria-required="true" placeholder="${nf ? "Help us understand why this is not a fit so that we better screen deals in the future" : "Help us understand why you're passing so that we better screen deals in the future"}"${err ? ' aria-invalid="true" aria-describedby="lrot_e"' : ""}>${esc(S.lrOtherTxt || "")}</textarea>
+          ${err ? `<div class="errmsg" id="lrot_e">${nf ? "Tell us why this isn't a fit." : "Tell us why you're passing."}</div>` : ""}</div></div>
         <div class="mdl__ft"><button class="btn btn--outline" type="button" data-lrotx>Cancel</button><button class="btn" type="button" data-lrotgo>Pass</button></div>
       </div>
     </div>`;
 }
-/* opened by every Pass; focus lands in the box */
+/* opened by every Pass; focus lands in the box, the choice starts on Pass */
 function lPassAsk(id) {
-  S.cardMenu = null; S.lrOther = id; S.lrOtherErr = false; S.lrOtherTxt = ""; render();
+  S.cardMenu = null; S.lrOther = id; S.lrOtherErr = false; S.lrOtherTxt = ""; S.lpk = "declined"; S.lrBack = null; render();
   const f = document.getElementById("lrot_t"); if (f) f.focus();
 }
 /* Cancel and Escape: focus goes back to the Pass that opened it */
 function lOtherClose() {
-  const id = S.lrOther;
-  S.lrOther = null; S.lrOtherErr = false; S.lrOtherTxt = ""; render();
-  const back = document.querySelector(id === "bulk" ? "[data-lrbulk]" : `[data-lrpass], [data-lrrp="${id}"]`);
+  const id = S.lrOther, sel = S.lrBack;
+  S.lrOther = null; S.lrOtherErr = false; S.lrOtherTxt = ""; S.lrBack = null; render();
+  /* the list's status select, when it was Passed in there that opened it */
+  const back = (sel && document.querySelector(`[data-sel="${sel}"]`)) || document.querySelector(id === "bulk" ? "[data-lrbulk]" : `[data-lrpass], [data-lrrp="${id}"]`);
   if (back) back.focus();
 }
 const CHEVD = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -26604,11 +26748,17 @@ function renderLReq() {
      mind is a decision too. Once Interested, the bar offers only Withdraw
      interest, behind a confirm [sheet 04.2]. */
   const passBtn = `<button class="btn btn--outline" type="button" data-lrpass aria-haspopup="dialog">Pass</button>`;
-  /* after Interested, Change status moves the deal on (23 Nov); Withdraw
-     interest stays while it is still at Interested */
+  /* after Interested the status select moves the deal on, the one the list
+     uses (lStageSel), showing the current status with its dot: a status the
+     lender can change is a control with the actions, and the title loses its
+     badge, by the 30 Nov rule below [Tanya, 17 Dec: "should we display
+     selected status inside the button?", "yes"]. It was an outline "Change
+     status" button from 23 Nov. Withdraw interest stays its own button while
+     the deal is at Interested. All of them are 36 tall, the bookmark's height. */
+  const canSt = LSTAGES.includes(r.st);
   const acts = r.st === "interested"
-    ? `<button class="btn btn--outline" type="button" data-lrwd>Withdraw interest</button>` + lStageBtn(r)
-    : LSTAGES.includes(r.st) ? lStageBtn(r)
+    ? `<button class="btn btn--outline" type="button" data-lrwd>Withdraw interest</button>` + lStageSel(r)
+    : canSt ? lStageSel(r)
     : (r.st === "new" ? passBtn : "") + `<button class="btn" type="button" data-lrint>Interested</button>`;
   /* The broker's deal header, 30 Nov [Tanya: "analyze how this page looks in
      Brokers flow and think what you can reuse", Broker Figma 198:2502; "go,
@@ -26639,7 +26789,7 @@ function renderLReq() {
     ? `<span class="lrpickby">${LPICKBY}Picked by ${esc(sub.nm)}</span>` : ""}</div>`;
   const bar = `<div class="crumb lrcrumb"><a href="#/requests">Deals</a></div>
     <div class="head lrhead">
-      <div class="lrhead__tx"><h1>${esc(d.name)} <span class="badge ${stt}">${stl}</span></h1>${meta}</div>
+      <div class="lrhead__tx"><h1>${esc(d.name)}${canSt ? "" : ` <span class="badge ${stt}">${stl}</span>`}</h1>${meta}</div>
       <div class="head__acts">
         <button class="bmkbtn" type="button" data-lrsave="${r.id}" aria-pressed="${r.saved}" aria-label="${r.saved ? "Remove from saved" : "Save this deal"}" data-tip="${r.saved ? "Saved" : "Save"}">${r.saved ? BOOKMARKF : BOOKMARK}</button>
         ${acts}
@@ -26719,15 +26869,15 @@ document.addEventListener("input", e => {
 /* one decision, three callers (the bar, its reason menu, the Other note).
    The request leaves Needs decision; the next one in the frozen list opens,
    with the Undo toast on it; after the last, the list [research 04.3]. */
-function lPass(r, why) {
+function lPass(r, why, kind = "declined") {
   const seq = lSeq(r), i = seq.ids.indexOf(r.id), nextId = seq.ids[i + 1] || seq.ids[i - 1];
-  const was = { st: r.st, why: r.why, passOn: r.passOn };
-  Object.assign(r, { st: "passed", why, passOn: "19 Oct" });
+  const was = { st: r.st, why: r.why, passOn: r.passOn, kind: r.kind };
+  Object.assign(r, { st: "passed", why, passOn: "19 Oct", kind });
   if (seq.label === "New") seq.ids.splice(i, 1);
   S.cardMenu = null; S.lrOther = null;
   /* undoNext: route() clears S.undo on every arrival, and this toast has to
      ride across the navigation onto the next request */
-  S.undoNext = { msg: "Passed on " + lreq(r).name + ".", fn: () => {
+  S.undoNext = { msg: kind === "not_a_fit" ? "Marked " + lreq(r).name + " as not a fit." : "Passed on " + lreq(r).name + ".", fn: () => {
     Object.assign(r, was);
     if (seq.label === "New" && !seq.ids.includes(r.id)) seq.ids.splice(i, 0, r.id);
     location.hash = "#/requests/" + r.id; } };
@@ -26741,11 +26891,27 @@ function lPass(r, why) {
    sweep's accept / decline pairs, five of seven fill the accept and only
    7shifts draws two equal outlines [lender home research] [~]. Pass opens
    the reason dialog, lPassDlg, since 27 Nov. */
-function lRowActs(r) {
-  /* a deal past Interested carries Change status on its row since 23 Nov;
-     Passed still carries nothing, its way back is the deal page [~] */
-  if (LSTAGES.includes(r.st)) return `<div class="lracts__in">${lStageBtn(r, true)}</div>`;
-  if (r.st !== "new") return "";
+function lRowActs(r, selHover) {
+  /* A deal past Interested carried a Change status button here from 23 Nov;
+     since 17 Dec its Status cell is the status select, and the row has no
+     hover actions. New keeps Pass and Interested, sheet 03.2's one-click
+     pair, beside its own select.
+     RULE: hover actions never put the status select out of reach [Tanya,
+     17 Dec: "status change is not possible because of hover state
+     actions"]. Every tab has the Status column since 17 Dec evening
+     (renderLRequests, stCol), so selHover is never set and the All rules
+     below hold on every tab. On All, then the one tab with a Status column, they sat in .lracts
+     at the row's right end like every other tab ("hover actions in 'all'
+     should be in same position as on other tabs"), and they step aside
+     (opacity 0, no pointer events) while the Status cell is hovered,
+     focused or its list is open. From 17 Dec evening until then they sat
+     inside the Status cell, ending at its left edge. On the other tabs (selHover) there is no
+     column to cover: the actions sit in .lracts over the row's right end,
+     and a row past New shows its status select there on hover, the same
+     control as All's column [Tanya, 17 Dec: "status column only in 'All'
+     tab"]. New keeps Pass and Interested, and no select: on the New tab
+     every row is New, and both decisions are already on the row. */
+  if (r.st !== "new") return selHover ? `<div class="lracts__in">${lStageSel(r)}</div>` : "";
   return `<div class="lracts__in">
         <button class="btn btn--outline btn--sm" type="button" data-lrrp="${r.id}" aria-haspopup="dialog" aria-label="Pass on ${esc(r.name)}">Pass</button>
         <button class="btn btn--sm" type="button" data-lrri="${r.id}" aria-label="Interested in ${esc(r.name)}">Interested</button>
@@ -26755,12 +26921,14 @@ function lRowActs(r) {
    next: the lender is already looking at the next row. The row leaves Needs
    decision once the reason is in, and the toast holds the way back for 5 s;
    one toast, one Undo, however many rows a bulk pass took [research 03.2]. */
-function lListPass(rs, why) {
-  const was = rs.map(r => ({ r, st: r.st, why: r.why, passOn: r.passOn }));
-  rs.forEach(r => Object.assign(r, { st: "passed", why, passOn: "19 Oct" }));
+function lListPass(rs, why, kind = "declined") {
+  const was = rs.map(r => ({ r, st: r.st, why: r.why, passOn: r.passOn, kind: r.kind }));
+  rs.forEach(r => Object.assign(r, { st: "passed", why, passOn: "19 Oct", kind }));
   S.cardMenu = null; S.lrOther = null; S.lpicked.clear();
-  S.undo = { msg: rs.length === 1 ? "Passed on " + lreq(rs[0]).name + "." : "Passed on " + rs.length + " deals.",
-    fn: () => { was.forEach(w => Object.assign(w.r, { st: w.st, why: w.why, passOn: w.passOn })); } };
+  /* dev's toasts: "Marked X as not a fit." beside "Passed on X." (LEN-273) */
+  const one = rs.length === 1 ? lreq(rs[0]).name : rs.length + " deals";
+  S.undo = { msg: kind === "not_a_fit" ? "Marked " + one + " as not a fit." : "Passed on " + one + ".",
+    fn: () => { was.forEach(w => Object.assign(w.r, { st: w.st, why: w.why, passOn: w.passOn, kind: w.kind })); } };
   render();
 }
 /* Interested from the row says who was told, as the request page does; the
@@ -26768,7 +26936,7 @@ function lListPass(rs, why) {
 function lListInt(r) {
   const was = { st: r.st, intOn: r.intOn };
   r.st = "interested"; r.intOn = "19 Oct"; S.cardMenu = null; S.lpicked.delete(r.id);
-  S.undo = { msg: lSubmitter(r).nm + " has been told you are interested. " + lreq(r).name + " is in Interested.",
+  S.undo = { msg: lSubmitter(r).nm + (was.st === "passed" ? " has been told you are now interested. " : " has been told you are interested. ") + lreq(r).name + " is in Interested.",
     fn: () => { Object.assign(r, was); } };
   render();
 }
@@ -27124,8 +27292,34 @@ function renderLRequests() {
      and prototype"; 💡 rec]. Every other tab is one status, so the column
      printed the tab's own name on every row. On All it is the one cell that
      tells the rows apart. The tab holds the fact; the column repeats it only
-     where there is more than one. */
-  const stCol = S.lview === "all";
+     where there is more than one.
+     Back on the five stage tabs since 17 Dec: there the cell is the status
+     select, the control that moves the deal on, not a repeat of the tab's name.
+     On New and Passed too since the same evening, when their rows got the
+     live select: the column is a control on every tab now, the broker's
+     Status column, and a control the tab hid would leave Passed with no
+     way back from the list.
+     On All only again since 17 Dec, late [Tanya: "we need status column only
+     in 'All' tab"]: the 30 Nov reason stands. Off All the select rides in
+     the row's hover actions instead, at the row's right end where Change
+     status sat, so a deal can still move on from its own tab (lRowActs).
+     On every tab again since 17 Dec, evening [Tanya: "should we add status
+     column to the rest of the tabs to give oportunity change it and align
+     with dev?", then "go"]: a select that shows only on hover gives no sign
+     that the row's status can change, and dev keeps its control on every
+     row. The cell is the live select, not the tab's name reprinted, so the
+     30 Nov reason no longer applies. It sits before Received as on All, so
+     every tab has one layout and Received stays last. The Status column on
+     a stage tab also fills the gap that Submitted by left before Received.
+     stCol stays as the switch, so a later "All only" is one line.
+     Every tab but New since 17 Dec, night [Tanya: "looks like 'new' doesn't
+     need status column, is that right?", then "go"]: on New every row is
+     New, and the way out of New is the row's own Pass / Interested, so a
+     select there was a second control for the same decision, one that also
+     let a deal jump from New to Funded without the broker hearing of
+     interest. Dev draws Status on All only (showStatus); its New tab has
+     none either. Received stays last on every tab. */
+  const stCol = S.lview !== "decide";
   [...S.lpicked].forEach(id => { if (!pickOn || !shown.some(r => r.id === id)) S.lpicked.delete(id); });
   const allPicked = shown.length && shown.every(r => S.lpicked.has(r.id));
   /* Pass N asks once for all of them: one reason for the selection [💡 rec] */
@@ -27157,9 +27351,9 @@ function renderLRequests() {
     </nav>`;
 
   const body = shown.map(r0 => {
-    const r = lreq(r0), b = lBroker(r0), [stl, stt] = LRST[r.st];
-    const open = S.cardMenu === "lrmv:" + r.id, picked = S.lpicked.has(r.id);
-    const acts = lRowActs(r);
+    const r = lreq(r0), b = lBroker(r0);
+    const open = S.selOpen === "lst:" + r.id, picked = S.lpicked.has(r.id);
+    const acts = lRowActs(r, !stCol);
     return `<tr class="${[r.read ? "" : "unread", picked ? "sel" : "", open ? "menu-open" : ""].filter(Boolean).join(" ")}" data-go="#/requests/${r.id}">
       ${pickOn ? `<td class="pick-cell"><span class="chk"><input type="checkbox" data-lpick="${r.id}" aria-label="Select ${esc(r.name)}" ${picked ? "checked" : ""}><span class="bx">${CHKTICK}</span></span></td>` : ""}
       <td class="bmkcell"><button class="bmkbtn" type="button" data-lrsave="${r.id}" aria-pressed="${r.saved}"
@@ -27171,8 +27365,8 @@ function renderLRequests() {
       <td data-l="Transaction">${esc(r.tx)}</td>
       ${lrFinCell(r)}
       <td data-l="Submitted by"><span class="bsub bsub--1">${esc(b.nm)}</span>${r.sel ? `<span class="bsub lrpickln" title="${esc(b.co)}">${lPick(b.nm, "Picked you")} · ${esc(b.co)}</span>` : `<span class="bsub">${esc(b.co)}</span>`}</td>
+      ${stCol ? `<td data-l="Status">${lStageSel(r)}</td>` : ""}
       <td data-l="Received">${esc(r.on)}</td>
-      ${stCol ? `<td data-l="Status"><span class="badge ${stt}">${stl}</span></td>` : ""}
       <td class="lracts">${acts}</td>
     </tr>`;
   }).join("");
@@ -27182,7 +27376,7 @@ function renderLRequests() {
   const table = `${selbar}<div class="tblwrap"><table class="t t--lreqs"><thead><tr>
       ${pickOn ? `<th class="lpickth"><span class="chk"><input type="checkbox" id="lpickall" aria-label="Select all on this page" ${allPicked ? "checked" : ""}><span class="bx">${CHKTICK}</span></span></th>` : ""}
       <th colspan="2">Deal</th>${lrth("amt", "Loan amount", "num--r")}<th>Transaction</th>
-      <th class="lrfinth">Execution type</th><th>Submitted by</th>${lrth("recv", "Received")}${stCol ? "<th>Status</th>" : ""}<th class="lracts"><span class="vh">Actions</span></th></tr></thead><tbody>${body}</tbody></table></div>`;
+      <th class="lrfinth">Execution type</th><th>Submitted by</th>${stCol ? `<th class="lrstth">Status</th>` : ""}${lrth("recv", "Received")}<th class="lracts"><span class="vh">Actions</span></th></tr></thead><tbody>${body}</tbody></table></div>`;
 
   /* 03.5: one action per empty state [sheet]. All caught up is the sheet's
      own line; the three other views say what lands there and carry none,
@@ -33566,13 +33760,14 @@ function mkHead(tab) {
   const p = tab === "p", q = tab === "q", wait = mkqWaiting().length;
   return `<div class="head"><div><h1>Market intelligence</h1>
       <p>${p ? "Your posts, for Pro brokers only. Other lenders and the public site don't see them."
-        : q ? "Polls and questions from LenderPrism. Pro brokers see the answers, with your name only if you show it."
+        : q ? "Polls and questions from LenderPrism. Answers are anonymous: only LenderPrism sees who answered."
         : "Pro brokers see every field; the public site shows only the required ones."}</p></div>
     ${q ? "" : `<div class="head__acts">${p ? `<button class="btn" type="button" data-mkpnew>Write a post</button>` : `<a class="btn" href="#/market/new">Post a closing</a>`}</div>`}</div>
     <nav class="mktabs" aria-label="Market intelligence">${[["c", "Closings", "#/market"], ["p", "Commentary", "#/market/commentary"], ["q", "Polls", "#/market/polls"]].map(([k, l, h]) =>
       `<a href="${h}"${tab === k ? ` aria-current="page"` : ""}>${l}${k === "q" && wait ? `<span class="ct">${wait}<span class="vh"> waiting</span></span>` : ""}</a>`).join("")}</nav>`;
 }
 function renderMarket() {
+  if (!isL()) return renderBMk();
   if (S.mkTab === "p") return renderMkp();
   if (S.mkTab === "q") return renderMkq();
   const all = mkAll(), mine = all.filter(mkMine), v = S.mkView === "mine" ? "mine" : "all";
@@ -33800,7 +33995,10 @@ const MKP = [
 ];
 const mkpTopic = c => c.topic ? `<span class="badge badge--outline">${esc(c.topic)}</span>` : "";
 const mkpAll = () => MKP.filter(p => mkMine(p) && !(S.lFresh && p.seed));
-const mkItem = id => MKT.find(x => x.id === id) || MKP.find(x => x.id === id);
+const mkItem = id => MKT.find(x => x.id === id) || MKP.find(x => x.id === id) || MKQ.find(x => x.id === id);
+/* who "me" is depends on the role: a broker's comment is stored under his own
+   key, so the lender's "me" never renders as him [~] */
+const mkMeKey = () => isL() ? "me" : "bruno";
 
 /* L8, the lender's posts, newest first, in the Closings grid [Tanya, 10 Dec:
    "make same layout with 2 cards on the row"] */
@@ -33914,30 +34112,32 @@ function renderMkpC() {
 const MKQ_AT = n => { const d = new Date(); d.setDate(d.getDate() + n);
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const MKQ = [
-  { id: "q1", kind: "poll", at: MKQ_AT(-3), ends: MKQ_AT(4),
+  /* every poll runs four weeks from posting and closes on its own: "I say we
+     just automatically default for four weeks" (Tony, 14 Dec) [T] */
+  { id: "q1", kind: "poll", at: MKQ_AT(-24), ends: MKQ_AT(4),
     q: "Where do you expect bridge spreads to be at the end of Q1 2027?",
     opts: ["Tighter by 25 bps or more", "Within 25 bps of today", "Wider by 25 bps or more", "Not lending bridge in Q1"], n: [9, 14, 4, 2] },
-  { id: "q2", kind: "ask", at: MKQ_AT(-1), ends: MKQ_AT(6), n: 11,
+  { id: "q2", kind: "ask", at: MKQ_AT(-22), ends: MKQ_AT(6), n: 11,
     q: "What one change from brokers would get more of your quotes accepted?" },
-  { id: "q3", kind: "poll", at: "2026-11-16", ends: "2026-11-30",
+  { id: "q3", kind: "poll", at: "2026-11-02", ends: "2026-11-30",
     q: "Which property type will you grow most in 2027?",
     opts: ["Multifamily", "Industrial", "Retail", "Office"], n: [12, 8, 3, 2],
-    mine: { seed: true, pick: 1, named: false, at: "2026-11-18" } },
-  { id: "q4", kind: "ask", at: "2026-11-02", ends: "2026-11-09", n: 17,
+    mine: { seed: true, pick: 1, at: "2026-11-04" } },
+  { id: "q4", kind: "ask", at: "2026-10-12", ends: "2026-11-09", n: 17,
     q: "How long does your credit committee take on a deal under $10M?",
-    mine: { seed: true, txt: "About two weeks from a full package, one week for a repeat sponsor.", named: true, at: "2026-11-03" } },
-  /* q5 to q7: older polls, so Earlier passes its cap of three (review 14 Dec) */
-  { id: "q5", kind: "ask", at: "2026-10-19", ends: "2026-10-26", n: 14,
+    mine: { seed: true, txt: "About two weeks from a full package, one week for a repeat sponsor.", at: "2026-10-14" } },
+  /* q5 to q7: older polls, so Closed passes its cap of three (review 14 Dec) */
+  { id: "q5", kind: "ask", at: "2026-09-28", ends: "2026-10-26", n: 14,
     q: "Which document most often holds up your term sheet?",
-    mine: { seed: true, txt: "The rent roll. It is often a month old or missing concessions.", named: true, at: "2026-10-20" } },
-  { id: "q6", kind: "poll", at: "2026-10-05", ends: "2026-10-12",
+    mine: { seed: true, txt: "The rent roll. It is often a month old or missing concessions.", at: "2026-09-30" } },
+  { id: "q6", kind: "poll", at: "2026-09-14", ends: "2026-10-12",
     q: "What LTV are you quoting on stabilized multifamily today?",
     opts: ["Up to 60%", "60 to 65%", "65 to 70%", "Above 70%"], n: [5, 11, 9, 3],
-    mine: { seed: true, pick: 2, named: false, at: "2026-10-06" } },
-  { id: "q7", kind: "poll", at: "2026-09-21", ends: "2026-09-28",
+    mine: { seed: true, pick: 2, at: "2026-09-15" } },
+  { id: "q7", kind: "poll", at: "2026-08-31", ends: "2026-09-28",
     q: "Are you seeing more loan requests than three months ago?",
     opts: ["More", "About the same", "Fewer"], n: [13, 10, 4],
-    mine: { seed: true, pick: 0, named: true, at: "2026-09-22" } }
+    mine: { seed: true, pick: 0, at: "2026-09-01" } }
 ];
 const MKQ_BY = { name: "Tony Talamas", co: "LenderPrism", photo: "" };
 const MKQ_AV = `<span class="bav mkav mkav--lp" aria-hidden="true"><svg class="lpmark" viewBox="0 0 1206.44 1004"><use href="#lpMark"/></svg></span>`;
@@ -33963,20 +34163,23 @@ const mkqPcts = cnt => { const t = cnt.reduce((a, b) => a + b, 0); if (!t) retur
     if (r > 0 && at.length <= left) { at.forEach(i => out[i]++); left -= at.length; } });
   return out; };
 const mkqLeft = q => { const d = Math.round((Date.parse(q.ends) - Date.parse(isoToday())) / 864e5);
-  return !mkqOpen(q) ? "Ended " + mkDay(q.ends) : d === 0 ? "Ends today" : d + (d === 1 ? " day left" : " days left"); };
+  return !mkqOpen(q) ? "Closed " + mkDay(q.ends) : d === 0 ? "Ends today" : d + (d === 1 ? " day left" : " days left"); };
 function mkqCard(q) {
   const m = mkqMine(q), open = mkqOpen(q), poll = q.kind === "poll", d = (S.mkq || {})[q.id] || {}, tot = mkqTotal(q);
-  const just = m && (S.mkqStay || []).includes(q.id);
-  const named = m && m.named
-    ? `<span class="mkq__priv" title="Pro brokers see your name and company. LenderPrism always sees who answered.">${EYEIC}Shown with your name</span>`
-    : `<span class="mkq__priv" title="Pro brokers see your answer, not your name. LenderPrism always sees who answered.">${EYEOFFIC}Shown without your name</span>`;
-  const sent = just ? `<p class="mkpoll__sent" id="mkqs_${q.id}" tabindex="-1">${CHKTICK}Answer sent ${m.named ? "with" : "without"} your name</p>` : "";
+  /* answers are anonymous: "I don't think anybody else should see who
+     responded and how they responded", only the admin (Tony, 14 Dec) [T].
+     The 6 Nov name switch is gone. A lender may change an answer while the
+     poll is open ("Yeah, I would say yes") [T]: the card goes back to its
+     form, filled in, with Cancel and Update answer [~] */
+  const just = m && (S.mkqStay || []).includes(q.id), edit = m && open && d.edit;
+  const sent = just && !edit ? `<p class="mkpoll__sent" id="mkqs_${q.id}" tabindex="-1">${CHKTICK}${d.upd ? "Answer updated" : "Answer sent"}. Only LenderPrism sees who answered.</p>` : "";
+  const chg = m && open && !edit ? `<button class="btn btn--ghost btn--sm" type="button" data-mkqedit="${q.id}">Change answer</button>` : "";
   const n = tot + (tot === 1 ? " lender" : " lenders") + " answered";
   const by = `<div class="mkcard__by">${MKQ_AV}<div class="mkcard__who"><b>${esc(MKQ_BY.name)}</b><em class="mkcard__co">${esc(MKQ_BY.co)}</em>
       <span class="mkcard__meta">${mkDay(q.at)} · ${mkqLeft(q)}</span></div><span class="badge ${poll ? "tone-blue" : "tone-gold"} mkq__type">${poll ? "Poll" : "Question"}</span></div>
     <h3 class="mkpoll__q" id="mkq_${q.id}">${esc(q.q)}</h3>`;
   let body, ft;
-  if (m && poll) {
+  if (m && poll && !edit) {
     /* #1: winners only once the poll has ended, every row at the top count;
        #5: shares by largest remainder, so they add to 100 (q3 read 101) [~] */
     const cnt = q.opts.map((o, i) => q.n[i] + (m.pick === i ? 1 : 0)), top = Math.max(...cnt),
@@ -33987,10 +34190,10 @@ function mkqCard(q) {
         <div class="mkres__bar" aria-hidden="true"><i style="width:${pct}%"></i></div></li>`; }).join("")}</ol>${sent}`;
     /* #3: an ended poll says so in the footer [Discord "Poll closed"] */
     const fin = open ? "" : "Final results" + (win.length > 1 ? ", tied at " + pcts[win[0]] + "%" : "") + " · ";
-    ft = `<span>${fin}${n}</span>${just ? "" : named}`;
-  } else if (m) {
+    ft = `<span>${fin}${n}</span>${chg}`;
+  } else if (m && !edit) {
     body = `<div class="mkpoll__mine"><span>Your answer</span><p>${esc(m.txt)}</p></div>${sent}`;
-    ft = `<span>${n}</span>${just ? "" : named}`;
+    ft = `<span>${n}</span>${chg}`;
   } else if (!open) {
     body = `<p class="mkpoll__none">This ${poll ? "poll" : "question"} ended before you answered.</p>`;
     ft = `<span>${n}</span>`;
@@ -34001,36 +34204,164 @@ function mkqCard(q) {
           `<label class="rad"><input type="radio" name="mkq_${q.id}" data-mkqpick="${q.id}" value="${i}"${d.pick === i ? " checked" : ""}><span class="dot" aria-hidden="true"></span>${esc(o)}</label>`).join("")}</div>`
       : `<div class="fld mkpoll__fld${err ? " err" : ""}"><textarea class="inp mkpoll__txt" data-mkqtxt="${q.id}" aria-labelledby="mkq_${q.id}" placeholder="Your answer" maxlength="${MKQ_MAX}">${esc(d.txt || "")}</textarea>`)
       + `${err ? `<div class="errmsg">${err}</div>` : ""}${poll ? "" : `<div class="chleft" data-mkqleft="${q.id}">${MKQ_MAX - (d.txt || "").length} characters left</div>`}</div>
-      <div class="mkpoll__name"><label class="swt"><input type="checkbox" data-mkqname="${q.id}"${d.named ? " checked" : ""}><span class="trk" aria-hidden="true"></span>Show my name with my answer</label>
-        <p class="mkpoll__hint">${d.named ? "Pro brokers see your name and company." : "Pro brokers see your answer, not your name."} LenderPrism always sees who answered.</p></div>`;
-    ft = `<span>${poll ? n + " · Answer to see the results" : n}</span><button class="btn btn--outline btn--sm" type="button" data-mkqsend="${q.id}">Submit</button>`;
+      <p class="mkpoll__hint">${EYEOFFIC}${poll ? "Anonymous. Lenders and Pro brokers see only the totals." : "Anonymous. Pro brokers see your answer without your name."} LenderPrism sees who answered.</p>`;
+    ft = edit ? `<span>${n}</span><div class="mkled__go"><button class="btn btn--ghost btn--sm" type="button" data-mkqcancel="${q.id}">Cancel</button><button class="btn btn--outline btn--sm" type="button" data-mkqsend="${q.id}">Update answer</button></div>`
+      : `<span>${poll ? n + " · Answer to see the results" : n}</span><button class="btn btn--outline btn--sm" type="button" data-mkqsend="${q.id}">Submit</button>`;
   }
   return `<article class="card mkcard mkpoll">${by}${body}<div class="mkcard__ft">${ft}</div></article>`;
 }
-/* L14 is this tab with nothing waiting: the empty line stands where the
-   waiting polls were and the earlier ones stay below it [build plan §3].
-   Earlier stays open and shows the three newest, then Show all N: answered
-   polls land here with their results, so a closed section would hide the
-   payoff of answering; the cap keeps a year of polls from running the page
-   long (Tanya, 14 Dec). Same button as Closed transactions' Show all. [💡 rec] */
+/* Open and Closed, in place of Waiting for your answer and Earlier: "Maybe
+   we just have open and closed" (Tony, 14 Dec) [T]. Open holds every poll
+   still running, answered or not, closing soonest first, so an answer can
+   still be changed; a poll moves to Closed when its four weeks end [T].
+   L14 is this tab with nothing open. Closed shows the three newest, then
+   Show all N, the cap keeping a year of polls from running the page long
+   (Tanya, 14 Dec). Same button as Closed transactions' Show all. [💡 rec] */
 const MKQ_CAP = 3;
 function renderMkq() {
-  const stay = S.mkqStay || [], wait = MKQ.filter(q => mkqOpen(q) && (!mkqMine(q) || stay.includes(q.id))).sort((a, b) => a.ends.localeCompare(b.ends)),
-    earlier = MKQ.filter(q => !wait.includes(q)).sort((a, b) => b.at.localeCompare(a.at));
-  return mkHead("q") + `<h2 class="mksh">Waiting for your answer${wait.length ? ` <span class="ct">${wait.length}</span>` : ""}</h2>`
+  const wait = MKQ.filter(mkqOpen).sort((a, b) => a.ends.localeCompare(b.ends)),
+    earlier = MKQ.filter(q => !mkqOpen(q)).sort((a, b) => b.at.localeCompare(a.at));
+  return mkHead("q") + `<h2 class="mksh">Open${wait.length ? ` <span class="ct">${wait.length}</span>` : ""}</h2>`
     + (wait.length ? `<div class="mkqlist">${wait.map(mkqCard).join("")}</div>`
-      : `<div class="card mkempty mkempty--col"><div class="empty empty--sm"><b>Nothing waiting for your answer</b>
+      : `<div class="card mkempty mkempty--col"><div class="empty empty--sm"><b>No open polls</b>
           <p>New polls and questions from LenderPrism show here.${LPROF.notify.polls ? " We email you when one is posted." : " Emails for them are off in Account › Notifications."}</p></div></div>`)
-    + (earlier.length ? `<h2 class="mksh">Earlier <span class="ct">${earlier.length}</span></h2><div class="mkqlist">${(S.mkqAll ? earlier : earlier.slice(0, MKQ_CAP)).map(mkqCard).join("")}</div>`
+    + (earlier.length ? `<h2 class="mksh">Closed <span class="ct">${earlier.length}</span></h2><div class="mkqlist">${(S.mkqAll ? earlier : earlier.slice(0, MKQ_CAP)).map(mkqCard).join("")}</div>`
       + (earlier.length > MKQ_CAP ? `<button class="btn btn--link mkq-more" type="button" data-mkqall>${S.mkqAll ? "Show fewer" : `Show all ${earlier.length}`}</button>` : "") : "");
 }
+/* B5 and B6, the broker's Polls tab, 17 Dec [lender-feeds-build-plan.md §4,
+   step 6; Tanya: "build the broker poll screens on prototype first"]. Tony:
+   "Only visible to Pro brokers", "Pro Brokers should be able to comment and
+   ask questions, as you would on LinkedIn" [T]. A broker never answers, so
+   there is no Waiting section: open polls first, closing soonest, then ended
+   ones, three and Show all as the lender's Closed. Every card shows the
+   results so far: Pro brokers "can view the responses" [T]. No names: only
+   the admin sees who answered (Tony, 14 Dec) [T], so written answers list
+   without a byline. Whether lenders read these comments is question 391 [~].
+   Below Pro (B6): the card keeps its header and question, one line stands
+   where the results were, and one See Pro card heads the page [Patreon's
+   locked post; build plan §4]. A trial previews Pro, as on Opportunities [~].
+   Sample answers and names [~]. */
+MKT_PEOPLE.tony = { name: "Tony Talamas", co: "LenderPrism", photo: "" };
+const MKQ_B = {
+  q1: { cm: [{ id: "qm1", who: "jordan", at: MKQ_AT(-2), txt: "Is anyone who picked Tighter quoting bridge on transitional office, or is that all multifamily?", re: [] }] },
+  q2: { ans: [
+    { by: 4, txt: "Send the rent roll and T12 with the first email. Half our back-and-forth is asking for them." },
+    { by: 0, txt: "Tell us the sponsor's real equity, not the number on the summary." },
+    { by: 9, txt: "Fewer lenders on the same deal at once. If we know we're one of three, we sharpen the pencil." },
+    { by: 0, txt: "A short call before the package, so we can say no early." },
+    { by: 12, txt: "Flag any deferred maintenance up front. It surfaces at the site visit anyway." }] },
+  q3: { cm: [{ id: "qm2", who: "jordan", at: "2026-11-24", txt: "Interesting that Office got two votes. Were those life companies?",
+      re: [{ id: "qm3", who: "tony", at: "2026-11-25", txt: "Jordan Ellis, answers are anonymous, so we can't say who picked Office. Lenders are welcome to reply here." }] }] },
+  q4: { ans: [
+    { by: 2, txt: "Ten business days from a complete package." },
+    { by: 0, txt: "Three weeks, longer in December." },
+    { by: 8, txt: "One committee a week, so seven to ten days." },
+    { by: 0, txt: "Two weeks if appraisal is ordered on day one." },
+    { by: 11, txt: "Under $10M is delegated, so about five days." },
+    { by: 3, txt: "Twelve days on average this year." }] },
+  q5: { ans: [
+    { by: 6, txt: "The rent roll, every time." },
+    { by: 0, txt: "Environmental. A Phase I that is more than six months old." },
+    { by: 10, txt: "The operating agreement, when the sponsor has several entities." },
+    { by: 0, txt: "Insurance certificates." },
+    { by: 7, txt: "Estoppels on anything with retail." }] },
+};
+MKQ.forEach(q => { const b = MKQ_B[q.id] || {}; q.cm = b.cm || [];
+  if (q.kind === "ask") { q.ans = b.ans || []; q.n = q.ans.length; } });
+const bmkPro = () => PLAN.tier === "pro" || PLAN.tier === "trial";
+const bmkLender = id => NETWORK.find(x => x.id === id) || {};
+/* the lender's own answer joins the list when she has given one; the sample
+   answers keep their "by" for the admin spec, never shown [~] */
+const bmkAns = q => { const m = mkqMine(q); return [...(m && m.txt ? [{ txt: m.txt }] : []), ...(q.ans || [])]; };
+const bmkAnsRow = a => `<li class="mkans__r"><p class="mkans__txt">${esc(a.txt)}</p></li>`;
+function bmkResults(q) {
+  const m = mkqMine(q), open = mkqOpen(q);
+  const cnt = q.opts.map((o, i) => q.n[i] + (m && m.pick === i ? 1 : 0)), top = Math.max(...cnt),
+    win = open ? [] : cnt.map((c, i) => c === top ? i : -1).filter(i => i >= 0), pcts = mkqPcts(cnt);
+  return { win, pcts, html: `<ol class="mkres" aria-labelledby="mkq_${q.id}">${q.opts.map((o, i) => { const w = win.includes(i);
+    return `<li class="mkres__r${w ? " win" : ""}"><div class="mkres__l"><span>${esc(o)}${w ? `<span class="vh">, ${win.length > 1 ? "tied for most answers" : "most answers"}</span>` : ""}</span><b><span class="mkres__pct">${pcts[i]}%</span><span class="vh">, </span><span class="mkres__n">${cnt[i]}</span></b></div>
+      <div class="mkres__bar" aria-hidden="true"><i style="width:${pcts[i]}%"></i></div></li>`; }).join("")}</ol>` };
+}
+function bmkBy(q) {
+  const poll = q.kind === "poll";
+  return `<div class="mkcard__by">${MKQ_AV}<div class="mkcard__who"><b>${esc(MKQ_BY.name)}</b><em class="mkcard__co">${esc(MKQ_BY.co)}</em>
+      <span class="mkcard__meta">${mkDay(q.at)} · ${mkqLeft(q)}</span></div><span class="badge ${poll ? "tone-blue" : "tone-gold"} mkq__type">${poll ? "Poll" : "Question"}</span></div>
+    <h3 class="mkpoll__q" id="mkq_${q.id}">${esc(q.q)}</h3>`;
+}
+function bmkCountLine(q) {
+  const tot = mkqTotal(q);
+  return tot + (tot === 1 ? " lender" : " lenders") + " answered";
+}
+function bmkqCard(q) {
+  const poll = q.kind === "poll", open = mkqOpen(q), tot = mkqTotal(q);
+  if (!bmkPro()) return `<article class="card mkcard mkpoll">${bmkBy(q)}
+      <p class="mkq__lock">${OPP_LOCK}${poll ? "Results" : "Answers"} and comments are part of Pro.</p>
+      <div class="mkcard__ft"><span>${tot} ${tot === 1 ? "lender" : "lenders"} answered</span></div></article>`;
+  let body, fin = "";
+  if (poll) { const r = bmkResults(q); body = r.html;
+    fin = open ? "" : "Final results" + (r.win.length > 1 ? ", tied at " + r.pcts[r.win[0]] + "%" : "") + " · "; }
+  else { const a = bmkAns(q);
+    body = a.length ? `<ul class="mkans">${a.slice(0, 2).map(bmkAnsRow).join("")}</ul>${a.length > 2 ? `<p class="mkans__more">${a.length - 2} more ${a.length - 2 === 1 ? "answer" : "answers"} on the question's page</p>` : ""}`
+      : `<p class="mkpoll__none">No answers yet.</p>`; }
+  const n = mkCount(q), what = poll ? "poll" : "question";
+  return `<article class="card mkcard mkpoll">${bmkBy(q)}${body}
+    <div class="mkcard__ft"><span>${fin}${bmkCountLine(q)}</span>
+      <div class="mkled__go"><a class="mkled__cm" href="#/market/q/${q.id}/comments" aria-label="${n} comment${n === 1 ? "" : "s"}">${BIC.msg}${n}</a>
+      <a class="btn btn--ghost btn--sm mkcard__go" href="#/market/q/${q.id}" aria-label="View ${what}: ${esc(q.q)}">View ${what}</a></div></div></article>`;
+}
+function bmkHead(tab) {
+  return `<div class="head"><div><h1>Market intelligence</h1>
+      <p>${tab === "q" ? "Polls and questions LenderPrism puts to lenders. Answers are anonymous."
+        : tab === "p" ? "Market commentary from lenders." : "Closings lenders have posted."}</p></div></div>
+    <nav class="mktabs" aria-label="Market intelligence">${[["c", "Closings", "#/market"], ["p", "Commentary", "#/market/commentary"], ["q", "Polls", "#/market/polls"]].map(([k, l, h]) =>
+      `<a href="${h}"${tab === k ? ` aria-current="page"` : ""}>${l}</a>`).join("")}</nav>`;
+}
+const bmkGate = () => `<div class="card mkgate"><div class="card__ct"><div class="billrow"><div><b>See what lenders answer</b>
+      <span class="sub">Pro shows every poll's results and answers, and lets you comment and ask lenders questions.</span></div>
+      <button class="btn" type="button" data-up="pro" data-upgate="Pro shows what lenders answer in Market intelligence.">See Pro</button></div></div></div>`;
+function renderBMk() {
+  /* B1 to B4 are the next step; the tabs stay so the page reads as the plan has it */
+  if (S.mkTab !== "q") return bmkHead(S.mkTab) + `<div class="mkgrid"><div class="card mkempty"><div class="empty"><b>${S.mkTab === "p" ? "Commentary" : "Closings"} for brokers isn't in the prototype yet</b>
+      <p>Polls is built first. ${S.mkTab === "p" ? "Lenders' commentary" : "The closings feed and its filters"} come next.</p>
+      <div class="acts"><a class="btn btn--outline" href="#/market/polls">Go to Polls</a></div></div></div></div>`;
+  const open = MKQ.filter(mkqOpen).sort((a, b) => a.ends.localeCompare(b.ends)),
+    ended = MKQ.filter(q => !mkqOpen(q)).sort((a, b) => b.at.localeCompare(a.at));
+  return bmkHead("q") + (bmkPro() ? "" : bmkGate())
+    + `<h2 class="mksh">Open${open.length ? ` <span class="ct">${open.length}</span>` : ""}</h2>`
+    + (open.length ? `<div class="mkqlist">${open.map(bmkqCard).join("")}</div>`
+      : `<div class="card mkempty mkempty--col"><div class="empty empty--sm"><b>No open polls</b><p>New polls and questions from LenderPrism show here.</p></div></div>`)
+    + (ended.length ? `<h2 class="mksh">Closed <span class="ct">${ended.length}</span></h2><div class="mkqlist">${(S.mkqAll ? ended : ended.slice(0, MKQ_CAP)).map(bmkqCard).join("")}</div>`
+      + (ended.length > MKQ_CAP ? `<button class="btn btn--link mkq-more" type="button" data-mkqall>${S.mkqAll ? "Show fewer" : `Show all ${ended.length}`}</button>` : "") : "");
+}
+/* B5, the poll's page: the card in full, then the comments, as a commentary
+   post's page [mkpdet]. No list of names: answers are anonymous (14 Dec) [T] */
+function renderMkqC() {
+  const q = MKQ.find(x => x.id === S.mkId);
+  if (!q) return renderNotFound(S.nf);
+  const poll = q.kind === "poll", what = poll ? "Poll" : "Question";
+  const crumb = `<div class="crumb"><a href="#/market/polls">Market intelligence</a></div>`;
+  if (!bmkPro()) return crumb + `<div class="head"><div><h1>${what}</h1></div></div>${bmkGate()}<div class="mkqlist mkqlist--det">${bmkqCard(q)}</div>`;
+  let main;
+  if (poll) {
+    const r = bmkResults(q), fin = mkqOpen(q) ? "" : "Final results · ";
+    main = r.html + `<p class="mkans__more">${fin}${bmkCountLine(q)}</p>`;
+  } else {
+    const a = bmkAns(q);
+    main = a.length ? `<ul class="mkans">${a.map(bmkAnsRow).join("")}</ul><p class="mkans__more">${bmkCountLine(q)}</p>` : `<p class="mkpoll__none">No answers yet.</p>`;
+  }
+  return crumb + `<div class="head"><div><h1>${what}</h1><p>From LenderPrism to lenders. Answers are anonymous.</p></div></div>
+    <article class="card mkpost mkpdet">
+      <div class="mkpdet__post mkpoll">${bmkBy(q)}${main}</div>
+      ${mkThread(q, "No comments yet. Ask lenders about their answers here.", true)}
+    </article>`;
+}
 function mkqSend(id) {
-  const q = MKQ.find(x => x.id === id); if (!q || mkqMine(q) || !mkqOpen(q)) return;
-  const d = mkqD(id), poll = q.kind === "poll", txt = (d.txt || "").trim();
+  const q = MKQ.find(x => x.id === id), d = mkqD(id); if (!q || (mkqMine(q) && !d.edit) || !mkqOpen(q)) return;
+  const poll = q.kind === "poll", txt = (d.txt || "").trim(), upd = Boolean(d.edit);
   if (poll ? !Number.isInteger(d.pick) : !txt) { d.tried = true; render(); return; }
-  q.mine = poll ? { pick: d.pick, named: Boolean(d.named), at: isoToday() } : { txt, named: Boolean(d.named), at: isoToday() };
-  delete S.mkq[id];
-  S.mkqStay = [...(S.mkqStay || []), id];
+  q.mine = poll ? { pick: d.pick, at: isoToday() } : { txt, at: isoToday() };
+  S.mkq[id] = upd ? { upd: true } : {};
+  if (!(S.mkqStay || []).includes(id)) S.mkqStay = [...(S.mkqStay || []), id];
   render();
   document.getElementById("mkqs_" + id)?.focus();
 }
@@ -34071,7 +34402,7 @@ function mkRemove(id) {
 
 document.addEventListener("click", e => {
   const t = e.target;
-  if (!(t instanceof Element) || !isL()) return;
+  if (!(t instanceof Element) || isB()) return; /* the broker comments and pages polls here too, 17 Dec */
   const mv = t.closest("[data-mkview]");
   if (mv) { S.mkView = mv.dataset.mkview; render(); return; }
   const rm = t.closest("[data-mkrm]");
@@ -34085,8 +34416,13 @@ document.addEventListener("click", e => {
      so focus goes back to the control the keyboard was on */
   if (t.matches("input[data-mkqpick]")) { const id = t.dataset.mkqpick, d = mkqD(id), v = Number(t.value);
     d.pick = v; if (d.tried) { d.tried = false; render(); document.querySelector(`input[data-mkqpick="${id}"][value="${v}"]`)?.focus(); } return; }
-  if (t.matches("input[data-mkqname]")) { const id = t.dataset.mkqname; mkqD(id).named = t.checked; render();
-    document.querySelector(`input[data-mkqname="${id}"]`)?.focus(); return; }
+  /* Change answer: the form comes back filled in; Cancel leaves the answer as it was */
+  const qe = t.closest("[data-mkqedit]");
+  if (qe) { const id = qe.dataset.mkqedit, q = MKQ.find(x => x.id === id), m = q && mkqMine(q); if (!m) return;
+    S.mkq = S.mkq || {}; S.mkq[id] = { edit: true, pick: m.pick, txt: m.txt || "" }; render();
+    (document.querySelector(`input[data-mkqpick="${id}"]:checked`) || document.querySelector(`[data-mkqtxt="${id}"]`))?.focus(); return; }
+  const qc = t.closest("[data-mkqcancel]");
+  if (qc) { const id = qc.dataset.mkqcancel; delete S.mkq[id]; render(); document.querySelector(`[data-mkqedit="${id}"]`)?.focus(); return; }
   if (t.closest("[data-mkpnew]")) { S.mkp = MKP_NEW(); render(); return; }
   const pe = t.closest("[data-mkpedit]");
   if (pe) { const c = MKP.find(x => x.id === pe.dataset.mkpedit);
@@ -34108,12 +34444,12 @@ document.addEventListener("click", e => {
   if (rp && c) {
     const txt = (S.mkReDraft || "").trim(); if (!txt) return;
     const m = c.cm.find(x => x.id === rp.dataset.mkrepost);
-    if (m) m.re.push({ id: "m" + Date.now().toString(36), who: "me", at: isoToday(), txt });
+    if (m) m.re.push({ id: "m" + Date.now().toString(36), who: mkMeKey(), at: isoToday(), txt });
     S.mkRe = null; S.mkReTo = null; S.mkReDraft = ""; render(); return;
   }
   if (t.closest("#mkPost") && c) {
     const txt = (S.mkDraft || "").trim(); if (!txt) return;
-    c.cm.push({ id: "m" + Date.now().toString(36), who: "me", at: isoToday(), txt, re: [] });
+    c.cm.push({ id: "m" + Date.now().toString(36), who: mkMeKey(), at: isoToday(), txt, re: [] });
     S.mkDraft = ""; render(); return;
   }
 });
@@ -34151,6 +34487,11 @@ function render() {
      its body where the broker left it. Before, the rebuilt body came back at
      the top - an Attach click near the bottom jumped the form to Lender. */
   const qbd = document.querySelector(".mdl--q .mdl__bd"), qTop = qbd ? qbd.scrollTop : null;
+  /* the lender Deals table keeps its sideways place too, 17 Dec: since Status
+     moved off the sticky right edge to sit before Received, at 900 the lender
+     scrolls the table to reach it, and opening the select rebuilt the table
+     at 0 and showed the list off-screen */
+  const lrw = document.querySelector(".tblwrap:has(> .t--lreqs)"), lrLeft = lrw ? lrw.scrollLeft : 0;
   document.getElementById("app").classList.toggle("app--auth", S.route === "auth" || S.route === "bland");
   /* the lender preview drops the shell too — see the note on .app.app--lpv */
   document.getElementById("app").classList.toggle("app--lpv", S.route === "lpv");
@@ -34224,6 +34565,8 @@ function render() {
     view.innerHTML = renderMktC();
   } else if (S.route === "mkpc") {
     view.innerHTML = renderMkpC();
+  } else if (S.route === "mkqc") {
+    view.innerHTML = renderMkqC();
   } else if (S.route === "lreqs") {
     view.innerHTML = renderLRequests();
   } else if (S.route === "lparams") {
@@ -34294,6 +34637,7 @@ function render() {
     S.scrollLenders = false;
     view.innerHTML = renderDeals();
   }
+  if (lrLeft) { const nw = view.querySelector(".tblwrap:has(> .t--lreqs)"); if (nw && nw.scrollWidth > nw.clientWidth) { lrSkipScroll = true; nw.scrollLeft = lrLeft; } }
   const lbp = lbPhotos();
   if (S.lb != null && lbp[S.lb]) {
     const n = lbp.length, ph = lbp[S.lb];
@@ -34415,7 +34759,7 @@ function render() {
       /* Lending parameters lights Requests since its rail item went, 2 Nov:
          the form's standing door is the Requests header, and the parameters
          decide that list [~] */
-      : /^mk(t|tnew|tc|pc)$/.test(S.route) ? a.dataset.nav === "market"
+      : /^mk(t|tnew|tc|pc|qc)$/.test(S.route) ? a.dataset.nav === "market"
       : S.route === "lreqs" || S.route === "lreq" || S.route === "lparams" ? a.dataset.nav === "requests"
       : S.route === "profile" && isB() ? a.dataset.nav === "bprofile"
       : S.route === "account" ? a.dataset.nav === "account"
@@ -34433,8 +34777,6 @@ function render() {
          repeat the exact lie the silent fallthrough used to tell — that the
          broker had arrived somewhere. */
       : S.route !== "profile" && S.route !== "notfound" && a.dataset.nav === "deals"));
-  placeCardMenu();
-  placeSelectPop();
   fitMsValues();
   fitMsPop();
   /* one undo toast, ever. Without the sweep, two undo-producing actions in a
@@ -34580,6 +34922,13 @@ function render() {
   fitStates();
   cutFacetLists();
   fitFeeds(); fitSpons(); fitDocBy(); fitDocCols();
+  /* the fixed menus are placed last, 17 Dec. Placed before fitChips and
+     fitStates, they were measured off rows whose chips had not yet been cut
+     to one line: on the lender Deals list the rows above sat ~130px taller
+     than they end up, so a status menu opened over its own trigger, or a row
+     below it. Every fit that changes a row's height has to run first. */
+  placeCardMenu();
+  placeSelectPop();
   /* the arrival scroll follows the scroller [5 Oct]: it drove .costhread while
      that capped itself, and drives the dialog body now that the cap is gone -
      see the note on .costhread for why it went. Same rule as the deal thread
@@ -34953,7 +35302,10 @@ function route() {
     render(); return;
   }
   /* ...and the mirror: the lender's addresses are nobody else's */
-  if (!isL() && /^\/(requests|parameters|market)(\/|$)/.test(h)) {
+  /* the broker reaches the feed tabs and a poll's page, 17 Dec; posting,
+     editing and the lender's own closings and posts stay the lender's */
+  if (!isL() && (/^\/(requests|parameters)(\/|$)/.test(h) || (/^\/market(\/|$)/.test(h)
+      && (isB() || !/^\/market(\/commentary|\/polls|\/q\/[a-z0-9]+(\/comments)?)?\/?$/.test(h))))) {
     S.route = "notfound"; S.dealId = null; S.nf = { kind: "route", at: h };
     S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
     render(); return;
@@ -35012,6 +35364,23 @@ function route() {
   /* a post's page and its comments; only the lender's own posts resolve, so
      another lender's address is a 404 (question 365). Writing and editing a
      post is a dialog with no address of its own (mkpModal). */
+  /* B5, a poll's page for the broker: results, who answered, comments.
+     The lender has no poll page: the card holds the whole thing */
+  const mkqm = h.match(/^\/market\/q\/([a-z0-9]+)(\/comments)?\/?$/);
+  if (mkqm) {
+    const q = MKQ.find(x => x.id === mkqm[1]);
+    if (!q || isL()) {
+      S.route = "notfound"; S.dealId = null; S.nf = { kind: "route", at: h };
+      S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
+      render(); return;
+    }
+    if (S.route !== "mkqc" || S.mkId !== q.id) { S.mkRe = null; S.mkReDraft = ""; S.mkDraft = ""; }
+    S.route = "mkqc"; S.mkId = q.id; S.mkTab = "q";
+    S.dealId = null; S.open = null; S.oq = ""; S.msExpand = new Set(); S.cardMenu = null;
+    render(); window.scrollTo(0, 0);
+    if (mkqm[2] === "/comments") document.getElementById("mkcm")?.scrollIntoView({ block: "start" });
+    return;
+  }
   const mkpm = h.match(/^\/market\/p\/([a-z0-9]+)(\/comments)?\/?$/);
   if (mkpm) {
     const c = mkpAll().find(x => x.id === mkpm[1]);
@@ -35594,7 +35963,7 @@ document.addEventListener("click", e => {
   if (selopt) {
     applySel(selopt.dataset.selopt, selopt.dataset.selval);
     const back = S.selOpen; S.selOpen = null; render();
-    const b = document.querySelector(`[data-sel="${CSS.escape(back)}"]`);
+    const b = (S.lrOther && document.getElementById("lrot_t")) || document.querySelector(`[data-sel="${CSS.escape(back)}"]`);
     if (b) b.focus();
     return;
   }
@@ -36092,6 +36461,8 @@ document.addEventListener("click", e => {
   if (t.closest("[data-phead-rm]")) { PROFILE.headshot = ""; render(); return; }
   const pnot = t.closest("[data-pnotify]");
   if (pnot) { const k = pnot.dataset.pnotify; PROFILE.notify[k] = !PROFILE.notify[k]; render(); return; }
+  const pnf = t.matches && t.matches("input[data-pnfreq]") ? t : null;
+  if (pnf) { PROFILE.freq = pnf.value; render(); return; }
   /* ---- Email addresses, task 12 ----
      Every one of these is reversible and every one sets S.undo, which has been
      this file's rule for a reversible act since 3 Sep. Removing an address
@@ -36482,17 +36853,6 @@ document.addEventListener("click", e => {
   }
   const lrri = t.closest("[data-lrri]");
   if (lrri) { lListInt(LREQS.find(x => x.id === lrri.dataset.lrri)); return; }
-  /* Change status, list row or deal page: the lender's own stage, Undo for 5 s */
-  const lrmv = t.closest("[data-lrmv]");
-  if (lrmv) {
-    const r = LREQS.find(x => x.id === lrmv.dataset.lrmv), to = lrmv.dataset.st, was = { st: r.st, stOn: r.stOn };
-    S.cardMenu = null;
-    if (to !== r.st) {
-      Object.assign(r, { st: to, stOn: to === "interested" ? null : "23 Nov" });
-      S.undo = { msg: lreq(r).name + " moved to " + LRST[to][0] + ".", fn: () => { Object.assign(r, was); } };
-    }
-    render(); return;
-  }
   const lrbk = t.closest("[data-lrbulk]");
   if (lrbk) { lPassAsk("bulk"); return; }
   const lrs = t.closest("[data-lrsave]");
@@ -36512,9 +36872,19 @@ document.addEventListener("click", e => {
     if (!v) { S.lrOtherErr = true; S.lrOtherTxt = ""; render(); const g = document.getElementById("lrot_t"); if (g) g.focus(); return; }
     /* the request page moves on to the next request; the list and Home
        stay where they are (milestone F, 20 Oct) */
-    if (S.lrOther === "bulk") { lListPass([...S.lpicked].map(id => LREQS.find(x => x.id === id)), v); return; }
+    const kind = S.lpk || "declined";
+    if (S.lrOther === "bulk") { lListPass([...S.lpicked].map(id => LREQS.find(x => x.id === id)), v, kind); return; }
     const r = LREQS.find(x => x.id === S.lrOther);
-    S.route === "lreq" ? lPass(r, v) : lListPass([r], v); return;
+    S.route === "lreq" ? lPass(r, v, kind) : lListPass([r], v, kind); return;
+  }
+  /* Pass or Not a fit: the box keeps what was typed, the placeholder and the
+     error follow the choice, and focus stays on the chosen radio */
+  const lpk = t.matches && t.matches("input[data-lpk]") ? t : null;
+  if (lpk) {
+    const f = document.getElementById("lrot_t"); if (f) S.lrOtherTxt = f.value;
+    S.lpk = lpk.value; render();
+    const g = document.querySelector(`input[data-lpk][value="${S.lpk}"]`); if (g) g.focus();
+    return;
   }
   if (t.closest("[data-lrint]")) {
     const r = LREQS.find(x => x.id === S.lrId), was = { st: r.st, intOn: r.intOn };
@@ -39135,7 +39505,11 @@ document.addEventListener("keydown", e => {
 
 /* a fixed-position menu does not follow its card when the board or page
    scrolls, so scrolling closes it — the same behaviour a native select has */
+/* render() putting the Deals table back where it was is not the lender
+   scrolling: that one scroll event must not close the select it just opened */
+let lrSkipScroll = false;
 document.addEventListener("scroll", e => {
+  if (lrSkipScroll && e.target instanceof Element && e.target.matches(".tblwrap")) { lrSkipScroll = false; return; }
   /* capture phase sees every scroll — the drilled status list's own scrolling
      must not count as "the page moved under the menu" */
   if (e.target instanceof Element && (e.target.closest(".cardmenu") || e.target.closest(".sel__pop"))) return;
